@@ -1,0 +1,27 @@
+{
+ "electron": "45.7.0",
+ "info": {
+  "arenas": [
+   "divci-skok",
+   "vysehrad-zima"
+  ],
+  "roster": [
+   "bivoj",
+   "sarka"
+  ],
+  "shell": true
+ },
+ "st": {
+  "tick": 438,
+  "phase": "fight",
+  "hp": [
+   994,
+   850
+  ],
+  "fps": 42,
+  "p95": 31.299999237060547,
+  "draws": 18
+ },
+ "errors": [],
+ "logs": []
+}
