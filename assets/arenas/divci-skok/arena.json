@@ -1,0 +1,119 @@
+{
+ "id": "divci-skok",
+ "name": "Dívčí skok",
+ "horizon": 180,
+ "fighterTint": [
+  1.0,
+  0.9,
+  0.82
+ ],
+ "ambient": "amb_forest",
+ "particles": [
+  {
+   "kind": "leaves",
+   "count": 28,
+   "depth": [
+    0.25,
+    1.4
+   ],
+   "wind": [
+    0.9,
+    0
+   ],
+   "speed": [
+    0.5,
+    1.2
+   ]
+  }
+ ],
+ "layers": [
+  {
+   "img": "l0_sky.png",
+   "factor": 0.0,
+   "y": 0
+  },
+  {
+   "img": "l1_clouds.png",
+   "factor": 0.012,
+   "y": 6,
+   "repeat": true,
+   "scroll": [
+    0.05,
+    0
+   ]
+  },
+  {
+   "img": "l2_hills.png",
+   "factor": 0.03,
+   "y": 0
+  },
+  {
+   "img": "l3_forest.png",
+   "factor": 0.07,
+   "y": 0
+  },
+  {
+   "img": "l4_cliff.png",
+   "factor": 0.14,
+   "y": 0,
+   "srcH": 310,
+   "flow": [
+    {
+     "rect": [
+      470,
+      130,
+      34,
+      180
+     ],
+     "src": [
+      0,
+      310
+     ],
+     "speed": 2.6,
+     "alpha": 0.8
+    }
+   ]
+  },
+  {
+   "img": "l5_mist.png",
+   "factor": 0.14,
+   "y": 0,
+   "pulse": {
+    "base": 0.72,
+    "amp": 0.28,
+    "freq": 0.017
+   }
+  },
+  {
+   "img": "l6_trees.png",
+   "factor": 0.38,
+   "y": 0,
+   "sway": {
+    "amp": 2.2,
+    "freq": 0.03,
+    "rows": [
+     0,
+     236
+    ]
+   }
+  },
+  {
+   "type": "floor",
+   "img": "l7_floor.png",
+   "y": 258,
+   "far": 0.5,
+   "near": 1.1538
+  },
+  {
+   "img": "l8_edge.png",
+   "factor": 0.55,
+   "y": 0
+  },
+  {
+   "img": "l9_front.png",
+   "factor": 1.25,
+   "y": 0,
+   "front": true
+  }
+ ]
+}

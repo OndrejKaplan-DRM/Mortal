@@ -1,0 +1,39 @@
+// t_data.mjs — data bojovníků: ≥ 256 spritů, animace a boxy úplné, frame data podle návrhu (docs/DESIGN.md).
+import { check, done, loadHeadless, readJSON } from './lib.mjs';
+
+const roster = readJSON('assets/fighters/roster.json').fighters;
+check(Array.isArray(roster) && roster.length >= 2, 'roster má aspoň 2 bojovníky');
+for (const id of roster) {
+  const d = loadHeadless(id);
+  const S = d.sprites;
+  check(S.frames.length > 256, `${id}: víc než 256 spritů (${S.frames.length})`);
+  for (const [name, a] of Object.entries(S.anims)) {
+    check(a.frames.length > 0 && a.frames.every((f) => f >= 0 && f < S.frames.length), `${id}/${name}: snímky v rozsahu`);
+    check(a.ticks.length === a.frames.length && a.ticks.every((t) => t >= 1), `${id}/${name}: délky snímků`);
+    check(a.peak >= 0 && a.peak < a.frames.length, `${id}/${name}: vrchol v rozsahu`);
+  }
+  for (const [i, fr] of S.frames.entries()) {
+    if (!fr.hurt || !fr.hurt.torso || !fr.hurt.head) { check(false, `${id}: snímek ${i} bez hurt boxů trupu/hlavy`); break; }
+  }
+  for (const [name, m] of Object.entries(d.def.moves)) check(!!d.moves[name], `${id}: pohyb ${name} má animaci ${m.anim}`);
+  for (const [name, m] of Object.entries(d.moves)) {
+    for (const h of m.hits) {
+      check(h.t0 >= 1 && h.t1 > h.t0 && h.t1 <= m.total, `${id}/${name}: aktivní snímky ${h.t0}–${h.t1} z ${m.total}`);
+      check(typeof h.dmg === 'number' && h.dmg > 0, `${id}/${name}: poškození`);
+    }
+  }
+  const M = d.moves;
+  const startup = (n) => M[n].hits[0].t0;
+  check(startup('LP') <= 6, `${id}: rychlý úder LP startuje do 6 snímků (${startup('LP')})`);
+  check(startup('LP') < startup('HP'), `${id}: LP rychlejší než HP`);
+  const normals = ['LP', 'LP2', 'HP', 'HP2', 'LK', 'HK', 'roundhouse', 'sweep', 'crouchPunch', 'crouchKick', 'knee', 'jumpPunch', 'jumpKick'];
+  const maxNormal = Math.max(...normals.filter((n) => M[n]).map((n) => Math.max(...M[n].hits.map((h) => h.dmg))));
+  check(M.uppercut.hits[0].dmg > maxNormal, `${id}: spodní hák je největší jednotlivý zásah (${M.uppercut.hits[0].dmg} > ${maxNormal})`);
+  check(M.sweep.hits[0].height === 'low', `${id}: podmet je nízký`);
+  check(M.roundhouse.hits[0].knock, `${id}: otočka srazí`);
+  const specials = d.commands.filter((c) => /special/.test(c.move));
+  check(specials.length >= 2, `${id}: aspoň 2 speciální pohyby`);
+  check(d.commands.some((c) => d.moves[c.move]?.finisher || /fatality/.test(c.move)), `${id}: fatalita`);
+  check(d.commands.some((c) => /animality/i.test(c.move) || d.moves[c.move]?.finisherKind === 'animality'), `${id}: animalita`);
+}
+done('data bojovníků');

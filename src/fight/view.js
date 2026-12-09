@@ -126,7 +126,8 @@ export function createFightView(renderer, fx) {
       if (g.darkness > 0) renderer.rect(0, 0, 640, 360, [0, 0, 0], g.darkness * 0.6);
       // útočník kreslený navrch (jako MK)
       const order = [...g.fighters].sort((a, b) => (a.state === 'attack' || a.state === 'airAttack' ? 1 : 0) - (b.state === 'attack' || b.state === 'airAttack' ? 1 : 0));
-      for (const f of order) drawFighter(f, cam, paletteTex, null);
+      const amb = stage.def.fighterTint ? [...stage.def.fighterTint, -1] : null; // nasvícení podle arény (násobení)
+      for (const f of order) drawFighter(f, cam, paletteTex, amb);
       for (const p of g.projectiles.list) {
         if (p.kind === 'spear') fx.sprite('spear', p.x, p.y, { flipX: p.dir < 0, size: 1.0 }, cam);
         else fx.sprite('rock', p.x, p.y + 6, { size: 0.55, angle: g.tick * 0.3 * p.dir }, cam);
