@@ -24,8 +24,11 @@ export const FIGHT = {
     const level = a.level ?? app.settings.get('game.difficulty');
     app.fight = { arg: a, g, ai: [a.mode === 'demo' ? createAI(level) : null, a.mode === 'versus' ? null : createAI(level)], paused: false, dummy: a.mode === 'training' ? 'stand' : null, record: [] };
     app.playMusic(app.stage.def.music || 'fight');
+    app.ambient(app.stage.def.ambient || []);
     app.exposeGame(g);
   },
+
+  leave(app) { app.ambient([]); },
 
   update(app) {
     const F = app.fight;
@@ -126,9 +129,15 @@ function handleEvents(app, g, events) {
       case 'land': app.sfx('land', g.fighters[e.side].x); fx.dust(g.fighters[e.side].x, 0, 3); break;
       case 'thud': app.sfx('body_fall', g.fighters[e.side].x); fx.dust(g.fighters[e.side].x, 0, 6); app.renderer.fx.shake = Math.max(app.renderer.fx.shake, 3); break;
       case 'projectile': app.sfx(e.kind === 'spear' ? 'throw_spear' : 'ground_pound'); if (e.kind === 'wave') fx.rocks(g.fighters[e.side].x, 0, g.fighters[e.side].facing, 5); break;
-      case 'round': hud.banner(`ROUND ${e.round}`, { t: 80 }); app.say(`round${Math.min(e.round, 5)}`); break;
+      case 'round': hud.banner(`ROUND ${e.round}`, { t: 80 }); app.sfx('round_gong'); app.say(`round${Math.min(e.round, 5)}`); break;
       case 'say': sayLine(app, g, e); break;
-      case 'ko': hud.banner(e.reason === 'time' ? 'TIME' : 'K.O.', { color: [1, 0.2, 0.1] }); app.sfx('ko'); break;
+      case 'ko': {
+        hud.banner(e.reason === 'time' ? 'TIME' : 'K.O.', { color: [1, 0.2, 0.1] });
+        app.sfx('ko');
+        const loser = g.fighters[1 - e.winner];
+        if (loser && e.reason !== 'time') app.sfx(loser.def.gender === 'f' ? 'die_f' : 'die_m', loser.x);
+        break;
+      }
       case 'flash': app.renderer.fx.flash = e.a; app.renderer.fx.flashColor = e.color || [1, 1, 1]; break;
       case 'shake': app.renderer.fx.shake = Math.max(app.renderer.fx.shake, e.s); break;
       case 'sfx': app.sfx(e.name); break;
@@ -152,7 +161,10 @@ function sayLine(app, g, e) {
   const l = lines[e.line];
   if (!l) return;
   hud.banner(l[0], { color: l[2], t: e.line === 'fatality' || e.line === 'animality' ? 160 : 90 });
-  app.say(l[1]);
+  if (e.line === 'finish_him' || e.line === 'finish_her') app.sfx('finish_drone');
+  // vítěz jménem („Bivoj wins“), když má hlasatel hlášku; jinak obecné „wins“
+  const id = e.side !== undefined ? g.fighters[e.side].data.id : null;
+  app.say(e.line === 'wins' && id && app.audio?.bank?.events?.[`ann_${id}_wins`] ? `${id}_wins` : l[1]);
 }
 
 function drawInspector(app, g) {

@@ -20,6 +20,22 @@ const st = await page.evaluate(() => {
   return { tick: g.tick, phase: g.phase, hp: g.fighters.map((f) => f.hp), states: g.fighters.map((f) => f.state), draws: window.__mortal.app.renderer.drawCalls };
 });
 console.log('stav', JSON.stringify(st));
+// zvuky z banky (Ogg Opus) se v prohlížeči dekódují
+const dec = await page.evaluate(async () => {
+  const ac = new OfflineAudioContext(1, 48000, 48000);
+  const bank = window.__mortal.app.audio.bank.events;
+  const pick = ['punch_heavy', 'hurt_f', 'ann_fight', 'round_gong', 'amb_waterfall'].map((e) => bank[e].files[0]);
+  const out = {};
+  for (const f of pick) {
+    try {
+      const b = await ac.decodeAudioData(await (await fetch(`assets/sfx/${f}`)).arrayBuffer());
+      out[f] = +b.duration.toFixed(2);
+    } catch (e) { out[f] = `CHYBA ${e.message}`; }
+  }
+  return out;
+});
+console.log('dekódování', JSON.stringify(dec));
+if (Object.values(dec).some((v) => typeof v !== 'number' || v <= 0)) errors.push('zvuk se nedekódoval');
 console.log('chyby', errors.length ? errors.join('\n') : 'žádné');
 await h.close();
 process.exit(errors.length ? 1 : 0);

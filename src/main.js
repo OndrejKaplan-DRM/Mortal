@@ -102,12 +102,14 @@ async function boot() {
     screen: null, screenName: '', t: 0, ui: {}, uiBits: [{}, {}], inputs: [0, 0],
     rngMenu: createRng(Date.now() & 0xffff), matchSeed: 1 + (Date.now() & 0xffff), replay: null,
     go(name, arg) {
+      app.screen?.leave?.(app);
       app.screenName = name;
       app.screen = name === 'fight' ? FIGHT : name === 'devmenu' ? app.devTools.screen : SCREENS[name];
       app.screen.enter?.(app, arg);
     },
     sfx(name, x) { audio.play(name, { pan: x !== undefined && app.fight ? ((x - app.fight.g.cam.x) / 640) * 2 - 1 : 0 }); },
     say(line) { audio.play(`ann_${line}`); },
+    ambient(events) { if (events?.length) audio.ambient(events); else audio.stopAmbient(); },
     playMusic(slot) {
       const tr = music.tracks?.[slot];
       if (tr) audio.music(`${BASE}/music/${tr}`); else audio.stopMusic();
@@ -147,8 +149,11 @@ async function boot() {
   });
   let prevRaw = [0, 0];
 
+  let credits = [];
+  try { credits = (await fetchJSON('credits.json')).items; } catch (e) { console.warn('credits.json chybí', e.message); }
   const shell = mountShell({
-    manifest: { name: 'MORTAL', version: BUILD.version, commit: BUILD.commit, date: BUILD.date, author: 'Ondřej Kaplan + Kristína (Claude)', repo: 'https://github.com/OndrejKaplan-DRM/mortal' },
+    manifest: { name: 'MORTAL', version: BUILD.version, commit: BUILD.commit, date: BUILD.date, author: 'Ondřej Kaplan + Kristína (Claude)',
+      license: 'kód MIT, vlastní assety CC BY 4.0 (LICENSE.txt)', repo: 'https://github.com/OndrejKaplan-DRM/Mortal', credits },
     settings, keymap: input.keymap, disposer,
     onPause: (p) => loop.setPaused(p),
     onQuit: () => { loop.stop(); audio.dispose(); input.dispose(); renderer.dispose(); return disposer.disposeAll(); },

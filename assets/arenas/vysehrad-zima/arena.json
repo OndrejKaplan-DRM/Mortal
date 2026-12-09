@@ -7,7 +7,10 @@
   0.8,
   1.0
  ],
- "ambient": "amb_winter",
+ "ambient": [
+  "amb_wind",
+  "amb_fire"
+ ],
  "particles": [
   {
    "kind": "snow",

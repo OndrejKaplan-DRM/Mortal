@@ -15,6 +15,8 @@ await build({
   minify: process.argv.includes('--min'), sourcemap: true, define: { __BUILD__: JSON.stringify(BUILD) }, logLevel: 'warning',
 });
 cpSync('web/index.html', 'dist/index.html');
+cpSync('credits.json', 'dist/credits.json');
+cpSync('LICENSE', 'dist/LICENSE.txt');
 cpSync('assets', 'dist/assets', { recursive: true, filter: (src) => !/\.(blend|wav|psd|xcf)$/i.test(src) && !src.includes('/_src') });
 writeFileSync('dist/BUILD.json', JSON.stringify(BUILD, null, 1));
 console.log('dist/ hotovo', BUILD);

@@ -5,6 +5,7 @@ import { AUDIO_SCHEMA, createSettings } from './std/std-core.js';
 export const SCHEMA = {
   ...AUDIO_SCHEMA,
   'audio.voice': { type: 'number', default: 1, min: 0, max: 1, step: 0.05, label: 'Hlasatel a hlasy', group: 'Zvuk' },
+  'audio.ambient': { type: 'number', default: 0.8, min: 0, max: 1, step: 0.05, label: 'Prostředí (vodopád, vítr)', group: 'Zvuk' },
   'game.difficulty': { type: 'number', default: 2, min: 0, max: 4, step: 1, label: 'Obtížnost (0–4)', group: 'Hra' },
   'game.blood': { type: 'enum', default: 'comic', options: [{ value: 'comic', label: 'komiksová' }, { value: 'mild', label: 'střídmá' }, { value: 'off', label: 'žádná' }], label: 'Krev', group: 'Hra' },
   'game.timer': { type: 'bool', default: true, label: 'Časovač kola', group: 'Hra' },

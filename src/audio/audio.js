@@ -1,5 +1,7 @@
-// audio.js — Web Audio: sběrnice (celkem, hudba, efekty, hlas), banka zvuků s variantami, ducking hudby pod hlasatelem.
-// Banka: assets/sfx/bank.json { events: { jméno: { files: [...], vol, pitch: [min,max], bus } } }.
+// audio.js — Web Audio: sběrnice (celkem, hudba, efekty, hlasatel, prostředí), banka zvuků s variantami,
+// ducking hudby pod hlasatelem, smyčky prostředí arény (vodopád, vítr, oheň).
+// Banka: assets/sfx/bank.json { events: { jméno: { files: [...], vol, pitch: [min,max], bus, loop, minGapMs } } }.
+// Sběrnice v bance: sfx | voice (hlasatel, ztlumí hudbu) | voice2 a ui (= sfx) | ambient.
 
 import { createRng } from '../core/rng.js';
 
@@ -12,6 +14,9 @@ export function createAudio(settings) {
   const rng = createRng(4242); // jen výběr variant, mimo simulaci
   let music = null;
   const lastPlay = new Map();
+  const loops = []; // běžící smyčky prostředí
+  const BUS_ALIAS = { voice2: 'sfx', ui: 'sfx' };
+  const busOf = (e) => buses[BUS_ALIAS[e.bus] || e.bus || 'sfx'] || buses.sfx;
 
   function ensure() {
     if (ctx) return ctx;
@@ -24,7 +29,7 @@ export function createAudio(settings) {
     comp.ratio.value = 4;
     master.connect(comp).connect(ctx.destination);
     const mk = () => { const g = ctx.createGain(); g.connect(master); return g; };
-    buses = { master, music: mk(), sfx: mk(), voice: mk() };
+    buses = { master, music: mk(), sfx: mk(), voice: mk(), ambient: mk() };
     applyVolumes();
     return ctx;
   }
@@ -36,6 +41,7 @@ export function createAudio(settings) {
     buses.music.gain.value = settings.get('audio.music');
     buses.sfx.gain.value = settings.get('audio.sfx');
     buses.voice.gain.value = settings.get('audio.voice') ?? 1;
+    buses.ambient.gain.value = settings.get('audio.ambient') ?? 0.8;
   }
   settings.onChange((k) => { if (k.startsWith('audio.')) applyVolumes(); });
 
@@ -102,10 +108,38 @@ export function createAudio(settings) {
         const g = ctx.createGain();
         g.gain.value = vol * (e.vol ?? 1);
         const p = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
-        if (p) { p.pan.value = Math.max(-1, Math.min(1, pan)); src.connect(g).connect(p).connect(buses[e.bus || 'sfx']); } else src.connect(g).connect(buses[e.bus || 'sfx']);
-        if ((e.bus || 'sfx') === 'voice') duck();
+        if (p) { p.pan.value = Math.max(-1, Math.min(1, pan)); src.connect(g).connect(p).connect(busOf(e)); } else src.connect(g).connect(busOf(e));
+        if (e.bus === 'voice') duck();
         src.start();
       });
+    },
+    /** Spustí smyčky prostředí (události s loop) s pozvolným náběhem; předchozí zastaví. */
+    async ambient(events = []) {
+      this.stopAmbient();
+      if (!ensure()) return;
+      for (const name of events) {
+        const e = bank.events[name];
+        if (!e) continue;
+        const buf = await load(rng.pick(e.files));
+        if (!buf || !ctx) continue;
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.loop = true;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0, ctx.currentTime);
+        g.gain.linearRampToValueAtTime(e.vol ?? 0.5, ctx.currentTime + 1.5);
+        src.connect(g).connect(busOf({ bus: 'ambient' }));
+        src.start(0, rng.next() * buf.duration);
+        loops.push({ src, g });
+      }
+    },
+    stopAmbient() {
+      for (const l of loops.splice(0)) {
+        try {
+          l.g.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.3);
+          l.src.stop(ctx.currentTime + 0.35);
+        } catch (e) { /* už zastaveno */ }
+      }
     },
     /** Hraje soubor (zvukový prohlížeč). */
     async playFile(file) {
@@ -135,6 +169,6 @@ export function createAudio(settings) {
     },
     get bank() { return bank; },
     get ready() { return !!ctx && ctx.state === 'running'; },
-    dispose() { this.stopMusic(); ctx?.close(); ctx = null; },
+    dispose() { this.stopAmbient(); this.stopMusic(); ctx?.close(); ctx = null; },
   };
 }

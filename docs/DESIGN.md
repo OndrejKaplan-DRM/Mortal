@@ -129,10 +129,40 @@ assets/
   sfx/<kategorie>/*.ogg          dataset zvuků, assets/sfx/manifest.json (původ, licence)
   music/                         Suno od Ondřeje (credits.json: tarif, datum)
 tools/
-  fighters/ mh.py rig.py bvh.py clips.py render.py quantize.py boxes.py  → sprites.json
-  arenas/   …
-  sfx/      fetch_oga.py synth.py build_bank.py
+  fighters/ mh.py rig.py bvh.py animlib.py movelib.py build.py render.py pack.py  → sprites.json, atlas
+  arenas/   fetch_ph.py cards.py props.py → karty; compose.py + arena_<id>.py (paint, sky, water, floor) → vrstvy
+  sfx/      packs.py dataset.py (OGA) · tts.py (hlasatel) · synth.py (gong, rány) · bank.py → bank.json
 ```
+
+### 5.1 Arény
+
+Kamera: horizont na řádku 180, rovina bojovníků 336, 88,2 px na metr (bojovník 1,9 m = 168 px), ohnisko
+554 px. Vrstva s paralaxou f má šířku 640 + 960·f (pokryje celé pole 2,5 obrazovky). Předmět stojící na zemi
+s paralaxou f patří na řádek 180 + 156·f, takže vrstvy i podlaha sedí na jednu dírkovou kameru.
+
+| Prvek vrstvy (arena.json) | Co dělá |
+|---|---|
+| `factor`, `y`, `repeat` + `scroll` | paralaxa; dlaždicová vrstva se posouvá i sama (mraky, řeka) |
+| `sway {amp, freq, rows}` | kmitání ve větru po 12 pruzích, horní víc, síla podle poryvů |
+| `flow [{rect, src, speed}]` | tekoucí výřez (vodopád; záporná rychlost = nahoru) |
+| `glow [{rect, src, base, amp, freq}]` | blikající záře (oheň, okna) |
+| `anim [{rect, src[], ticks}]` | snímková animace (plameny) |
+| `pulse {base, amp, freq}` | dýchání alfy celé vrstvy (mlha) |
+| `type: floor`, `far`, `near` | perspektivní podlaha posouvaná po řádcích (MK2) |
+| `front` | popředí kreslené přes bojovníky |
+| `fighterTint`, `ambient`, `particles` | nasvícení bojovníků (násobení), smyčky zvuku prostředí, sníh/listí |
+
+Výroba: 3D modely CC0 (Poly Haven) se vyrenderují jako karty (RGBA, normála, maska materiálu); kompozice je
+v numpy a náladu (soumrak, noc, sníh, podzim, oheň) dělá z normál bez nového renderu. Vrstvy jsou paletová PNG
+(128 barev, Bayer). Dvě arény mají 1,6 MB.
+
+### 5.2 Zvuk
+
+Dataset `assets/sfx/` (≥ 512, nyní 1356 zvuků, 7,8 MB, Ogg Opus mono): balíčky z OpenGameArt pod CC0 a CC-BY
+(seznam a licence v `tools/sfx/packs.py`, soubor po souboru v `manifest.json`), hlasatel syntézou Kokoro-82M
+(Apache-2.0) a vlastní syntéza (gong, rány, dron). CC-BY-SA, GPL a OGA-BY se nepoužívají.
+Banka `bank.json`: událost → varianty (náhodná volba, rozptyl výšky, minimální odstup). Sběrnice: hudba,
+efekty (i hlasy bojovníků a UI), hlasatel (ztlumí hudbu), prostředí (smyčky arény s náběhem).
 
 ## 6. Režimy a obrazovky
 
@@ -151,7 +181,7 @@ Turnaj: žebříček soupeřů (zrcadlový zápas, vytrvalostní zápas, boss), 
 | Inspektor | F6 | stav, snímek pohybu, vstupní buffer, zdraví, škálování komba |
 | AI za hráče 2 / trénink | F7 | figurína: stát, blokovat, skákat, opakovat |
 | Editor spritů | F8 | animace, snímky, cibulová slupka, úprava boxů a časování, export JSON |
-| Prohlížeč zvuků | F9 | 512+ zvuků, kategorie, přehrání, licence |
+| Prohlížeč zvuků | F9 | 1356 zvuků, kategorie, přehrání, licence |
 | Záznam vstupů | Ctrl+R / Ctrl+P | deterministický záznam a přehrání (i pro testy) |
 | `window.__mortal` | — | háček pro testy: stav, vstupy, krokování |
 

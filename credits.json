@@ -1,5 +1,5 @@
 {
-  "about": "Manifest assetů (standard I1). Zvuky mají vlastní podrobný manifest assets/sfx/manifest.json (soubor po souboru).",
+  "about": "Manifest assetů (standard I1). Zvuky mají podrobný manifest assets/sfx/manifest.json (soubor po souboru, s licencí a zdrojem).",
   "items": [
     {
       "path": "assets/fighters/*/atlas_*.png",
@@ -41,6 +41,22 @@
       "license": "CC0-1.0",
       "source": "https://api.polyhaven.com (stahuje tools/arenas/fetch_ph.py, seznam s URL v cache/ph/sources.json)",
       "modified": "render z boku, přesvícení, sníh a podzim podle normál"
+    },
+    {
+      "path": "assets/sfx/**/*.ogg",
+      "what": "Zvukový dataset (1356 zvuků; licence po souborech v assets/sfx/manifest.json: CC-BY-3.0 91, CC-BY-4.0 261, CC0-1.0 1004)",
+      "author": "autoři balíčků z OpenGameArt (viz manifest), Kenney, Kristína (Claude)",
+      "license": "CC0-1.0 / CC-BY-3.0 / CC-BY-4.0",
+      "source": "https://opengameart.org (seznam balíčků tools/sfx/packs.py)",
+      "modified": "převod na Ogg Opus mono, ořez ticha, normalizace špičky, dělení podle ticha"
+    },
+    {
+      "path": "assets/sfx/announcer/tts_*",
+      "what": "Hlasatel (anglické hlášky)",
+      "author": "Kristína (Claude) – syntéza modelem Kokoro-82M (hexgrad, Apache-2.0) přes kokoro-onnx (MIT)",
+      "license": "CC-BY-4.0",
+      "source": "vlastní výstup tools/sfx/tts.py; model https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "modified": "posun výšky dolů, komprese, ozvěna arény"
     },
     {
       "path": "assets/fonts/cinzel-*",
