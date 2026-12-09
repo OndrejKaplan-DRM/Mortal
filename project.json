@@ -1,0 +1,24 @@
+{
+  "name": "mortal",
+  "id": "mortal",
+  "stage": "S1",
+  "author": "Claude",
+  "repo": "https://github.com/OndrejKaplan-DRM/mortal",
+  "distribution": "private",
+  "ai": {
+    "tools": [
+      "Claude"
+    ],
+    "models": [],
+    "tokens": "neznámé"
+  },
+  "env": {},
+  "profiles": {},
+  "budgets": {},
+  "std": {
+    "stage": "S1",
+    "type": "app",
+    "std_version": "1.3.0"
+  },
+  "version": "0.1.0"
+}

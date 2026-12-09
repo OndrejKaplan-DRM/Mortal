@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MORTAL – Krvavé pověsti</title>
+<style>
+  html,body{margin:0;height:100%;background:#000;overflow:hidden}
+  #screen{position:fixed;inset:0;width:100vw;height:100vh;display:block;outline:none}
+  #status{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#d8c8a8;font:16px system-ui,sans-serif;pointer-events:none}
+  .std-gear{opacity:.25}.std-gear:hover{opacity:1}
+</style>
+</head>
+<body>
+<canvas id="screen" tabindex="0"></canvas>
+<div id="status">Načítám…</div>
+<script type="module" src="game.js"></script>
+</body>
+</html>

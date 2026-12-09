@@ -1,0 +1,15 @@
+{
+  "about": "Manifest assetů (standard I1). Zvuky mají vlastní podrobný manifest assets/sfx/manifest.json (soubor po souboru).",
+  "items": [
+    {"path": "assets/fighters/*/atlas_*.png", "what": "Sprity bojovníků (render z 3D těla a pohybů)", "author": "Kristína (Claude) – továrna tools/fighters",
+     "license": "CC-BY-4.0", "source": "vlastní výstup", "modified": "odvozeno z MakeHuman hm08 a CMU mocap, Cycles, kvantizace do 62 barev"},
+    {"path": "tools/fighters (data MPFB2)", "what": "MakeHuman hm08 tělo, cíle morfů, kostra cmu_mb, váhy", "author": "Data Collection AB, Joel Palmius, Jonas Hauquier (MakeHuman)",
+     "license": "CC0-1.0", "source": "https://github.com/makehumancommunity/mpfb2 @3dd4b202ab5c2f1ac47e391d89302e0258ca3803", "modified": "makro morfy, kostým, render"},
+    {"path": "tools/fighters (pohyby)", "what": "Záznamy pohybu CMU Graphics Lab Motion Capture Database (subjekty 14, 90, 114, 118, 127, 135, 144)", "author": "Carnegie Mellon University; převod BVH Bruce Hahne (cgspeed)",
+     "license": "LicenseRef-CMU-mocap", "source": "http://mocap.cs.cmu.edu/ ; https://github.com/sfd158/cmu-mocap @09a07f54f3bbb58797325f009282d0b2048a2871",
+     "modified": "retarget na MakeHuman, výběr klíčových snímků", "attribution": "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217."},
+    {"path": "assets/fonts/cinzel-*", "what": "Písmo Cinzel", "author": "Natanael Gama", "license": "OFL-1.1", "source": "https://fontsource.org/fonts/cinzel (npm @fontsource/cinzel 5.3.1)"},
+    {"path": "assets/fonts/oswald-*", "what": "Písmo Oswald", "author": "Vernon Adams, Kalapi Gajjar, Cyreal", "license": "OFL-1.1", "source": "https://fontsource.org/fonts/oswald (npm @fontsource/oswald 5.3.1)"},
+    {"path": "node:esbuild", "what": "esbuild (jen při sestavení)", "author": "Evan Wallace", "license": "MIT", "source": "https://esbuild.github.io/"}
+  ]
+}

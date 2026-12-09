@@ -1,0 +1,172 @@
+# MORTAL – návrh hry a enginu
+
+Stav: návrh v0.1 (2026-12-09, Kristína). Rozhodnutí se zapisují do `.std/journal.jsonl` (`std log dec`),
+tady je jejich souhrn. Rozbor variant, konzilium, 5× proč a FAQ jsou v `docs/ANALYZA.md`.
+
+## 1. Co stavíme
+
+Mlátička 1 na 1 ve stylu Mortal Kombat 1 a 2: digitalizovaně vypadající lidé, tvrdý spodní hák,
+pět tlačítek, krev, Fatality. Přenosný program pro Windows, který se spustí rovnou přes celou obrazovku.
+
+| Cíl | v0.1 (tato sešna) | Cíl projektu |
+|---|---|---|
+| Bojovníci | 2 (Bivoj, Šárka), každý ≥ 256 spritů | 16 |
+| Arény | 2 (Dívčí skok s vodopádem, Zimní Vyšehrad se sněhem) | 20 |
+| Vrstvy kulis | až 10, pohyblivé části | 10 |
+| Zvuky | dataset ≥ 512 s licencemi | + hudba ze Suno od Ondřeje |
+| Výkon | 60 fps na Lenovo T460 (HD 520) | totéž |
+
+Téma (pracovní, lze změnit jedním souborem): **české pověsti**. Bivoj (silák, kanec), Šárka (bojovnice, vlčice).
+Další kandidáti: Ctirad, Libuše, Horymír, Bruncvík, Krok, Kazi, Teta, Přemysl, Golem, Vodník, Polednice,
+Krakonoš, Čert (boss). Pověsti jsou volné dílo (Jirásek 1894), postavy jsou vlastní, žádná převzatá z MK.
+
+## 2. Technologie
+
+| Vrstva | Volba | Proč (alternativy v ANALYZA.md) |
+|---|---|---|
+| Jazyk a běh | JavaScript (ES moduly), WebGL 2, Web Audio | Ondřejovy nástroje, testy v Playwrightu, rychlá iterace |
+| Sestavení | esbuild → `dist/game.html` + `dist/assets/` | jeden zdroj, jeden příkaz (std A1) |
+| Přenosný obal | Electron, složka `Mortal/` s `Mortal.exe`, okno `fullscreen` + `kiosk` | celá obrazovka bez gesta uživatele, stejný Chromium všude |
+| Sestavení pro Windows | GitHub Actions `windows-latest` + snímky a protokol do větve `ci-results` | lekce PDF-boy: cílový systém v CI |
+| Tvorba spritů | Python + Blender 5.3 (bpy z PyPI) + Cycles CPU | render 640×512 za 2,2–2,6 s |
+| Tvorba kulis | Python (numpy, Pillow) + Blender + CC0 textury a HDRI (Poly Haven, ambientCG) | konzistentní „fotografický“ styl |
+| Zvuky | stažení CC0/CC-BY (OpenGameArt) + vlastní syntéza, převod do Ogg Vorbis | manifest s původem každého souboru |
+
+## 3. Obraz
+
+- **Logické rozlišení 640 × 360** (16 : 9). Na FullHD celé násobky ×3, na 1366 × 768 ×2 s okrajem,
+  jinak „ostré bilineární“ zvětšení (nejdřív celý násobek nejblíž, pak lineárně) – pixely nemihotají.
+- Bojovník měří ve stoji asi **165 px** (MK1 měl ~110 px na 254 řádků). Pro HD jde vyrenderovat sprity
+  2× a nastavit `pxPerUnit: 2`; engine kreslí do framebufferu `640·k × 360·k`.
+- **Paletové sprity** jako v MK: textura indexů (R8) + textura palet (256 × N). Výměna palety = alternativní
+  kostým, záblesk zásahu, spálení, zmrznutí. Palety se tvoří po materiálech (kůže, látka A/B, vlasy, kov),
+  takže látku jde přebarvit beze změny kůže.
+- Pole má **2,5 obrazovky = 1600 jednotek**. Kamera sleduje střed mezi bojovníky, bojovníci se neoddálí
+  víc než šířka obrazovky minus okraj.
+- **10 vrstev kulis** s faktorem posunu (0 = nebe, 1 = podlaha, > 1 = popředí), každá s vlastními
+  komponentami: posun textury (vodopád, mraky), kmitání (větve ve větru), částice (sníh, listí) v hloubce
+  vrstvy. Podlaha s perspektivou: každý řádek podlahy se posouvá jinou rychlostí (rastrový trik MK2/SF2).
+- Komiksová krev: částice kapek s tmavým obrysem, kaňky na zemi, přehánění velikostí. Vypínatelná.
+
+## 4. Simulace
+
+- **Pevný krok 60 Hz**, deterministická (seedovaný RNG, žádný `Math.random` v logice), vykreslení s rAF.
+  Všechny časy v datech jsou ve snímcích (1 snímek = 1/60 s). Zastavení zásahu (hitstop) a zpomalení
+  řídí globální časovač, ne jednotlivé objekty.
+- Pořadí snímku: vstup → příkazy → stavové automaty → pohyb → tlačení těl (pushbox) → zásahy (obě strany
+  najednou, výměna úderů je možná) → efekty → kamera → zvuk.
+- **Boxy**: pushbox (tělo, nedovolí projít), hurtbox (kde mě jde zasáhnout, 3–6 na snímek: hlava, trup,
+  ruce, nohy), hitbox (útok, jen v aktivních snímcích). Boxy počítá továrna spritů z kostry
+  (promítnuté kosti), editor spritů je umí ručně upravit.
+
+### 4.1 Stavový automat bojovníka
+
+```
+          ┌──────────── Idle ◄───────────────┐
+ vstup →  │ Walk F/B · Run · Crouch · Block   │  (ovladatelné stavy)
+          │ Jump (Up/Flip F/Flip B)           │
+          ├──── Attack(move) ── Recovery ─────┤  (fáze: startup → active → recovery, okna zrušení)
+          ├──── AirAttack ── Land ────────────┤
+ zásah →  ├──── HitStun (high/low/crouch/air) ┤  (juggle počítadlo)
+          ├──── Knockdown → Lie → GetUp ──────┤  (sweep, uppercut launch, throw)
+          ├──── BlockStun ────────────────────┤
+ kolo →   └──── Dizzy (Finish) · Victory · Defeat · Fatality(attacker/victim) · Animality
+```
+
+Každý stav: `enter`, `update`, `exit`, příznaky (`ctrl`, `air`, `crouch`, `invuln`, `canBlock`).
+Útoky jsou data (`fighter.json` → `moves`), stav Attack je jeden obecný.
+
+### 4.2 Útok jako data
+
+```json
+"uppercut": {
+  "anim": "uppercut", "input": "D+HP", "from": ["crouch"],
+  "seq": [[0,3],[1,3],[2,2],[3,2],[4,4],[5,6],[6,6]],
+  "hits": [{ "seqFrames": [3,4], "limb": "R_hand", "damage": 180, "chip": 12,
+             "height": "high", "hitstop": 14, "hitstun": 0, "knock": "launch",
+             "launch": [2.5, -11], "blood": "heavy", "sfx": "hit_heavy" }],
+  "whiff": { "extraRecovery": 10 },
+  "cancel": []
+}
+```
+
+### 4.3 Pravidla souboje (MK1/MK2 s úpravami)
+
+| Pravidlo | Hodnota v0.1 |
+|---|---|
+| Zdraví | 1000 |
+| Kola | 2 vítězná, časovač 99 s |
+| Blok | tlačítko BLOK (jako MK), nízký útok se blokuje v podřepu |
+| Poškození při bloku (chip) | 3–12 podle útoku |
+| Nejtvrdší jednotlivý úder | spodní hák (D+HP) 180 = 18 % |
+| Podmet (B+LK) | nízký, poráží; horní otočka (B+HK) vysoká, odhazuje |
+| Kombo | zrušení normálů do speciálů, žonglování: max 3 zásahy ve vzduchu |
+| Penalizace | chybný úder +10–20 snímků zotavení; škálování komba 100/85/72/61/52…, min 40 %; opakovaný stejný úder do 2 s −15 % za opakování; blok ubírá chip |
+| Finish | po rozhodujícím kole „FINISH HIM/HER“, 5 s na Fatality/Animality ve správné vzdálenosti |
+
+### 4.4 Ovládání (přemapovatelné, výchozí)
+
+| Akce | Hráč 1 (numerická + kurzor) | Hráč 1 (notebook) | Hráč 2 |
+|---|---|---|---|
+| Pohyb | šipky | W A S D | šipky / gamepad |
+| HP / LP | Num7 / Num4 | U / J | gamepad |
+| HK / LK | Num9 / Num6 | O / L | gamepad |
+| BLOK | Num5 (i Num8) | I / K | gamepad |
+| BĚH | Num0 | Space | gamepad |
+
+Rozložení odpovídá automatu MK (HP nad LP vlevo, BLOK uprostřed, HK nad LK vpravo).
+T460 nemá numerickou klávesnici, proto druhá sada; gamepad přes Gamepad API.
+
+## 5. Obsah a data
+
+```
+assets/
+  fighters/<id>/fighter.json     ruční: jméno, staty, pohyby, příkazy, speciály, Fatality
+  fighters/<id>/sprites.json     generované: atlas, snímky, kotvy, boxy, palety, animace
+  fighters/<id>/atlas_N.png      generované: indexy palety (šedotónové PNG)
+  arenas/<id>/arena.json         ruční+generované: vrstvy, komponenty, podlaha, hudba, ambient
+  arenas/<id>/*.png|webp         generované vrstvy
+  sfx/<kategorie>/*.ogg          dataset zvuků, assets/sfx/manifest.json (původ, licence)
+  music/                         Suno od Ondřeje (credits.json: tarif, datum)
+tools/
+  fighters/ mh.py rig.py bvh.py clips.py render.py quantize.py boxes.py  → sprites.json
+  arenas/   …
+  sfx/      fetch_oga.py synth.py build_bank.py
+```
+
+## 6. Režimy a obrazovky
+
+Titul → Hlavní menu (Arkáda/Turnaj, Proti hráči, Trénink, Nastavení, Vývojář*) → Výběr bojovníka →
+Mapa turnaje → VS → Boj (kola, Finish) → Výsledek. *Vývojář jen v dev režimu (`#dev`, přepínač v nastavení).
+
+Turnaj: žebříček soupeřů (zrcadlový zápas, vytrvalostní zápas, boss), 5 obtížností AI.
+
+## 7. Vývojářské nástroje (pro Ondřeje i pro mě)
+
+| Nástroj | Klávesa (dev režim) | Co umí |
+|---|---|---|
+| Panel std-shell | F10, ⚙ | nastavení, ovládání, O aplikaci, fps a p95, test cyklu |
+| Boxy | F2 | hurt (modrá), hit (červená), push (zelená), kotvy |
+| Zpomalení / krok | F3 / F4 | 1/4 rychlosti, krok po snímku |
+| Inspektor | F6 | stav, snímek pohybu, vstupní buffer, zdraví, škálování komba |
+| AI za hráče 2 / trénink | F7 | figurína: stát, blokovat, skákat, opakovat |
+| Editor spritů | F8 | animace, snímky, cibulová slupka, úprava boxů a časování, export JSON |
+| Prohlížeč zvuků | F9 | 512+ zvuků, kategorie, přehrání, licence |
+| Záznam vstupů | Ctrl+R / Ctrl+P | deterministický záznam a přehrání (i pro testy) |
+| `window.__mortal` | — | háček pro testy: stav, vstupy, krokování |
+
+## 8. Výkonové rozpočty (T460, HD 520)
+
+| Metrika | Rozpočet |
+|---|---|
+| Kreslení | ≤ 40 volání na snímek (dávkování spritů po atlasu) |
+| Textury | ≤ 96 MB (2 bojovníci × atlasy, aréna 10 vrstev) |
+| Simulace | ≤ 2 ms na krok |
+| Snímek p95 | ≤ 16,7 ms (60 fps) |
+| Start | ≤ 3 s do menu |
+
+## 9. Licence a původ
+
+Repo je **veřejné**. Používáme jen CC0, CC-BY (s uvedením v O aplikaci) a vlastní výstupy. Nic z MK ani SF
+(sprity, zvuky, jména, loga). MakeHuman data CC0, pohyby CMU (volné užití, nesmí se prodávat samotná data),
+zvuky viz `assets/sfx/manifest.json`, souhrn v `credits.json`.

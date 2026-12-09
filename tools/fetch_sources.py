@@ -1,0 +1,32 @@
+"""Stáhne zdrojová data továren mimo git (velká, opakovatelně): MakeHuman MPFB2 (CC0) a vybrané klipy CMU mocap.
+
+python3 tools/fetch_sources.py [--dest /home/claude/cache]
+Commity jsou připnuté, aby se sprity daly vyrobit znovu stejně.
+"""
+import argparse
+import os
+import subprocess
+
+MPFB = ("https://github.com/makehumancommunity/mpfb2", "3dd4b202ab5c2f1ac47e391d89302e0258ca3803", [
+    "LICENSE*", "/src/mpfb/data/3dobjs/*", "/src/mpfb/data/mesh_metadata/*", "/src/mpfb/data/rigs/standard/rig.cmu_mb.json",
+    "/src/mpfb/data/rigs/standard/weights.cmu_mb.json", "/src/mpfb/data/poses/cmu_mb_fk/*", "/src/mpfb/data/targets/macrodetails/*",
+    "/src/mpfb/data/targets/torso/*"])
+CMU = ("https://github.com/sfd158/cmu-mocap", "09a07f54f3bbb58797325f009282d0b2048a2871", [
+    "/READMEFIRST.txt", "/cmu-mocap-index-text.rtf", "/data/014/14_0[1-3].bvh", "/data/090/*", "/data/114/114_0[1-3].bvh",
+    "/data/118/118_0[1-5].bvh", "/data/127/127_0[3-9].bvh", "/data/135/*", "/data/144/*"])
+
+
+def sparse(url, commit, paths, dest):
+    if not os.path.isdir(os.path.join(dest, ".git")):
+        subprocess.run(["git", "clone", "--filter=blob:none", "--no-checkout", url, dest], check=True)
+    subprocess.run(["git", "-C", dest, "sparse-checkout", "set", "--no-cone", *paths], check=True)
+    subprocess.run(["git", "-C", dest, "checkout", commit], check=True)
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--dest", default="/home/claude/cache")
+    a = ap.parse_args()
+    sparse(*MPFB, os.path.join(a.dest, "mpfb2"))
+    sparse(*CMU, os.path.join(a.dest, "cmu"))
+    print("hotovo:", a.dest)

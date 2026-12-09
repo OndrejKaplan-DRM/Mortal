@@ -1,0 +1,38 @@
+{
+ "id": "test",
+ "name": "Zku\u0161ebn\u00ed",
+ "horizon": 226,
+ "layers": [
+  {
+   "img": "sky.png",
+   "factor": 0,
+   "y": 0
+  },
+  {
+   "img": "hills.png",
+   "factor": 0.3,
+   "y": 40
+  },
+  {
+   "type": "floor",
+   "img": "floor.png",
+   "y": 250,
+   "far": 0.6,
+   "near": 1.0
+  }
+ ],
+ "particles": [
+  {
+   "kind": "leaves",
+   "count": 10,
+   "depth": [
+    0.5,
+    1.2
+   ],
+   "wind": [
+    0.8,
+    0
+   ]
+  }
+ ]
+}

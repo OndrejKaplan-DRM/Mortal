@@ -1,0 +1,162 @@
+// stage.js — aréna: až 10 vrstev s paralaxou, tekoucí voda (posun výřezu), větve ve větru (kmitání po pruzích),
+// perspektivní podlaha (posun po řádcích jako MK2), počasí (sníh, listí) v hloubce vrstev, poryvy větru.
+
+import { GROUND_Y, STAGE_W, VIEW_H, VIEW_W } from '../config.js';
+import { createRng } from '../core/rng.js';
+
+const STRIPS = 12;
+
+function particleTextures() {
+  const S = 16;
+  const cv = new OffscreenCanvas(S * 6, S);
+  const g = cv.getContext('2d');
+  // vločky (3 velikosti)
+  [2, 3.2, 4.5].forEach((r, i) => {
+    const grd = g.createRadialGradient(i * S + 8, 8, 0, i * S + 8, 8, r + 1);
+    grd.addColorStop(0, 'rgba(255,255,255,1)');
+    grd.addColorStop(0.6, 'rgba(240,248,255,0.85)');
+    grd.addColorStop(1, 'rgba(230,240,255,0)');
+    g.fillStyle = grd;
+    g.fillRect(i * S, 0, S, S);
+  });
+  // listy (podzimní barvy)
+  ['#c8701c', '#a33b12', '#d9a227'].forEach((c, i) => {
+    g.save();
+    g.translate((3 + i) * S + 8, 8);
+    g.fillStyle = c;
+    g.strokeStyle = 'rgba(40,20,5,0.9)';
+    g.lineWidth = 1;
+    g.beginPath();
+    g.moveTo(-6, 0);
+    g.quadraticCurveTo(0, -5, 6, 0);
+    g.quadraticCurveTo(0, 5, -6, 0);
+    g.fill();
+    g.stroke();
+    g.restore();
+  });
+  return cv;
+}
+
+export async function loadStage(renderer, base, id, fetchJSON, loadImage) {
+  const def = await fetchJSON(`${base}/arenas/${id}/arena.json`);
+  const layers = [];
+  for (const [i, L] of def.layers.entries()) {
+    const img = await loadImage(`${base}/arenas/${id}/${L.img}`);
+    const tex = renderer.rgbaTexture(`arena:${id}:${i}`, img, img.width, img.height, { repeat: !!L.repeat });
+    layers.push({ ...L, tex, w: img.width, h: img.height });
+  }
+  const pcv = particleTextures();
+  const ptex = renderer.rgbaTexture(`arena:${id}:particles`, pcv, pcv.width, pcv.height);
+  return createStage(renderer, def, layers, ptex);
+}
+
+export function createStage(renderer, def, layers, ptex) {
+  const rng = createRng(77);
+  const parts = [];
+  let t = 0;
+  let wind = 0;
+  for (const P of def.particles || []) {
+    for (let i = 0; i < P.count; i++) {
+      parts.push({ kind: P.kind, d: P.depth[0] + rng.next() * (P.depth[1] - P.depth[0]), x: rng.next() * (VIEW_W + STAGE_W), y: rng.next() * VIEW_H,
+        v: P.speed ? P.speed[0] + rng.next() * (P.speed[1] - P.speed[0]) : 0.6 + rng.next() * 0.8, ph: rng.next() * 6.28, rot: rng.next() * 6.28,
+        type: P.kind === 'snow' ? rng.int(0, 2) : 3 + rng.int(0, 2), wind: P.wind || [0, 0] });
+    }
+  }
+
+  function drawLayer(L, cam) {
+    const tex = L.tex();
+    const f = L.factor ?? 0;
+    const sx = L.repeat ? ((cam.x * f + (L.scroll ? L.scroll[0] * t : 0)) % L.w + L.w) % L.w : 0;
+    const x = L.repeat ? 0 : -cam.x * f + (L.x || 0);
+    const y = L.y || 0;
+    if (L.repeat) { // dlaždice vodorovně (mraky)
+      let dx = -sx;
+      while (dx < VIEW_W) {
+        renderer.draw(tex, { x: dx, y, sx: 0, sy: 0, sw: L.w, sh: L.h });
+        dx += L.w;
+      }
+      return;
+    }
+    if (L.sway) { // kmitání ve větru: horní pruhy víc
+      const [r0, r1] = L.sway.rows || [0, L.h];
+      const n = STRIPS;
+      const h = (r1 - r0) / n;
+      if (r0 > 0) renderer.draw(tex, { x, y, sx: 0, sy: 0, sw: L.w, sh: r0 });
+      for (let i = 0; i < n; i++) {
+        const k = 1 - i / n;
+        const off = Math.sin(t * L.sway.freq + i * 0.35) * L.sway.amp * k * (0.6 + wind * 0.8);
+        renderer.draw(tex, { x: x + off, y: y + r0 + i * h, sx: 0, sy: r0 + i * h, sw: L.w, sh: h + 0.5 });
+      }
+      if (r1 < L.h) renderer.draw(tex, { x, y: y + r1, sx: 0, sy: r1, sw: L.w, sh: L.h - r1 });
+      return;
+    }
+    renderer.draw(tex, { x, y, sx: 0, sy: 0, sw: L.w, sh: L.h });
+    for (const fl of L.flow || []) { // tekoucí voda: výřez posouvaný dolů s přetočením
+      const [fx, fy, fw, fh] = fl.rect;
+      const off = Math.floor((t * fl.speed) % fh);
+      const src = fl.src || [fx, fy];
+      renderer.draw(tex, { x: x + fx, y: y + fy + off, sx: src[0], sy: src[1], sw: fw, sh: fh - off, alpha: fl.alpha ?? 1 });
+      if (off > 0) renderer.draw(tex, { x: x + fx, y: y + fy, sx: src[0], sy: src[1] + fh - off, sw: fw, sh: off, alpha: fl.alpha ?? 1 });
+    }
+  }
+
+  function drawFloor(L, cam) {
+    const tex = L.tex();
+    const top = L.y;
+    const rows = VIEW_H - top;
+    const n = Math.max(8, Math.floor(rows / 3));
+    for (let i = 0; i < n; i++) {
+      const r0 = Math.floor((i * rows) / n);
+      const r1 = Math.floor(((i + 1) * rows) / n);
+      const u = (r0 + r1) / 2 / rows;
+      const f = L.far + (L.near - L.far) * u;
+      const center = (STAGE_W - VIEW_W) / 2;
+      const sx = (L.w - VIEW_W) / 2 + (cam.x - center) * f;
+      renderer.draw(tex, { x: 0, y: top + r0, sx: Math.max(0, Math.min(L.w - VIEW_W, sx)), sy: r0, sw: VIEW_W, sh: r1 - r0 });
+    }
+  }
+
+  function drawParticles(cam, front) {
+    const tex = ptex();
+    for (const p of parts) {
+      if ((p.d >= 1) !== front) continue;
+      const x = ((p.x - cam.x * p.d) % (VIEW_W + 40) + VIEW_W + 40) % (VIEW_W + 40) - 20;
+      const s = 0.5 + p.d * 0.6;
+      renderer.draw(tex, { x, y: p.y, sx: p.type * 16, sy: 0, sw: 16, sh: 16, w: 16 * s, h: 16 * s, angle: p.kind === 'leaves' ? p.rot : 0, alpha: p.kind === 'snow' ? 0.9 : 1 });
+    }
+  }
+
+  return {
+    def,
+    layers,
+    update() {
+      t++;
+      // poryvy větru: pomalá vlna + náhodné poryvy (deterministicky)
+      wind = 0.5 + 0.35 * Math.sin(t * 0.004) + 0.25 * Math.sin(t * 0.017 + 1.3);
+      for (const p of parts) {
+        if (p.kind === 'snow') {
+          p.y += p.v * (0.6 + p.d * 0.5);
+          p.x += Math.sin(t * 0.02 + p.ph) * 0.3 + p.wind[0] * wind;
+        } else {
+          p.y += p.v * 0.6 + Math.sin(t * 0.05 + p.ph) * 0.4;
+          p.x += (p.wind[0] * (0.6 + wind * 1.6)) * (0.5 + p.d);
+          p.rot += 0.05 + wind * 0.08;
+        }
+        if (p.y > VIEW_H + 10) { p.y = -10; p.x = rng.next() * (VIEW_W + STAGE_W); }
+      }
+    },
+    drawBack(cam) {
+      for (const L of layers) {
+        if (L.front) continue;
+        if (L.type === 'floor') drawFloor(L, cam); else drawLayer(L, cam);
+      }
+      drawParticles(cam, false);
+    },
+    drawFront(cam) {
+      for (const L of layers) if (L.front) drawLayer(L, cam);
+      drawParticles(cam, true);
+    },
+    get wind() { return wind; },
+    groundY: GROUND_Y,
+  };
+}

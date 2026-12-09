@@ -1,0 +1,22 @@
+{
+  "id": "bivoj",
+  "name": "BIVOJ",
+  "gender": "m",
+  "bio": "Silák z pověsti, který holýma rukama přinesl na Vyšehrad živého kance. Bojuje jako rváč: krátké tvrdé rány, ramenem napřed.",
+  "stats": { "walkF": 1.55, "walkB": 1.25, "run": 4.4 },
+  "moves": {
+    "special1": { "anim": "special1", "ticks": [4, 3, 4, 4, 4, 8], "dash": { "vx": 6.8, "t0": 4, "t1": 20 }, "whiff": 14, "kind": "special",
+      "hits": [{ "f": [2, 4], "box": ["elbowL", "handL", "head"], "dmg": 110, "chip": 9, "height": "mid", "knock": "down", "push": 5, "hitstop": 11, "sfx": "body_slam", "blood": 6, "shake": 5 }] },
+    "special2": { "anim": "special2", "ticks": [4, 4, 4, 4, 3, 3, 8, 8], "kind": "special",
+      "projectile": { "frame": 5, "kind": "wave", "speed": 6.2, "x": 64, "y": 14, "w": 46, "h": 28, "life": 110,
+        "hit": { "dmg": 90, "chip": 8, "height": "low", "knock": "sweep", "hitstop": 8, "sfx": "rock_hit" } } },
+    "fatality1": { "anim": "roar", "kind": "finisher", "script": "thunderUppercut", "finisherKind": "fatality" },
+    "animality": { "anim": "roar", "kind": "finisher", "script": "animalityBoar", "finisherKind": "animality" }
+  },
+  "commands": [
+    { "input": "B,F+HP", "move": "special1", "name": "Kančí výpad" },
+    { "input": "D,B+LP", "move": "special2", "name": "Úder do země" },
+    { "input": "F,F,F+HP", "move": "fatality1", "finish": true, "range": [0, 150], "name": "Hromový hák (blízko)" },
+    { "input": "F,B,F,B+BL", "move": "animality", "finish": true, "range": [0, 420], "name": "Animality: kanec" }
+  ]
+}

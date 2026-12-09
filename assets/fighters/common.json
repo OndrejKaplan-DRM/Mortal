@@ -1,0 +1,396 @@
+{
+  "_doc": "Společné pohyby všech bojovníků (MK1/MK2). Snímky zásahů: 'peak' = vrchol úderu dané končetiny, [od, do] indexy snímků animace. Časy ve snímcích 60 Hz.",
+  "stats": {
+    "walkF": 1.7,
+    "walkB": 1.35,
+    "run": 4.6,
+    "jumpVy": 12.6,
+    "flipVx": 3.9
+  },
+  "moves": {
+    "LP": {
+      "anim": "LP",
+      "chain": "LP2",
+      "chainButton": "LP",
+      "whiff": 2,
+      "hits": [
+        {
+          "f": "peak",
+          "box": "handL",
+          "dmg": 45,
+          "chip": 3,
+          "height": "high",
+          "hitstun": 13,
+          "blockstun": 9,
+          "push": 4,
+          "hitstop": 6,
+          "sfx": "punch_light",
+          "blood": 2
+        }
+      ],
+      "ticks": [
+        4,
+        4,
+        4,
+        3,
+        3
+      ]
+    },
+    "LP2": {
+      "anim": "LP2",
+      "chain": "LP",
+      "chainButton": "LP",
+      "whiff": 2,
+      "hits": [
+        {
+          "f": "peak",
+          "box": "handL",
+          "dmg": 45,
+          "chip": 3,
+          "height": "high",
+          "hitstun": 13,
+          "blockstun": 9,
+          "push": 4,
+          "hitstop": 6,
+          "sfx": "punch_light",
+          "blood": 2
+        }
+      ],
+      "ticks": [
+        4,
+        4,
+        4,
+        3,
+        3
+      ]
+    },
+    "HP": {
+      "anim": "HP",
+      "chain": "HP2",
+      "chainButton": "HP",
+      "whiff": 4,
+      "hits": [
+        {
+          "f": "peak",
+          "box": "handR",
+          "dmg": 70,
+          "chip": 5,
+          "height": "high",
+          "hitstun": 16,
+          "blockstun": 11,
+          "push": 5,
+          "hitstop": 8,
+          "sfx": "punch_heavy",
+          "blood": 4
+        }
+      ],
+      "ticks": [
+        3,
+        3,
+        3,
+        5,
+        4,
+        4
+      ]
+    },
+    "HP2": {
+      "anim": "HP2",
+      "chain": "HP",
+      "chainButton": "HP",
+      "whiff": 4,
+      "hits": [
+        {
+          "f": "peak",
+          "box": "handR",
+          "dmg": 70,
+          "chip": 5,
+          "height": "high",
+          "hitstun": 16,
+          "blockstun": 11,
+          "push": 5,
+          "hitstop": 8,
+          "sfx": "punch_heavy",
+          "blood": 4
+        }
+      ],
+      "ticks": [
+        3,
+        3,
+        3,
+        5,
+        4,
+        4
+      ]
+    },
+    "LK": {
+      "anim": "LK",
+      "speed": 1.45,
+      "whiff": 6,
+      "hits": [
+        {
+          "f": [
+            "peak-1",
+            "peak"
+          ],
+          "box": "footR",
+          "dmg": 70,
+          "chip": 5,
+          "height": "mid",
+          "hitstun": 16,
+          "blockstun": 12,
+          "push": 6,
+          "hitstop": 8,
+          "sfx": "kick_light",
+          "blood": 3
+        }
+      ]
+    },
+    "HK": {
+      "anim": "HK",
+      "speed": 1.4,
+      "whiff": 8,
+      "hits": [
+        {
+          "f": [
+            "peak-1",
+            "peak"
+          ],
+          "box": "footR",
+          "dmg": 95,
+          "chip": 6,
+          "height": "high",
+          "hitstun": 18,
+          "blockstun": 13,
+          "push": 7,
+          "hitstop": 10,
+          "sfx": "kick_heavy",
+          "blood": 5
+        }
+      ]
+    },
+    "roundhouse": {
+      "anim": "roundhouse",
+      "speed": 1.35,
+      "whiff": 14,
+      "hits": [
+        {
+          "f": [
+            "peak-1",
+            "peak"
+          ],
+          "box": "footR",
+          "dmg": 125,
+          "chip": 8,
+          "height": "high",
+          "knock": "down",
+          "push": 6,
+          "hitstop": 12,
+          "sfx": "kick_heavy",
+          "blood": 8,
+          "shake": 4
+        }
+      ]
+    },
+    "sweep": {
+      "anim": "sweep",
+      "speed": 1.1,
+      "crouch": true,
+      "whiff": 18,
+      "hits": [
+        {
+          "f": [
+            "peak-1",
+            "peak+1"
+          ],
+          "box": "footR",
+          "dmg": 100,
+          "chip": 6,
+          "height": "low",
+          "knock": "sweep",
+          "push": 3,
+          "hitstop": 10,
+          "sfx": "sweep",
+          "blood": 3
+        }
+      ]
+    },
+    "uppercut": {
+      "anim": "uppercut",
+      "crouch": true,
+      "whiff": 20,
+      "hits": [
+        {
+          "f": [
+            "peak-1",
+            "peak"
+          ],
+          "box": "handR",
+          "dmg": 180,
+          "chip": 12,
+          "height": "high",
+          "knock": "launch",
+          "launch": [
+            2.2,
+            11.5
+          ],
+          "hitstop": 14,
+          "sfx": "uppercut",
+          "blood": 16,
+          "shake": 9
+        }
+      ],
+      "ticks": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        3,
+        4,
+        8,
+        10
+      ]
+    },
+    "crouchPunch": {
+      "anim": "crouchPunch",
+      "crouch": true,
+      "whiff": 4,
+      "hits": [
+        {
+          "f": "peak",
+          "box": "handR",
+          "dmg": 40,
+          "chip": 3,
+          "height": "mid",
+          "hitstun": 12,
+          "blockstun": 9,
+          "push": 4,
+          "hitstop": 6,
+          "sfx": "punch_light",
+          "blood": 2
+        }
+      ]
+    },
+    "crouchKick": {
+      "anim": "crouchKick",
+      "crouch": true,
+      "whiff": 6,
+      "hits": [
+        {
+          "f": "peak",
+          "box": "footL",
+          "dmg": 50,
+          "chip": 3,
+          "height": "low",
+          "hitstun": 13,
+          "blockstun": 10,
+          "push": 4,
+          "hitstop": 6,
+          "sfx": "kick_light",
+          "blood": 2
+        }
+      ]
+    },
+    "knee": {
+      "anim": "knee",
+      "speed": 1.2,
+      "whiff": 8,
+      "hits": [
+        {
+          "f": "peak",
+          "box": "kneeR",
+          "dmg": 95,
+          "chip": 6,
+          "height": "mid",
+          "hitstun": 20,
+          "blockstun": 12,
+          "push": 6,
+          "hitstop": 10,
+          "sfx": "kick_heavy",
+          "blood": 5
+        }
+      ]
+    },
+    "throw": {
+      "anim": "throw",
+      "ticks": [
+        3,
+        3,
+        4,
+        4,
+        4,
+        4,
+        5,
+        6
+      ],
+      "hits": [
+        {
+          "f": [
+            1,
+            2
+          ],
+          "height": "throw",
+          "dmg": 150,
+          "sfx": "throw"
+        }
+      ]
+    },
+    "jumpPunch": {
+      "anim": "jumpPunch",
+      "air": true,
+      "ticks": [
+        3,
+        3,
+        8,
+        30
+      ],
+      "hits": [
+        {
+          "f": [
+            1,
+            3
+          ],
+          "box": "handR",
+          "dmg": 80,
+          "chip": 5,
+          "height": "overhead",
+          "hitstun": 18,
+          "blockstun": 12,
+          "push": 4,
+          "hitstop": 8,
+          "sfx": "punch_heavy",
+          "blood": 4
+        }
+      ]
+    },
+    "jumpKick": {
+      "anim": "jumpKick",
+      "air": true,
+      "ticks": [
+        3,
+        3,
+        8,
+        30
+      ],
+      "hits": [
+        {
+          "f": [
+            1,
+            3
+          ],
+          "box": "footR",
+          "dmg": 100,
+          "chip": 6,
+          "height": "overhead",
+          "hitstun": 20,
+          "blockstun": 13,
+          "push": 5,
+          "hitstop": 10,
+          "sfx": "kick_heavy",
+          "blood": 5
+        }
+      ]
+    }
+  },
+  "commands": []
+}

@@ -1,0 +1,22 @@
+{
+  "id": "sarka",
+  "name": "ŠÁRKA",
+  "gender": "f",
+  "bio": "Vůdkyně dívek z Dívčí války. Rychlá a lstivá, z dálky hází oštěp a střemhlav útočí ze vzduchu.",
+  "stats": { "walkF": 1.85, "walkB": 1.5, "run": 4.9, "jumpVy": 13.0, "flipVx": 4.2 },
+  "moves": {
+    "special1": { "anim": "special1", "ticks": [3, 3, 4, 4, 3, 3, 6, 8], "kind": "special",
+      "projectile": { "frame": 6, "kind": "spear", "speed": 9.5, "x": 56, "y": 122, "w": 54, "h": 12, "life": 100,
+        "hit": { "dmg": 95, "chip": 8, "height": "high", "hitstun": 20, "hitstop": 10, "push": 6, "sfx": "spear_hit" } } },
+    "special2": { "anim": "special2", "air": true, "ticks": [3, 3, 40, 40], "airVel": [5.5, -9], "kind": "special",
+      "hits": [{ "f": [1, 3], "box": "footR", "dmg": 105, "chip": 7, "height": "overhead", "knock": "down", "push": 6, "hitstop": 10, "sfx": "kick_heavy", "blood": 6 }] },
+    "fatality1": { "anim": "special1", "kind": "finisher", "script": "spearStorm", "finisherKind": "fatality" },
+    "animality": { "anim": "roar", "kind": "finisher", "script": "animalityWolf", "finisherKind": "animality" }
+  },
+  "commands": [
+    { "input": "B,F+LP", "move": "special1", "name": "Hod oštěpem" },
+    { "input": "D+HK", "move": "special2", "name": "Dívčí skok (ve vzduchu)" },
+    { "input": "B,B,F+LP", "move": "fatality1", "finish": true, "range": [180, 600], "name": "Smršť oštěpů (z dálky)" },
+    { "input": "F,B,F,B+BL", "move": "animality", "finish": true, "range": [0, 420], "name": "Animality: vlčice" }
+  ]
+}

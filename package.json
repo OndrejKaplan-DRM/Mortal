@@ -1,0 +1,17 @@
+{
+  "name": "mortal",
+  "version": "0.1.0",
+  "description": "Mlátička ve stylu Mortal Kombat 1 a 2: digitalizované postavy, paletové sprity, 60 Hz deterministická simulace.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "serve": "node tools/serve.mjs",
+    "test": "node test/run.mjs",
+    "test:unit": "node test/run.mjs unit",
+    "test:browser": "node test/run.mjs browser"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
