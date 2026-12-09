@@ -9,7 +9,9 @@
     "serve": "node tools/serve.mjs",
     "test": "node test/run.mjs",
     "test:unit": "node test/run.mjs unit",
-    "test:browser": "node test/run.mjs browser"
+    "test:browser": "node test/run.mjs browser",
+    "shell": "cd shell && npm start",
+    "shell:smoke": "cd shell && npm run smoke"
   },
   "devDependencies": {
     "esbuild": "0.28.2"

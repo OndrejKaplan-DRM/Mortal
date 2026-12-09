@@ -1,0 +1,63 @@
+# Windows: testy, sestavení hry, přenosný MORTAL.exe (Electron, portable), spuštění balíku v režimu --smoke
+# (demo zápas, snímek obrazovky, log konzole). Výsledky jdou do větve ci-results (složka windows/) a exe jako artefakt.
+name: windows-portable
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Závislosti a testy
+        run: |
+          npm ci
+          npm run build
+          npm run test:unit
+      - name: Přenosný balík
+        working-directory: shell
+        run: |
+          npm ci
+          npx electron-builder --win portable --publish never
+      - name: Spuštění balíku (smoke)
+        shell: pwsh
+        run: |
+          $exe = "shell/release/win-unpacked/MORTAL.exe"
+          $p = Start-Process -FilePath $exe -ArgumentList "--smoke=$PWD\ci-smoke.png" -PassThru -Wait
+          "exit $($p.ExitCode)" | Tee-Object -FilePath ci-smoke-exit.txt
+          Get-ChildItem shell/release/*.exe | ForEach-Object { "$($_.Name) $([math]::Round($_.Length / 1MB, 1)) MB" } | Tee-Object -FilePath ci-exe.txt
+          if ($p.ExitCode -ne 0) { exit 1 }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: MORTAL-portable
+          path: |
+            shell/release/*.exe
+            ci-smoke.*
+      - name: Výsledky do větve ci-results
+        if: always()
+        shell: bash
+        run: |
+          git config --global user.name "MORTAL CI"
+          git config --global user.email "ci@users.noreply.github.com"
+          if git ls-remote --exit-code origin ci-results >/dev/null; then
+            git fetch origin ci-results
+            git worktree add "$RUNNER_TEMP/ci" FETCH_HEAD
+            cd "$RUNNER_TEMP/ci" && git switch -c ci-results
+          else
+            git worktree add --detach "$RUNNER_TEMP/ci"
+            cd "$RUNNER_TEMP/ci" && git switch --orphan ci-results
+          fi
+          mkdir -p windows
+          cp "$GITHUB_WORKSPACE"/ci-smoke.* "$GITHUB_WORKSPACE"/ci-*.txt windows/ 2>/dev/null || true
+          echo "$GITHUB_SHA" > windows/commit.txt
+          git add windows
+          git commit -m "CI Windows ${GITHUB_SHA::7}" || echo "beze změn"
+          git push origin ci-results

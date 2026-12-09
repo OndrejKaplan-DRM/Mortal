@@ -10,3 +10,5 @@ dist/
 *.blend1
 /.cache/
 test-results/
+shell/release/
+ci-smoke.*

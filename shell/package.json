@@ -1,0 +1,28 @@
+{
+  "name": "mortal-shell",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Přenosný obal hry MORTAL (Electron): celá obrazovka, hra z ../dist",
+  "main": "main.cjs",
+  "author": "Ondřej Kaplan, Kristína (Claude)",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "smoke": "electron . --smoke=../ci-smoke.png",
+    "dist:win": "electron-builder --win portable --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "cz.kaplan.mortal",
+    "productName": "MORTAL",
+    "directories": { "output": "release" },
+    "files": ["main.cjs", "preload.cjs", "package.json"],
+    "extraResources": [{ "from": "../dist", "to": "game" }],
+    "win": { "target": ["portable"] },
+    "portable": { "artifactName": "MORTAL-${version}-portable.exe" },
+    "linux": { "target": ["dir"] }
+  }
+}
