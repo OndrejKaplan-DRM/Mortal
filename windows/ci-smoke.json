@@ -12,15 +12,15 @@
   "shell": true
  },
  "st": {
-  "tick": 438,
+  "tick": 439,
   "phase": "fight",
   "hp": [
-   994,
-   850
+   1000,
+   900
   ],
   "fps": 42,
   "p95": 31.299999237060547,
-  "draws": 18
+  "draws": 19
  },
  "errors": [],
  "logs": []
