@@ -2,8 +2,8 @@
  "electron": "45.7.0",
  "info": {
   "arenas": [
-   "divci-skok",
-   "vysehrad-zima"
+   "weeping-falls",
+   "frost-citadel"
   ],
   "roster": [
    "bivoj",
@@ -12,13 +12,13 @@
   "shell": true
  },
  "st": {
-  "tick": 439,
+  "tick": 437,
   "phase": "fight",
   "hp": [
-   1000,
+   900,
    900
   ],
-  "fps": 42,
+  "fps": 41,
   "p95": 31.299999237060547,
   "draws": 19
  },
