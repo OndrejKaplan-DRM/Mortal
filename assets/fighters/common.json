@@ -221,10 +221,16 @@
       "hits": [
         {
           "f": [
-            "peak-1",
+            "peak-2",
             "peak"
           ],
           "box": "handR",
+          "grow": [
+            0,
+            40,
+            22,
+            0
+          ],
           "dmg": 180,
           "chip": 12,
           "height": "high",

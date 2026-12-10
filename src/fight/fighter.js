@@ -139,9 +139,12 @@ export class Fighter {
     return fr ? this.toWorld(fr.push) : [this.x - 15, 0, this.x + 15, 150];
   }
 
-  hitBox(name) {
+  /** Zásahový box končetiny; grow = [dozadu, dolů, dopředu, nahoru] v px (delší dosah než samotná pěst). */
+  hitBox(name, grow) {
     const fr = this.frame;
-    return fr && fr.hit[name] ? this.toWorld(fr.hit[name]) : null;
+    const b = fr && fr.hit[name];
+    if (!b) return null;
+    return this.toWorld(grow ? [b[0] - grow[0], b[1] - grow[1], b[2] + grow[2], b[3] + grow[3]] : b);
   }
 
   emit(type, data = {}) {

@@ -52,7 +52,7 @@ function findHits(att, def, tick) {
     }
     const boxes = Array.isArray(hit.box) ? hit.box : [hit.box];
     for (const bn of boxes) {
-      const hb = att.hitBox(bn);
+      const hb = att.hitBox(bn, hit.grow);
       if (!hb) continue;
       const hurt = def.hurtBoxes().find((h) => overlap(hb, h));
       if (hurt) { out.push({ att, def, hit, point: hitPoint(hb, hurt), tick }); break; }

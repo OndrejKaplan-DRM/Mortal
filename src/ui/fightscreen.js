@@ -109,6 +109,7 @@ function handleEvents(app, g, events) {
       case 'hit': {
         const amount = (e.hit.blood ?? 3) * (e.dmg >= 150 ? 1.6 : 1);
         fx.blood(e.point.x, e.point.y, e.att.facing, amount);
+        if (e.dmg >= 150 || e.hit.knock === 'launch') { const d = e.def; fx.bleed(() => [d.x, d.y + 125], e.att.facing, 45); }
         app.sfx(e.hit.sfx || 'punch_light', e.point.x);
         if (e.def.hp > 0 || g.phase !== 'fight') app.sfx(VOICE_HURT[e.def.def.gender] || 'hurt_m', e.point.x);
         if (e.hit.shake) app.renderer.fx.shake = Math.max(app.renderer.fx.shake, e.hit.shake);

@@ -1,10 +1,12 @@
-// fxtex.js — textury efektů kreslené při startu (Canvas 2D): kapky a šmouhy krve s přechodem barvy, mlha z rány,
-// cákance na zemi, kusy masa, zlomená kost a žebro, jiskra bloku, prach, kámen, oštěp. Jedna řada buněk 64 × 64.
+// fxtex.js — textury efektů kreslené při startu (Canvas 2D). Krev ve stylu realistického komiksu (2026-12-10):
+// tvary podle skutečné kapaliny (proudy, které se trhají na kapky, korunky výstřiku, kaluže s výběžky), kresba
+// jako v komiksu (tušový obrys, dva tóny s ostrým přechodem, ostrý bílý odlesk). Dál mlha z rány, kusy masa,
+// zlomená kost a žebro, jiskra bloku, prach, kámen, oštěp. Jedna řada buněk 64 × 64.
 
 import { createRng } from '../core/rng.js';
 
-export const NAMES = ['drop0', 'drop1', 'drop2', 'drop3', 'streak0', 'streak1', 'mist0', 'mist1', 'splat0', 'splat1', 'splat2',
-  'splat3', 'chunk0', 'chunk1', 'spark', 'dust', 'bone', 'rib', 'rock', 'spear'];
+export const NAMES = ['drop0', 'drop1', 'drop2', 'drop3', 'streak0', 'streak1', 'stream0', 'stream1', 'burst0', 'burst1', 'mist0',
+  'mist1', 'splat0', 'splat1', 'splat2', 'splat3', 'chunk0', 'chunk1', 'spark', 'dust', 'bone', 'rib', 'rock', 'spear'];
 
 /** Kreslicí pomůcky nad jednou řadou buněk. */
 function painter(g, S) {
@@ -22,60 +24,133 @@ function painter(g, S) {
     }
     g.closePath();
   };
-  const bloodFill = (cx, cy, r, light = '#b5160f', dark = '#420404') => {
-    const gr = g.createRadialGradient(cx - r * 0.3, cy - r * 0.35, r * 0.1, cx, cy, r * 1.25);
-    gr.addColorStop(0, light);
-    gr.addColorStop(0.55, '#7d0906');
-    gr.addColorStop(1, dark);
+  /** Dva tóny s ostrým přechodem (světlá karmínová / tmavý stín) jako v kolorovaném komiksu. */
+  const bloodFill = (cx, cy, r) => {
+    const gr = g.createRadialGradient(cx - r * 0.35, cy - r * 0.3, r * 0.1, cx + r * 0.1, cy + r * 0.15, r * 1.3);
+    gr.addColorStop(0, '#d9261b');
+    gr.addColorStop(0.46, '#a50f0b');
+    gr.addColorStop(0.5, '#730606');
+    gr.addColorStop(1, '#380101');
     return gr;
   };
-  return { g, S, rng, cell, clipCell, blob, bloodFill };
+  /** Vyplnit aktuální cestu krví, obtáhnout tuší. */
+  const ink = (fill, w = 1.3) => {
+    g.fillStyle = fill;
+    g.fill();
+    g.lineJoin = 'round';
+    g.lineWidth = w;
+    g.strokeStyle = 'rgba(16,0,0,0.92)';
+    g.stroke();
+  };
+  const shine = (x, y, rx, ry, rot = -0.5) => {
+    g.fillStyle = 'rgba(255,236,226,0.62)';
+    g.beginPath();
+    g.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2);
+    g.fill();
+  };
+  return { g, S, rng, cell, clipCell, blob, bloodFill, ink, shine };
 }
 
-function paintBlood(p) {
-  const { g, S, rng, cell, bloodFill } = p;
-  // kapky: slza s přechodem, slabý lesk, tenký tmavý okraj
+function paintDrops(p) {
+  const { g, cell, bloodFill, ink, shine } = p;
+  // kapky: slza (kulatá hlava dole, ocásek nahoře), dva tóny, tuš, ostrý odlesk
   [3.5, 5.5, 8, 11].forEach((r, i) => {
     const cx = cell(`drop${i}`) + 32;
     const cy = 38;
     g.beginPath();
-    g.moveTo(cx, cy - r * 2.2);
+    g.moveTo(cx, cy - r * 2.3);
     g.bezierCurveTo(cx + r * 1.05, cy - r * 0.6, cx + r, cy + r, cx, cy + r);
-    g.bezierCurveTo(cx - r, cy + r, cx - r * 1.05, cy - r * 0.6, cx, cy - r * 2.2);
-    g.fillStyle = bloodFill(cx, cy, r);
-    g.fill();
-    g.lineWidth = 0.8;
-    g.strokeStyle = 'rgba(30,0,0,0.55)';
-    g.stroke();
-    g.fillStyle = 'rgba(255,200,190,0.28)';
-    g.beginPath();
-    g.ellipse(cx - r * 0.3, cy - r * 0.05, r * 0.16, r * 0.3, -0.35, 0, Math.PI * 2);
-    g.fill();
+    g.bezierCurveTo(cx - r, cy + r, cx - r * 1.05, cy - r * 0.6, cx, cy - r * 2.3);
+    ink(bloodFill(cx, cy, r), Math.max(1, r * 0.17));
+    shine(cx - r * 0.4, cy - r * 0.02, r * 0.12, r * 0.22);
   });
-  // šmouhy rychlých kapek (protažené, zužující se)
+  // šmouhy rychlých kapek: zužující se stopa za kapkou
   [0, 1].forEach((v) => {
     const cx = cell(`streak${v}`) + 32;
-    const len = 22 + v * 8;
+    const len = 24 + v * 8;
     const w = 3 + v * 1.5;
-    const gr = g.createLinearGradient(cx, 32 - len, cx, 32 + 6);
-    gr.addColorStop(0, 'rgba(120,8,6,0)');
-    gr.addColorStop(0.6, '#8a0b07');
-    gr.addColorStop(1, '#5a0404');
-    g.fillStyle = gr;
     g.beginPath();
-    g.moveTo(cx, 32 - len);
-    g.quadraticCurveTo(cx + w, 30, cx, 32 + w * 1.2);
-    g.quadraticCurveTo(cx - w, 30, cx, 32 - len);
-    g.fill();
+    g.moveTo(cx, 34 - len);
+    g.quadraticCurveTo(cx + w, 30, cx, 34 + w * 1.2);
+    g.quadraticCurveTo(cx - w, 30, cx, 34 - len);
+    ink(bloodFill(cx, 30, w * 1.4), 1);
   });
-  // mlha z rány
+}
+
+/** Proud z rány: tenká stuha se zvlněnou osou, hlava dole (vede pohyb), ocas nahoře se trhá na kapky. */
+function paintStreams(p) {
+  const { g, rng, cell, bloodFill, ink, blob } = p;
+  [0, 1].forEach((v) => {
+    const cx = cell(`stream${v}`) + 32;
+    const axis = (t) => [cx + Math.sin(t * Math.PI * (1.1 + v * 0.6)) * (2 + 4 * t) * (v ? -1 : 1), 58 - t * 52];
+    const width = (t) => 2.4 * (1 - t) ** 0.7 + 0.35;
+    // tři úseky s mezerami: proud se rozpadá na kapky
+    for (const [t0, t1] of [[0, 0.46], [0.53, 0.75], [0.81, 0.92]]) {
+      const pts = [];
+      for (let k = 0; k <= 10; k++) {
+        const t = t0 + ((t1 - t0) * k) / 10;
+        const [x, y] = axis(t);
+        pts.push([x, y, width(t)]);
+      }
+      g.beginPath();
+      pts.forEach(([x, y, w], k) => (k ? g.lineTo(x + w, y) : g.moveTo(x + w, y)));
+      for (let k = pts.length - 1; k >= 0; k--) g.lineTo(pts[k][0] - pts[k][2], pts[k][1]);
+      g.closePath();
+      ink(bloodFill(cx, 40, 10), 0.9);
+    }
+    for (const t of [0.495, 0.78, 0.96]) { // kapky v mezerách
+      const [x, y] = axis(t);
+      blob(x + (rng.next() - 0.5) * 2, y, width(t) * 0.9 + 0.4, 7, 0.15);
+      ink(bloodFill(x, y, 3), 0.8);
+    }
+  });
+}
+
+/** Korunka výstřiku v místě zásahu: střed, paprsky zakončené kapkou, volné kapky; vidět jen pár snímků. */
+function paintBursts(p) {
+  const { g, rng, cell, clipCell, bloodFill, ink, shine, blob } = p;
+  [0, 1].forEach((v) => {
+    const cx = cell(`burst${v}`) + 32;
+    clipCell(`burst${v}`);
+    const n = 10 + v * 4;
+    for (let k = 0; k < n; k++) {
+      const a = (k / n) * Math.PI * 2 + rng.next() * 0.4;
+      const len = 13 + rng.next() * (12 + v * 4);
+      const w = 1.6 + rng.next() * 1.8;
+      const ex = cx + Math.cos(a) * len;
+      const ey = 32 + Math.sin(a) * len;
+      g.beginPath();
+      g.moveTo(cx + Math.cos(a + 1.57) * w, 32 + Math.sin(a + 1.57) * w);
+      g.lineTo(ex, ey);
+      g.lineTo(cx + Math.cos(a - 1.57) * w, 32 + Math.sin(a - 1.57) * w);
+      g.closePath();
+      ink(bloodFill(cx, 32, len), 1);
+      g.beginPath();
+      g.arc(ex, ey, w * 0.9 + 0.6, 0, Math.PI * 2);
+      ink(bloodFill(ex, ey, 3), 0.9);
+    }
+    blob(cx, 32, 7 + v * 2, 12, 0.28);
+    ink(bloodFill(cx, 32, 9), 1.3);
+    shine(cx - 3, 29, 1.6, 2.6);
+    for (let d = 0; d < 6; d++) {
+      const a = rng.next() * Math.PI * 2;
+      const r = 20 + rng.next() * 9;
+      blob(cx + Math.cos(a) * r, 32 + Math.sin(a) * r, 1 + rng.next() * 1.4, 7, 0.2);
+      ink(bloodFill(cx, 32, 30), 0.8);
+    }
+    g.restore();
+  });
+}
+
+function paintMist(p) {
+  const { g, S, rng, cell } = p;
   [0, 1].forEach((v) => {
     const cx = cell(`mist${v}`) + 32;
     for (let k = 0; k < 5; k++) {
       const x = cx + (rng.next() * 2 - 1) * 8;
       const y = 32 + (rng.next() * 2 - 1) * 8;
       const gr = g.createRadialGradient(x, y, 1, x, y, 14 + v * 5);
-      gr.addColorStop(0, 'rgba(130,10,8,0.42)');
+      gr.addColorStop(0, 'rgba(130,10,8,0.38)');
       gr.addColorStop(1, 'rgba(90,4,4,0)');
       g.fillStyle = gr;
       g.fillRect(cell(`mist${v}`), 0, S, S);
@@ -92,13 +167,26 @@ function paintSplats(p) {
     g.translate(cx, 40);
     g.scale(1, 0.38);
     const r = 10 + v * 3;
+    for (let k = 0; k < 9; k++) { // výběžky kaluže (komiksová „hvězda“, zploštělá perspektivou)
+      const a = rng.next() * Math.PI * 2;
+      g.beginPath();
+      g.moveTo(Math.cos(a + 0.25) * r * 0.7, Math.sin(a + 0.25) * r * 0.7);
+      g.lineTo(Math.cos(a) * r * (1.35 + rng.next() * 0.35), Math.sin(a) * r * (1.35 + rng.next() * 0.35));
+      g.lineTo(Math.cos(a - 0.25) * r * 0.7, Math.sin(a - 0.25) * r * 0.7);
+      g.fillStyle = '#5e0505';
+      g.fill();
+    }
     blob(0, 0, r, 16, 0.3);
     const gr = g.createRadialGradient(-r * 0.2, -r * 0.2, 2, 0, 0, r * 1.2);
-    gr.addColorStop(0, '#8e0d09');
-    gr.addColorStop(0.7, '#5e0505');
-    gr.addColorStop(1, '#300202');
+    gr.addColorStop(0, '#9a110c');
+    gr.addColorStop(0.55, '#6e0707');
+    gr.addColorStop(0.6, '#4c0303');
+    gr.addColorStop(1, '#2a0101');
     g.fillStyle = gr;
     g.fill();
+    g.lineWidth = 2.2; // tuš (po zploštění 0,8 px svisle)
+    g.strokeStyle = 'rgba(14,0,0,0.85)';
+    g.stroke();
     for (let d = 0; d < 7 + v * 2; d++) { // satelitní kapky a výstřiky
       const a = rng.next() * Math.PI * 2;
       const dist = r * (1.1 + rng.next() * 0.5);
@@ -115,8 +203,8 @@ function paintSplats(p) {
         g.stroke();
       }
     }
-    g.fillStyle = 'rgba(255,170,160,0.12)'; // vlhký lesk
-    blob(-r * 0.25, -r * 0.3, r * 0.35, 9, 0.2);
+    g.fillStyle = 'rgba(255,225,215,0.35)'; // vlhký lesk
+    blob(-r * 0.3, -r * 0.35, r * 0.28, 9, 0.2);
     g.fill();
     g.restore();
   });
@@ -281,7 +369,10 @@ export function drawFxTextures() {
   const at = {};
   NAMES.forEach((n, i) => { at[n] = { sx: i * S, sy: 0, sw: S, sh: S }; });
   const p = painter(g, S);
-  paintBlood(p);
+  paintDrops(p);
+  paintStreams(p);
+  paintBursts(p);
+  paintMist(p);
   paintSplats(p);
   paintFlesh(p);
   paintBones(p);

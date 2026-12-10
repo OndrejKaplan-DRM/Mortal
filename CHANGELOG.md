@@ -12,6 +12,10 @@ Formát podle Keep a Changelog, verze podle SemVer (MAJOR rozbije uložené hry 
 - Test `t_hud`: časovače HUD na krocích simulace, nahrazování nápisů, šířka dlouhých jmen, anglické texty.
 
 ### Změněno
+- Spodní hák dosáhne dál (~78 px mezi středy místo ~50): zásahový box ruky má `grow` (nové pole zásahu
+  `[dozadu, dolů, dopředu, nahoru]`) a je aktivní už od snímku peak-2.
+- Krev jako realistický komiks a víc (×2,2): tušový obrys, dva tóny s ostrým přechodem, proudy, které se trhají
+  na kapky, korunka výstřiku v místě zásahu, rána po těžkém zásahu ještě krvácí; kaluže se už nemažou jako první.
 - Téma: vlastní fantasy „Blood of the Realms“ místo českých pověstí. Bojovníci Bigot Attila Devast (dřív Bivoj)
   a Dzich (dřív Šárka), arény The Weeping Falls a Frost Citadel (složky `weeping-falls`, `frost-citadel`).
 - Celá hra anglicky: menu, volby, panel F10, vývojářské nástroje, nápisy, seznam pohybů, popisy bojovníků, credits.

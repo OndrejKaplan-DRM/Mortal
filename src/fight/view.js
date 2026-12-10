@@ -153,7 +153,7 @@ export function createFightView(renderer, fx) {
       if (f.move && (f.state === 'attack' || f.state === 'airAttack')) {
         for (const h of f.move.hits) {
           if (f.moveT < h.t0 || f.moveT >= h.t1) continue;
-          for (const bn of Array.isArray(h.box) ? h.box : [h.box]) R(f.hitBox(bn), [1, 0.15, 0.1], 0.5);
+          for (const bn of Array.isArray(h.box) ? h.box : [h.box]) R(f.hitBox(bn, h.grow), [1, 0.15, 0.1], 0.5);
         }
       }
       renderer.rect(f.x - cam.x - 3, GROUND_Y - f.y, 6, 1, [1, 1, 1], 1);

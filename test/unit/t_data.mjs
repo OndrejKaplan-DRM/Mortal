@@ -29,6 +29,9 @@ for (const id of roster) {
   const normals = ['LP', 'LP2', 'HP', 'HP2', 'LK', 'HK', 'roundhouse', 'sweep', 'crouchPunch', 'crouchKick', 'knee', 'jumpPunch', 'jumpKick'];
   const maxNormal = Math.max(...normals.filter((n) => M[n]).map((n) => Math.max(...M[n].hits.map((h) => h.dmg))));
   check(M.uppercut.hits[0].dmg > maxNormal, `${id}: spodní hák je největší jednotlivý zásah (${M.uppercut.hits[0].dmg} > ${maxNormal})`);
+  // dosah háku (Ondřej 2026-12-10: prodloužit): přední hrana boxu v aktivních snímcích vč. grow aspoň jako přikrčený úder
+  const reach = (m) => Math.max(...m.hits.flatMap((h) => m.frames.slice(h.f0, h.f1 + 1).map((f) => (S.frames[f].hit[h.box]?.[2] ?? -99) + (h.grow?.[2] ?? 0))));
+  check(reach(M.uppercut) >= reach(M.crouchPunch), `${id}: hák dosáhne aspoň jako přikrčený úder (${reach(M.uppercut)} ≥ ${reach(M.crouchPunch)} px)`);
   check(M.sweep.hits[0].height === 'low', `${id}: podmet je nízký`);
   check(M.roundhouse.hits[0].knock, `${id}: otočka srazí`);
   const specials = d.commands.filter((c) => /special/.test(c.move));

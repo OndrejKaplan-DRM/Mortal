@@ -38,13 +38,35 @@ check(mild.peak > 0 && mild.peak < a.peak * 0.35, `mild má zhruba pětinu kapek
 check(run('off').peak === 0 && run('off').decals === 0, 'off: žádná krev ani kaňky');
 check(run('comic').sig === a.sig, 'stará hodnota comic = full');
 
+// silný zásah: korunka výstřiku a proudy; krvácení z rány po těžkém zásahu
+{
+  const fx = createFx(renderer);
+  fx.reset(9);
+  fx.blood(320, 120, 1, 26);
+  fx.update();
+  draws.length = 0;
+  fx.draw(cam);
+  const kinds = (pre) => draws.filter((d) => NAMES.some((n) => n.startsWith(pre) && at[n].sx === d.sx)).length;
+  check(kinds('burst') === 1 && kinds('stream') >= 2, `silný zásah: korunka výstřiku a proudy (${kinds('burst')}, ${kinds('stream')})`);
+  fx.reset(9);
+  fx.bleed(() => [320, 150], 1, 30);
+  let n = 0;
+  for (let t = 0; t < 30; t++) { fx.update(); n = Math.max(n, fx.count); }
+  check(n >= 8, `rána krvácí ještě po zásahu (${n} kapek)`);
+  fx.reset(9);
+  fx.setLevel('off');
+  fx.bleed(() => [320, 150], 1, 30);
+  for (let t = 0; t < 30; t++) fx.update();
+  check(fx.count === 0, 'off: rána nekrvácí');
+}
+
 // strop kaněk a slévání do kaluží
 const fx = createFx(renderer);
 fx.reset(1);
 for (let k = 0; k < 60; k++) { fx.blood(100 + (k % 30) * 25, 100, k % 2 ? 1 : -1, 20); for (let t = 0; t < 40; t++) fx.update(); }
 draws.length = 0;
 fx.drawDecals(cam);
-check(draws.length <= 90, `kaněk nejvýš 90 (${draws.length})`);
+check(draws.length <= 120, `kaněk nejvýš 120 (${draws.length})`);
 check(draws.some((d) => d.tint), 'starší kaňky tmavnou');
 fx.reset(5);
 for (let k = 0; k < 10; k++) { fx.blood(300, 100, 1, 16); for (let t = 0; t < 40; t++) fx.update(); }
