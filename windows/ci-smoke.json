@@ -3,22 +3,24 @@
  "info": {
   "arenas": [
    "weeping-falls",
-   "frost-citadel"
+   "frost-citadel",
+   "behemoths-lair"
   ],
   "roster": [
-   "bivoj",
+   "attila",
+   "dzich",
    "sarka"
   ],
   "shell": true
  },
  "st": {
-  "tick": 440,
+  "tick": 438,
   "phase": "fight",
   "hp": [
    900,
-   900
+   814
   ],
-  "fps": 46,
+  "fps": 39,
   "p95": 31.299999237060547,
   "draws": 19
  },
