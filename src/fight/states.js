@@ -7,7 +7,7 @@ const has = (bits, b) => (bits & b) !== 0;
 
 export function enter(f, g, name, arg) {
   const S = STATES[name];
-  if (!S) throw new Error(`Neznámý stav ${name}`);
+  if (!S) throw new Error(`Unknown state ${name}`);
   f.state = name;
   f.t = 0;
   f.st = {};

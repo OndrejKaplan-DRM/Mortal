@@ -23,16 +23,22 @@ export function createHud(renderer, fonts) {
   }
 
   return {
-    banner(text, { color = [1, 0.85, 0.2], t = 90, big = true } = {}) { banners.push({ text, color, t, max: t, big }); },
+    /** Velký nápis; nový nahradí předchozí (jako v MK), takže se nápisy nepřekrývají. */
+    banner(text, { color = [1, 0.85, 0.2], t = 90, big = true } = {}) { banners.length = 0; banners.push({ text, color, t, max: t, big }); },
     combo(side, hits) { if (hits >= 2) combo = { side, hits, t: 70 }; },
-    reset() { trail[0] = trail[1] = RULES.health; banners.length = 0; },
-    draw(g) {
-      const [a, b] = g.fighters;
+    reset() { trail[0] = trail[1] = RULES.health; banners.length = 0; combo.t = 0; },
+    /** Časovače jednou za krok simulace (60 Hz), ne za vykreslený snímek: na 144 Hz monitoru stejně dlouhé. */
+    tick(g) {
       for (let i = 0; i < 2; i++) {
         const f = g.fighters[i];
         if (trail[i] > f.hp) trail[i] = Math.max(f.hp, trail[i] - (f.hitstop > 0 ? 0 : 4));
         else trail[i] = f.hp;
       }
+      if (combo.t > 0) combo.t--;
+      for (let i = banners.length - 1; i >= 0; i--) if (--banners[i].t <= 0) banners.splice(i, 1);
+    },
+    draw(g) {
+      const [a, b] = g.fighters;
       bar(24, 16, a.hp, trail[0], false);
       bar(640 - 24 - BAR_W, 16, b.hp, trail[1], true);
       fonts.hud.draw(a.def.name, 26, 33, { color: [1, 0.93, 0.7] });
@@ -49,9 +55,8 @@ export function createHud(renderer, fonts) {
         fonts.timer.draw(String(Math.max(0, s)).padStart(2, '0'), 320, 10, { align: 'center', color: s <= 10 ? [1, 0.3, 0.2] : [1, 0.95, 0.8] });
       }
       if (combo.t > 0) {
-        combo.t--;
         const x = combo.side === 0 ? 30 : 610;
-        fonts.hud.draw(`${combo.hits} ZÁSAHY`, x, 120, { align: combo.side === 0 ? 'left' : 'right', color: [1, 0.85, 0.3], alpha: Math.min(1, combo.t / 20) });
+        fonts.hud.draw(`${combo.hits} HITS`, x, 120, { align: combo.side === 0 ? 'left' : 'right', color: [1, 0.85, 0.3], alpha: Math.min(1, combo.t / 20) });
       }
       for (let i = banners.length - 1; i >= 0; i--) {
         const bn = banners[i];
@@ -59,8 +64,9 @@ export function createHud(renderer, fonts) {
         const scale = u < 0.12 ? 0.6 + (u / 0.12) * 0.4 + 0.15 * Math.sin((u / 0.12) * Math.PI) : 1;
         const alpha = bn.t < 15 ? bn.t / 15 : 1;
         const font = bn.big ? fonts.banner : fonts.hud;
-        font.draw(bn.text, 320, 150 - (font.lineHeight * scale) / 2, { align: 'center', color: bn.color, alpha, scale });
-        if (--bn.t <= 0) banners.splice(i, 1);
+        const fit = Math.min(1, 600 / Math.max(1, font.measure(bn.text))); // dlouhá jména se zmenší, nepřetečou okraj
+        const sc = scale * fit;
+        font.draw(bn.text, 320, 150 - (font.lineHeight * sc) / 2, { align: 'center', color: bn.color, alpha, scale: sc });
       }
     },
   };

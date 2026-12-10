@@ -30,7 +30,7 @@ function serveGame() {
     let rel = decodeURIComponent(new URL(req.url).pathname);
     if (rel === '/' || rel === '') rel = '/index.html';
     const file = path.normalize(path.join(GAME, rel));
-    if (!file.startsWith(GAME)) return new Response('zakázáno', { status: 403 });
+    if (!file.startsWith(GAME)) return new Response('forbidden', { status: 403 });
     return net.fetch(pathToFileURL(file).toString());
   });
 }

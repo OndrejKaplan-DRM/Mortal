@@ -51,7 +51,7 @@ export function mountShell(opts = {}) {
   let meter = null;
 
   if (!document.querySelector('style[data-std]')) document.head.append(h('style', { 'data-std': '1', text: CSS }));
-  const gear = own.own(h('button', { class: 'std-btn std-gear', 'aria-label': 'Nabídka a nastavení', title: `Nabídka (${openKey})`, onclick: () => toggle() }, '⚙'));
+  const gear = own.own(h('button', { class: 'std-btn std-gear', 'aria-label': 'Menu and settings', title: `Menu (${openKey})`, onclick: () => toggle() }, '⚙'));
   document.body.append(gear);
 
   own.on(window, 'keydown', (e) => {
@@ -66,11 +66,11 @@ export function mountShell(opts = {}) {
   });
 
   const tabs = () => [
-    ['settings', 'Nastavení', !!settings],
-    ['audio', 'Zvuk', !!settings && AUDIO_KEYS.some((k) => settings.schema[k])],
-    ['keys', 'Ovládání', !!keymap],
-    ['about', 'O aplikaci', true],
-    ['dev', 'Vývojář', devMode],
+    ['settings', 'Settings', !!settings],
+    ['audio', 'Sound', !!settings && AUDIO_KEYS.some((k) => settings.schema[k])],
+    ['keys', 'Controls', !!keymap],
+    ['about', 'About', true],
+    ['dev', 'Developer', devMode],
   ].filter((t) => t[2]);
 
   function control(k, def) {
@@ -92,7 +92,7 @@ export function mountShell(opts = {}) {
       input = h('input', { id, type: 'text', value: v, onchange: (e) => settings.set(k, e.target.value) });
     }
     return h('div', { class: 'std-row' },
-      h('label', { for: id }, def.label || k, def.restart ? h('small', {}, 'projeví se po restartu') : null, def.hint ? h('small', {}, def.hint) : null),
+      h('label', { for: id }, def.label || k, def.restart ? h('small', {}, 'applies after restart') : null, def.hint ? h('small', {}, def.hint) : null),
       h('div', {}, input, out));
   }
 
@@ -100,13 +100,13 @@ export function mountShell(opts = {}) {
     const groups = new Map();
     for (const [k, def] of Object.entries(settings.schema)) {
       if (AUDIO_KEYS.includes(k) || (def.scope === 'dev' && !devMode)) continue;
-      const g = def.group || 'Obecné';
+      const g = def.group || 'General';
       groups.set(g, [...(groups.get(g) || []), control(k, def)]);
     }
     const out = [];
     for (const [g, rows] of groups) out.push(h('h3', { style: 'font-size:14px;color:#aaa;margin:12px 0 2px' }, g), ...rows);
-    if (!settings.persistent) out.push(h('p', { class: 'std-warn' }, 'Úložiště není dostupné: nastavení platí jen do zavření stránky.'));
-    return out.length ? out : [h('p', {}, 'Aplikace nemá žádná nastavení.')];
+    if (!settings.persistent) out.push(h('p', { class: 'std-warn' }, 'Storage unavailable: settings last only until the page is closed.'));
+    return out.length ? out : [h('p', {}, 'This application has no settings.')];
   }
 
   function pageKeys() {
@@ -118,9 +118,9 @@ export function mountShell(opts = {}) {
         h('td', {}, (b.keys || []).map((k) => h('span', { class: 'std-kbd', title: RESERVED[k] || '' }, k.replace(/^Key|^Digit/, '')))));
     });
     return [h('table', { class: 'std-tbl' }, rows),
-      conf.length ? h('p', { class: 'std-warn' }, 'Kolize: ' + conf.map((c) => `${c.key} → ${c.actions.join(' + ')}`).join('; ')) : h('p', { class: 'std-ok' }, 'Bez kolizí.'),
-      res.length ? h('p', { class: 'std-warn' }, 'Rezervované prohlížečem: ' + res.map((r) => `${r.key} (${r.why})`).join('; ')) : null,
-      h('p', {}, h('small', {}, `Panel otevře ${openKey} nebo ⚙. Esc při zamčené myši jen uvolní myš; aplikace pak sama ukáže pauzu.`))];
+      conf.length ? h('p', { class: 'std-warn' }, 'Conflicts: ' + conf.map((c) => `${c.key} → ${c.actions.join(' + ')}`).join('; ')) : h('p', { class: 'std-ok' }, 'No conflicts.'),
+      res.length ? h('p', { class: 'std-warn' }, 'Reserved by the browser: ' + res.map((r) => `${r.key} (${r.why})`).join('; ')) : null,
+      h('p', {}, h('small', {}, `${openKey} or ⚙ opens this panel. Esc with a locked mouse only releases the mouse; the app then shows its pause menu.`))];
   }
 
   function pageAbout() {
@@ -131,24 +131,24 @@ export function mountShell(opts = {}) {
     const span = s.first_commit && s.last_commit ? `${s.first_commit.slice(0, 10)} → ${s.last_commit.slice(0, 10)}` : null;
     const ai = m.ai ? [...(m.ai.tools || []), ...(m.ai.models || [])].join(', ') : null;
     return [h('table', { class: 'std-tbl' },
-      kv('Název', m.name), kv('Verze', [m.version, s.commit && `(${s.commit})`].filter(Boolean).join(' ')),
-      kv('Sestaveno', s.build_date), kv('Autor', m.author), kv('Licence', m.license), kv('Repozitář', link(m.repo)),
-      kv('Oficiální adresa', link(m.url)), kv('Vytvořeno s AI', ai), kv('Tokeny', m.ai?.tokens),
-      kv('Vývoj', span), kv('Commitů', s.commits), kv('Sešen', s.sessions), kv('Testů', s.tests)),
-    m.credits?.length ? [h('h3', { style: 'font-size:14px;color:#aaa' }, 'Autoři a licence použitých děl'),
+      kv('Name', m.name), kv('Version', [m.version, s.commit && `(${s.commit})`].filter(Boolean).join(' ')),
+      kv('Built', s.build_date), kv('Author', m.author), kv('License', m.license), kv('Repository', link(m.repo)),
+      kv('Official URL', link(m.url)), kv('Made with AI', ai), kv('Tokens', m.ai?.tokens),
+      kv('Development', span), kv('Commits', s.commits), kv('Sessions', s.sessions), kv('Tests', s.tests)),
+    m.credits?.length ? [h('h3', { style: 'font-size:14px;color:#aaa' }, 'Credits and licenses of used works'),
       h('table', { class: 'std-tbl' }, m.credits.map((c) => h('tr', {}, h('td', {}, c.what || c.path), h('td', {}, [c.author, c.license].filter(Boolean).join(' · ')))))] : null];
   }
 
   const cycleResult = h('pre', { style: 'white-space:pre-wrap;font-size:12.5px' });
   function pageDev() {
     const st = stats?.() || {};
-    return [h('table', { class: 'std-tbl' }, Object.entries({ ...st, 'vlastněno disposerem': appDisposer()?.count?.() ?? '—' })
+    return [h('table', { class: 'std-tbl' }, Object.entries({ ...st, 'owned by disposer': appDisposer()?.count?.() ?? '—' })
       .map(([k, v]) => h('tr', {}, h('td', {}, k), h('td', {}, typeof v === 'object' ? JSON.stringify(v) : String(v))))),
     h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;margin:10px 0' },
       h('button', { class: 'std-btn', onclick: () => api.cycleTest(5) }, 'Test cyklu ×5'),
-      h('button', { class: 'std-btn', onclick: () => { meter ? hideMeter() : showMeter(); } }, 'Měřič snímků'),
-      h('button', { class: 'std-btn', onclick: () => console.table(settings?.all?.() || {}) }, 'Nastavení do konzole'),
-      h('button', { class: 'std-btn', onclick: () => api.dev(false) }, 'Vypnout dev režim')),
+      h('button', { class: 'std-btn', onclick: () => { meter ? hideMeter() : showMeter(); } }, 'Frame meter'),
+      h('button', { class: 'std-btn', onclick: () => console.table(settings?.all?.() || {}) }, 'Settings to console'),
+      h('button', { class: 'std-btn', onclick: () => api.dev(false) }, 'Disable dev mode')),
     cycleResult];
   }
 
@@ -158,17 +158,17 @@ export function mountShell(opts = {}) {
     const body = h('div', { class: 'std-body', role: 'tabpanel' },
       ...({ settings: pageSettings, audio: () => AUDIO_KEYS.filter((k) => settings.schema[k]).map((k) => control(k, settings.schema[k])),
         keys: pageKeys, about: pageAbout, dev: pageDev }[tab]() || []));
-    const panel = h('div', { class: 'std-panel', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Nabídka' },
-      h('div', { class: 'std-head' }, h('h2', {}, title || manifest.name || 'Aplikace'), h('button', { class: 'std-btn', 'aria-label': 'Zavřít', onclick: () => close() }, '✕')),
+    const panel = h('div', { class: 'std-panel', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Menu' },
+      h('div', { class: 'std-head' }, h('h2', {}, title || manifest.name || 'Application'), h('button', { class: 'std-btn', 'aria-label': 'Close', onclick: () => close() }, '✕')),
       h('div', { class: 'std-tabs', role: 'tablist' }, list.map(([id, label]) =>
         h('button', { class: 'std-tab', role: 'tab', 'aria-selected': String(id === tab), onclick: () => { tab = id; render(); } }, label))),
       body,
       h('div', { class: 'std-foot' },
-        h('button', { class: 'std-btn', onclick: () => api.fullscreen() }, document.fullscreenElement ? 'Okno' : 'Celá obrazovka'),
-        settings ? h('button', { class: 'std-btn', onclick: () => { settings.reset(); render(); } }, 'Obnovit výchozí') : null,
+        h('button', { class: 'std-btn', onclick: () => api.fullscreen() }, document.fullscreenElement ? 'Window' : 'Fullscreen'),
+        settings ? h('button', { class: 'std-btn', onclick: () => { settings.reset(); render(); } }, 'Restore defaults') : null,
         h('span', { class: 'std-sp' }),
-        h('button', { class: 'std-btn', onclick: () => close() }, 'Pokračovat'),
-        h('button', { class: 'std-btn', style: 'border-color:#f667', onclick: () => api.quit() }, 'Konec')));
+        h('button', { class: 'std-btn', onclick: () => close() }, 'Resume'),
+        h('button', { class: 'std-btn', style: 'border-color:#f667', onclick: () => api.quit() }, 'Quit')));
     ov.replaceChildren(panel);
     panel.querySelector('.std-tab[aria-selected=true]')?.focus();
   }
@@ -207,7 +207,7 @@ export function mountShell(opts = {}) {
       try {
         if (document.fullscreenElement) await document.exitFullscreen();
         else await document.documentElement.requestFullscreen();
-      } catch (err) { console.warn('[std] celá obrazovka odmítnuta', err); }
+      } catch (err) { console.warn('[std] fullscreen refused', err); }
       if (ov) render();
     },
     dev(on = true) {
@@ -224,8 +224,8 @@ export function mountShell(opts = {}) {
       const freed = appDisposer()?.disposeAll?.() ?? 0;
       if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
       const end = h('div', { class: 'std-end', role: 'alert' },
-        h('div', { style: 'font-size:22px' }, `${manifest.name || 'Aplikace'} je ukončená.`),
-        h('div', { style: 'color:#aaa' }, `Uvolněno prostředků: ${freed}. Kartu můžeš zavřít.`),
+        h('div', { style: 'font-size:22px' }, `${manifest.name || 'Application'} has quit.`),
+        h('div', { style: 'color:#aaa' }, `Resources released: ${freed}. You can close this tab.`),
         h('button', { class: 'std-btn', onclick: () => { end.remove(); onRestart ? onRestart() : location.reload(); } }, 'Spustit znovu'));
       document.body.append(end);
       end.querySelector('button').focus();
@@ -234,7 +234,7 @@ export function mountShell(opts = {}) {
     /** Test cyklu (D2): cycle = { start, stop, measure }. Po N cyklech porovná measure() s výchozím stavem. */
     async cycleTest(n = 5) {
       if (!cycle?.start || !cycle?.stop || !cycle?.measure) {
-        cycleResult.textContent = 'Chybí cycle { start, stop, measure } v mountShell().';
+        cycleResult.textContent = 'Missing cycle { start, stop, measure } in mountShell().';
         return null;
       }
       await cycle.stop();
@@ -247,7 +247,7 @@ export function mountShell(opts = {}) {
       const pct = +(100 * Object.values(growth).reduce((s, x) => s + Math.max(0, x), 0) / tot).toFixed(1);
       await cycle.start();
       const r = { cycles: n, base, after, growth, growthPct: pct };
-      cycleResult.textContent = `Po ${n} cyklech: nárůst ${pct} %\n${JSON.stringify(r, null, 1)}\nZapiš: std.py attest D2 ${pct} --note "…"`;
+      cycleResult.textContent = `After ${n} cycles: growth ${pct} %\n${JSON.stringify(r, null, 1)}\nRecord: std.py attest D2 ${pct} --note "…"`;
       return r;
     },
     destroy() { hideMeter(); close(); own.disposeAll(); },

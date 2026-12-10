@@ -1,8 +1,8 @@
 {
   "id": "sarka",
-  "name": "ŠÁRKA",
+  "name": "DZICH",
   "gender": "f",
-  "bio": "Vůdkyně dívek z Dívčí války. Rychlá a lstivá, z dálky hází oštěp a střemhlav útočí ze vzduchu.",
+  "bio": "Spear-maiden of the forest clans. Fast and cunning: she hurls her spear from afar and dives on her prey from the sky.",
   "stats": { "walkF": 1.85, "walkB": 1.5, "run": 4.9, "jumpVy": 13.0, "flipVx": 4.2 },
   "moves": {
     "special1": { "anim": "special1", "ticks": [3, 3, 4, 4, 3, 3, 6, 8], "kind": "special",
@@ -14,9 +14,9 @@
     "animality": { "anim": "roar", "kind": "finisher", "script": "animalityWolf", "finisherKind": "animality" }
   },
   "commands": [
-    { "input": "B,F+LP", "move": "special1", "name": "Hod oštěpem" },
-    { "input": "D+HK", "move": "special2", "name": "Dívčí skok (ve vzduchu)" },
-    { "input": "B,B,F+LP", "move": "fatality1", "finish": true, "range": [180, 600], "name": "Smršť oštěpů (z dálky)" },
-    { "input": "F,B,F,B+BL", "move": "animality", "finish": true, "range": [0, 420], "name": "Animality: vlčice" }
+    { "input": "B,F+LP", "move": "special1", "name": "Spear Throw" },
+    { "input": "D+HK", "move": "special2", "name": "Sky Dive (in air)" },
+    { "input": "B,B,F+LP", "move": "fatality1", "finish": true, "range": [180, 600], "name": "Spear Storm (far)" },
+    { "input": "F,B,F,B+BL", "move": "animality", "finish": true, "range": [0, 420], "name": "Animality: She-Wolf" }
   ]
 }

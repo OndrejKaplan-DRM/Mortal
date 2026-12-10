@@ -10,7 +10,7 @@ function* playTo(f, anim, opts = {}) {
   while (!f.animDone) { f.stepAnim(); yield; }
 }
 
-/** Hromový hák (Bivoj): řev, ohromný spodní hák, oběť vyletí z obrazovky a dopadne na kusy. */
+/** Hromový hák (Bigot Attila Devast, id bivoj): řev, ohromný spodní hák, oběť vyletí z obrazovky a dopadne na kusy. */
 function* thunderUppercut(g, att, def) {
   g.darken(0.55);
   yield* playTo(att, 'roar');
@@ -49,7 +49,7 @@ function* thunderUppercut(g, att, def) {
   yield* wait(150);
 }
 
-/** Smršť oštěpů (Šárka): tři oštěpy, oběť přišpendlená, pak se rozpadne v krvi. */
+/** Smršť oštěpů (Dzich, id sarka): tři oštěpy, oběť přišpendlená, pak se rozpadne v krvi. */
 function* spearStorm(g, att, def) {
   g.darken(0.5);
   for (let k = 0; k < 3; k++) {

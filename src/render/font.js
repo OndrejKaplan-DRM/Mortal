@@ -1,8 +1,8 @@
 // font.js — bitmapové písmo: glyfy vykreslené do atlasu při startu (Canvas 2D), kreslení dávkou jako sprity.
 // Obrys a stín jsou zapečené v atlasu, barva textu se tónuje v shaderu.
 
-const CHARS = ' !"#$%&\'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~' +
-  'ÁČĎÉĚÍŇÓŘŠŤÚŮÝŽáčďéěíňóřšťúůýžÄÖÜäöüß–—„“…×·°';
+export const CHARS = ' !"#$%&\'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~' +
+  'ÁČĎÉĚÍŇÓŘŠŤÚŮÝŽáčďéěíňóřšťúůýžÄÖÜäöüß–—„“…×·°‹›';
 
 export function createFont(renderer, key, { family = 'sans-serif', size = 16, weight = 700, outline = 2, shadow = 1, letterSpacing = 0 } = {}) {
   const pad = outline + shadow + 2;
@@ -78,7 +78,7 @@ export async function loadFontFace(family, url, weight = 700, unicodeRange) {
     document.fonts.add(ff);
     return true;
   } catch (e) {
-    console.warn('Písmo se nenačetlo:', url, e?.message);
+    console.warn('Font failed to load:', url, e?.message);
     return false;
   }
 }

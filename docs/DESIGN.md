@@ -10,15 +10,25 @@ pět tlačítek, krev, Fatality. Přenosný program pro Windows, který se spust
 
 | Cíl | v0.1 (tato sešna) | Cíl projektu |
 |---|---|---|
-| Bojovníci | 2 (Bivoj, Šárka), každý ≥ 256 spritů | 16 |
-| Arény | 2 (Dívčí skok s vodopádem, Zimní Vyšehrad se sněhem) | 20 |
+| Bojovníci | 2 (Bigot Attila Devast, Dzich), každý ≥ 256 spritů | 16 |
+| Arény | 2 (The Weeping Falls s vodopádem, Frost Citadel se sněhem) | 20 |
 | Vrstvy kulis | až 10, pohyblivé části | 10 |
 | Zvuky | dataset ≥ 512 s licencemi | + hudba ze Suno od Ondřeje |
 | Výkon | 60 fps na Lenovo T460 (HD 520) | totéž |
 
-Téma (pracovní, lze změnit jedním souborem): **české pověsti**. Bivoj (silák, kanec), Šárka (bojovnice, vlčice).
-Další kandidáti: Ctirad, Libuše, Horymír, Bruncvík, Krok, Kazi, Teta, Přemysl, Golem, Vodník, Polednice,
-Krakonoš, Čert (boss). Pověsti jsou volné dílo (Jirásek 1894), postavy jsou vlastní, žádná převzatá z MK.
+Téma (rozhodnutí Ondřeje 2026-12-10): **vlastní fantasy „Blood of the Realms“**, hra celá anglicky včetně
+hlasatele, krev přehnaná, ale polorealistická (oddíl 3).
+
+| Jméno | Tělo a styl | Interní id | Stav |
+|---|---|---|---|
+| Bigot Attila Devast | vousatý silák ze stepí, rváč, Animality kanec | `bivoj` | hotový (266 spritů) |
+| Dzich | kopiňačka lesních klanů, rychlá, Animality vlčice | `sarka` | hotová (264 spritů) |
+| Behemoth | další bojovník, možná boss | – | jen jméno a hlášky hlasatele |
+
+Mapování jmen na stávající těla je výchozí volba Kristíny, čeká na potvrzení. Interní id (`bivoj`, `sarka`)
+zůstávají kvůli souborům továren; přejmenování je jedna mechanická změna po potvrzení. Arény mají id podle
+nových jmen (`weeping-falls`, `frost-citadel`). Postavy jsou vlastní, žádná převzatá z MK; dřívější
+kandidáti z pověstí (Ctirad, Libuše, Horymír, Golem, Vodník…) jsou volná inspirace pro další těla.
 
 ## 2. Technologie
 
@@ -30,7 +40,7 @@ Krakonoš, Čert (boss). Pověsti jsou volné dílo (Jirásek 1894), postavy jso
 | Sestavení pro Windows | GitHub Actions `windows-latest` + snímky a protokol do větve `ci-results` | lekce PDF-boy: cílový systém v CI |
 | Tvorba spritů | Python + Blender 5.3 (bpy z PyPI) + Cycles CPU | render 640×512 za 2,2–2,6 s |
 | Tvorba kulis | Python (numpy, Pillow) + Blender + CC0 textury a HDRI (Poly Haven, ambientCG) | konzistentní „fotografický“ styl |
-| Zvuky | stažení CC0/CC-BY (OpenGameArt) + vlastní syntéza, převod do Ogg Vorbis | manifest s původem každého souboru |
+| Zvuky | stažení CC0/CC-BY (OpenGameArt) + vlastní syntéza, převod do Ogg Opus | manifest s původem každého souboru |
 
 ## 3. Obraz
 
@@ -46,7 +56,10 @@ Krakonoš, Čert (boss). Pověsti jsou volné dílo (Jirásek 1894), postavy jso
 - **10 vrstev kulis** s faktorem posunu (0 = nebe, 1 = podlaha, > 1 = popředí), každá s vlastními
   komponentami: posun textury (vodopád, mraky), kmitání (větve ve větru), částice (sníh, listí) v hloubce
   vrstvy. Podlaha s perspektivou: každý řádek podlahy se posouvá jinou rychlostí (rastrový trik MK2/SF2).
-- Komiksová krev: částice kapek s tmavým obrysem, kaňky na zemi, přehánění velikostí. Vypínatelná.
+- Krev přehnaná, ale polorealistická (2026-12-10): tmavé odstíny s přechodem a slabým leskem místo komiksového
+  obrysu; hodně drobných kapek a málo velkých (×1,6 proti datům pohybu), rychlé kapky jako šmouhy, u silných
+  zásahů rudá mlha z rány; kapky na zemi se slévají do kaluží, které s věkem tmavnou (srážení); Fatality
+  rozhazuje kusy masa, zlomené kosti a žebra, které zůstanou ležet. Volba Blood: full / mild / off.
 
 ## 4. Simulace
 

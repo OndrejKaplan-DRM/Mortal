@@ -4,18 +4,18 @@
 
 /** Klávesy, které si bere prohlížeč nebo systém. Na webu je nejde spolehlivě použít. */
 export const RESERVED = {
-  'Ctrl+KeyW': 'zavře kartu', 'Ctrl+KeyT': 'otevře kartu', 'Ctrl+KeyN': 'otevře okno', 'Ctrl+KeyQ': 'ukončí prohlížeč',
-  'Ctrl+Tab': 'přepne kartu', 'Ctrl+KeyL': 'adresní řádek', 'Ctrl+KeyR': 'obnoví stránku', 'F5': 'obnoví stránku',
-  'F11': 'celá obrazovka prohlížeče', 'F12': 'vývojářské nástroje', 'Alt+F4': 'zavře okno',
-  'Escape': 'ukončí zámek myši i celou obrazovku; při zamčené myši událost nedorazí',
+  'Ctrl+KeyW': 'closes the tab', 'Ctrl+KeyT': 'opens a tab', 'Ctrl+KeyN': 'opens a window', 'Ctrl+KeyQ': 'quits the browser',
+  'Ctrl+Tab': 'switches tab', 'Ctrl+KeyL': 'address bar', 'Ctrl+KeyR': 'reloads the page', 'F5': 'reloads the page',
+  'F11': 'browser fullscreen', 'F12': 'developer tools', 'Alt+F4': 'closes the window',
+  'Escape': 'leaves pointer lock and fullscreen; with a locked pointer the event never arrives',
 };
 
 /** Zvukové klíče pro schéma; panel std-shell je zobrazí v záložce Zvuk. */
 export const AUDIO_SCHEMA = {
-  'audio.master': { type: 'number', default: 0.8, min: 0, max: 1, step: 0.05, label: 'Celková hlasitost' },
-  'audio.music': { type: 'number', default: 0.6, min: 0, max: 1, step: 0.05, label: 'Hudba' },
-  'audio.sfx': { type: 'number', default: 0.8, min: 0, max: 1, step: 0.05, label: 'Efekty' },
-  'audio.mute': { type: 'bool', default: false, label: 'Ztlumit vše' },
+  'audio.master': { type: 'number', default: 0.8, min: 0, max: 1, step: 0.05, label: 'Master volume', group: 'Sound' },
+  'audio.music': { type: 'number', default: 0.6, min: 0, max: 1, step: 0.05, label: 'Music', group: 'Sound' },
+  'audio.sfx': { type: 'number', default: 0.8, min: 0, max: 1, step: 0.05, label: 'Effects', group: 'Sound' },
+  'audio.mute': { type: 'bool', default: false, label: 'Mute all', group: 'Sound' },
 };
 
 /**
@@ -93,7 +93,7 @@ export function createSettings({ schema, key = 'app.settings', version = 1, migr
     get: (k) => values[k],
     all: () => ({ ...values }),
     set(k, v) {
-      if (!schema[k]) throw new Error(`Neznámé nastavení: ${k}`);
+      if (!schema[k]) throw new Error(`Unknown setting: ${k}`);
       const nv = coerce(schema[k], v);
       if (nv === values[k]) return nv;
       values[k] = nv;
@@ -203,7 +203,7 @@ export function createDisposer() {
       ac.abort();
       ac = new AbortController();
       for (const x of items.reverse()) {
-        try { release(x); } catch (err) { console.warn('[std] úklid selhal', err); }
+        try { release(x); } catch (err) { console.warn('[std] cleanup failed', err); }
       }
       items = [];
       return n;
@@ -252,7 +252,7 @@ export function makeLoop({ update, render, maxDt = 0.1, pauseHidden = true } = {
 
 /** Hrubý profil stroje. Ruční volba v nastavení má vždy přednost (override). */
 export function detectProfile({ override } = {}) {
-  if (override && override !== 'auto') return { profile: override, reasons: ['ruční volba'] };
+  if (override && override !== 'auto') return { profile: override, reasons: ['manual choice'] };
   const reasons = [];
   let gpu = '';
   try {
@@ -264,11 +264,11 @@ export function detectProfile({ override } = {}) {
   const mem = navigator.deviceMemory || 0;
   const cores = navigator.hardwareConcurrency || 0;
   let profile = 'mid';
-  if (/nvidia|geforce|rtx|gtx|radeon rx|radeon pro|arc a\d/i.test(gpu)) { profile = 'high'; reasons.push(`samostatná grafika: ${gpu}`); }
-  if (/intel.*(hd|uhd) graphics|mali|adreno [1-5]|swiftshader|llvmpipe/i.test(gpu)) { profile = 'low'; reasons.push(`slabá grafika: ${gpu}`); }
-  if (mem && mem <= 4) { profile = 'low'; reasons.push(`paměť ${mem} GB`); }
-  if (cores && cores <= 2) { profile = 'low'; reasons.push(`${cores} jádra`); }
-  if (!reasons.length) reasons.push(`nerozpoznáno (${gpu || 'bez informace o GPU'}), volím střed`);
+  if (/nvidia|geforce|rtx|gtx|radeon rx|radeon pro|arc a\d/i.test(gpu)) { profile = 'high'; reasons.push(`dedicated GPU: ${gpu}`); }
+  if (/intel.*(hd|uhd) graphics|mali|adreno [1-5]|swiftshader|llvmpipe/i.test(gpu)) { profile = 'low'; reasons.push(`weak GPU: ${gpu}`); }
+  if (mem && mem <= 4) { profile = 'low'; reasons.push(`memory ${mem} GB`); }
+  if (cores && cores <= 2) { profile = 'low'; reasons.push(`${cores} cores`); }
+  if (!reasons.length) reasons.push(`unrecognised (${gpu || 'no GPU info'}), using medium`);
   return { profile, reasons, gpu, memoryGB: mem || null, cores: cores || null };
 }
 
@@ -287,7 +287,7 @@ export function checkCapabilities({ needWebGL2 = true } = {}) {
     pointerLock: 'requestPointerLock' in Element.prototype,
   };
   const problems = [];
-  if (needWebGL2 && !webgl2) problems.push(webgl ? 'Prohlížeč umí jen WebGL 1; aplikace potřebuje WebGL 2.' : 'Prohlížeč nemá WebGL (3D grafiku). Zapni hardwarovou akceleraci nebo zkus jiný prohlížeč.');
-  if (!caps.storage) problems.push('Nastavení se neuloží (soukromé okno nebo zakázané úložiště).');
+  if (needWebGL2 && !webgl2) problems.push(webgl ? 'This browser only supports WebGL 1; the game needs WebGL 2.' : 'This browser has no WebGL (3D graphics). Enable hardware acceleration or try another browser.');
+  if (!caps.storage) problems.push('Settings will not be saved (private window or storage disabled).');
   return { ...caps, problems, ok: !(needWebGL2 && !webgl2) };
 }

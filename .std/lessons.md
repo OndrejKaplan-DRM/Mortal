@@ -20,3 +20,9 @@
 - **gh v sandboxu nemá platný token**; výsledky CI číst přes `git fetch origin ci-results`.
 - **Smyčka dlaždic s krokem `šířka − překryv`** musí končit při malém zbytku (zbytek ≤ překryv = nekonečná smyčka).
 - **Prohlížečové skripty spouštět z kořene repa** (harness servíruje relativní `dist/`), jinak TimeoutError.
+- **Časovače patří do kroku simulace, ne do draw()** (nápisy, dozvuk zdraví): na 60 Hz chyba není vidět, na 144 Hz
+  zmizí 2,4× dřív, při krokování nikdy. Rozsah: HUD a vše, co odpočítává. Důkaz: test/unit/t_hud.mjs.
+- **Prohlídka se snímky potřebuje pevné semínko zápasu** (`app.matchSeed`), jinak každé spuštění ukáže jiný boj.
+  Rozsah: tools/qa/tour.mjs. Důkaz: dvě spuštění 2026-12-10 se lišila (46 vs 0 částic v témže okně).
+- **Canvas 2D jde v Node nahradit záznamníkem (Proxy)**: kreslení textur a logika částic se pak testují bez
+  prohlížeče a ReferenceError chytí jednotkový test. Rozsah: fx, font. Důkaz: test/unit/t_fx.mjs.

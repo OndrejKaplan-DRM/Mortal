@@ -1,6 +1,6 @@
 """Továrna arén: z karet (cards.py), HDRI a kreslených prvků složí 10 vrstev a arena.json.
 
-python3 tools/arenas/compose.py [divci-skok vysehrad-zima] [--cards /home/claude/cache/arena_cards] [--out assets/arenas]
+python3 tools/arenas/compose.py [weeping-falls frost-citadel] [--cards /home/claude/cache/arena_cards] [--out assets/arenas]
     [--colors 128] [--preview /home/claude/scratch/v]
 
 Každá aréna je modul arena_<id>.py s funkcí build(ctx) -> (layers, meta). Vrstva = paralaxní plátno šířky
@@ -23,7 +23,7 @@ import floor as flr  # noqa: E402
 
 VIEW_W, VIEW_H, STAGE_W = 640, 360, 1600
 SPAN = STAGE_W - VIEW_W
-ARENAS = {"divci-skok": "arena_divci", "vysehrad-zima": "arena_vysehrad"}
+ARENAS = {"weeping-falls": "arena_divci", "frost-citadel": "arena_vysehrad"}
 
 
 def layer_w(f):

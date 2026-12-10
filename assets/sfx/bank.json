@@ -648,6 +648,39 @@
     1
    ]
   },
+  "ann_name_behemoth": {
+   "files": [
+    "announcer/tts_am_onyx_name_behemoth.ogg"
+   ],
+   "vol": 1.0,
+   "bus": "voice",
+   "pitch": [
+    1,
+    1
+   ]
+  },
+  "ann_behemoth_wins": {
+   "files": [
+    "announcer/tts_am_onyx_behemoth_wins.ogg"
+   ],
+   "vol": 1.0,
+   "bus": "voice",
+   "pitch": [
+    1,
+    1
+   ]
+  },
+  "ann_realms": {
+   "files": [
+    "announcer/tts_am_onyx_realms.ogg"
+   ],
+   "vol": 1.0,
+   "bus": "voice",
+   "pitch": [
+    1,
+    1
+   ]
+  },
   "ann_p1_wins": {
    "files": [
     "announcer/tts_am_onyx_p1_wins.ogg"

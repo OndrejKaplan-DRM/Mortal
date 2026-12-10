@@ -5,7 +5,7 @@ export function createGL(canvas) {
     antialias: false, alpha: false, depth: false, stencil: false, premultipliedAlpha: false,
     preserveDrawingBuffer: false, powerPreference: 'high-performance',
   });
-  if (!gl) throw new Error('WebGL 2 není k dispozici');
+  if (!gl) throw new Error('WebGL 2 is not available');
   gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);

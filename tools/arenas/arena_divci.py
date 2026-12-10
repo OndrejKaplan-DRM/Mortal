@@ -1,4 +1,4 @@
-"""Aréna Dívčí skok: podzimní soumrak nad údolím Šárky. Skála s vodopádem, les v údolí, menhiry a modla.
+"""Aréna The Weeping Falls (id weeping-falls): podzimní soumrak nad údolím. Skála s vodopádem, les, menhiry a modla.
 
 Vrstvy (zezadu): nebe (HDRI západ), mraky (posun), hřebeny kopců, les v údolí, skála s vodopádem (flow),
 mlha (dýchá), velké stromy (vítr), podlaha, okraj plošiny s menhiry a modlou, popředí (kapradí, kmen).
@@ -196,7 +196,7 @@ def build(ctx):
     cliff, wx = cliff_layer(ctx, fog)
     layers = [sky_l, clouds_layer(ctx), hills_layer(ctx, fog), forest_layer(ctx, fog), cliff, mist_layer(ctx, wx),
               trees_layer(ctx), floor_layer(ctx), edge_layer(ctx), front_layer(ctx)]
-    meta = {"name": "Dívčí skok", "horizon": 180, "fighterTint": [1.0, 0.9, 0.82],
+    meta = {"name": "The Weeping Falls", "horizon": 180, "fighterTint": [1.0, 0.9, 0.82],
             "ambient": ["amb_waterfall", "amb_forest"], "particles": [{"kind": "leaves", "count": 28, "depth": [0.25, 1.4],
                                                     "wind": [0.9, 0], "speed": [0.5, 1.2]}]}
     return layers, meta

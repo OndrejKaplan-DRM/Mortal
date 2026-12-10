@@ -177,7 +177,7 @@ jako hloubku. Některé fólie mají pohyblivé části: tekoucí vodu, mraky, p
    aréna odkazuje na skladbu v `arena.json`.
 6. **Jak přidám postavu?** `tools/fighters/<id>.json` (tělo, kostým, výběr klipů, speciály) →
    `make fighter ID=<id>` → `assets/fighters/<id>/`, pohyby doladit v editoru.
-7. **Je krev vypínatelná?** Ano, nastavení „Krev: komiksová / střídmá / žádná“.
+7. **Je krev vypínatelná?** Ano, volba Blood: full / mild / off (od 2026-12-10 polorealistická).
 8. **Proč Electron?** Celá obrazovka bez kliknutí, žádná instalace, stejný prohlížeč na každém stroji.
 9. **Jak se testuje bez člověka?** Záznam vstupů → přehrání → kontrola stavu; snímky obrazovky
    v headless Chromiu; na Windows v GitHub Actions.

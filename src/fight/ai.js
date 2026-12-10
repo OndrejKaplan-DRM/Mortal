@@ -5,11 +5,11 @@ import { BTN, DIR } from '../config.js';
 import { STATES } from './states.js';
 
 export const LEVELS = [
-  { name: 'Velmi lehká', react: 32, block: 0.08, antiAir: 0.05, aggr: 0.35, special: 0.04, punish: 0.05, mistakes: 0.35, read: false },
-  { name: 'Lehká', react: 24, block: 0.25, antiAir: 0.15, aggr: 0.45, special: 0.08, punish: 0.2, mistakes: 0.2, read: false },
-  { name: 'Střední', react: 17, block: 0.45, antiAir: 0.35, aggr: 0.55, special: 0.14, punish: 0.45, mistakes: 0.1, read: false },
-  { name: 'Těžká', react: 11, block: 0.65, antiAir: 0.6, aggr: 0.65, special: 0.2, punish: 0.7, mistakes: 0.04, read: false },
-  { name: 'Velmi těžká', react: 6, block: 0.82, antiAir: 0.85, aggr: 0.7, special: 0.26, punish: 0.9, mistakes: 0, read: true },
+  { name: 'Very easy', react: 32, block: 0.08, antiAir: 0.05, aggr: 0.35, special: 0.04, punish: 0.05, mistakes: 0.35, read: false },
+  { name: 'Easy', react: 24, block: 0.25, antiAir: 0.15, aggr: 0.45, special: 0.08, punish: 0.2, mistakes: 0.2, read: false },
+  { name: 'Medium', react: 17, block: 0.45, antiAir: 0.35, aggr: 0.55, special: 0.14, punish: 0.45, mistakes: 0.1, read: false },
+  { name: 'Hard', react: 11, block: 0.65, antiAir: 0.6, aggr: 0.65, special: 0.2, punish: 0.7, mistakes: 0.04, read: false },
+  { name: 'Very hard', react: 6, block: 0.82, antiAir: 0.85, aggr: 0.7, special: 0.26, punish: 0.9, mistakes: 0, read: true },
 ];
 
 const F = 'F';

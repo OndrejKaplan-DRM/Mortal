@@ -44,12 +44,13 @@ export const FIGHT = {
     if (F.dummy && g.fighters[1].hp < 1000 && STATES[g.fighters[1].state].ctrl) g.fighters[1].hp = Math.min(1000, g.fighters[1].hp + 6);
     if (F.dummy && g.fighters[0].hp < 1000 && STATES[g.fighters[0].state].ctrl) g.fighters[0].hp = Math.min(1000, g.fighters[0].hp + 6);
     handleEvents(app, g, events);
+    app.hud.tick(g);
     app.fx.update();
     app.stage.update();
     if (g.phase === 'over') {
       const a = F.arg;
       const won = g.winner === 0;
-      app.go('results', { ...a, won, winnerName: g.winner === null ? 'NIKDO' : g.fighters[g.winner].def.name });
+      app.go('results', { ...a, won, winnerName: g.winner === null ? 'NOBODY' : g.fighters[g.winner].def.name });
     }
   },
 
@@ -58,7 +59,7 @@ export const FIGHT = {
     const g = F.g;
     app.fightView.draw(g, app.stage, app.paletteTex(), app.dev);
     app.hud.draw(g);
-    if (F.dummy) app.fonts.small.draw(`TRÉNINK · figurína: ${F.dummy} (F7)`, 320, 340, { align: 'center', color: [0.9, 0.85, 0.6] });
+    if (F.dummy) app.fonts.small.draw(`TRAINING · dummy: ${F.dummy} (F7)`, 320, 340, { align: 'center', color: [0.9, 0.85, 0.6] });
     if (app.dev.inspect) drawInspector(app, g);
     if (F.paused) {
       app.renderer.rect(0, 0, 640, 360, [0, 0, 0], 0.6);
@@ -73,10 +74,10 @@ function openPause(app) {
   F.paused = true;
   F.showMoves = false;
   F.pause = createMenu([
-    { label: 'Pokračovat', action: () => { F.paused = false; } },
-    { label: 'Seznam pohybů', action: () => { F.showMoves = !F.showMoves; } },
-    { label: 'Ukončit zápas', action: () => app.go('main') },
-  ], { title: 'PAUZA', y: 140 });
+    { label: 'Resume', action: () => { F.paused = false; } },
+    { label: 'Move list', action: () => { F.showMoves = !F.showMoves; } },
+    { label: 'Quit match', action: () => app.go('main') },
+  ], { title: 'PAUSED', y: 140 });
 }
 
 function dummyBits(F, g) {
@@ -162,28 +163,28 @@ function sayLine(app, g, e) {
   if (!l) return;
   hud.banner(l[0], { color: l[2], t: e.line === 'fatality' || e.line === 'animality' ? 160 : 90 });
   if (e.line === 'finish_him' || e.line === 'finish_her') app.sfx('finish_drone');
-  // vítěz jménem („Bivoj wins“), když má hlasatel hlášku; jinak obecné „wins“
+  // vítěz jménem („<jméno> wins“), když má hlasatel hlášku; jinak obecné „wins“
   const id = e.side !== undefined ? g.fighters[e.side].data.id : null;
   app.say(e.line === 'wins' && id && app.audio?.bank?.events?.[`ann_${id}_wins`] ? `${id}_wins` : l[1]);
 }
 
 function drawInspector(app, g) {
   const lines = g.fighters.map((f) => `${f.def.name} ${f.state} t${f.t} ${f.animName}:${f.fi} hp${f.hp} ${f.move ? `${f.move.name}@${f.moveT}/${f.move.total}` : ''} x${f.x.toFixed(0)} y${f.y.toFixed(0)} combo${f.combo.hits}`);
-  lines.push(`fáze ${g.phase} tick ${g.tick} kreslení ${app.renderer.drawCalls} částice ${app.fx.count}`);
+  lines.push(`phase ${g.phase} tick ${g.tick} draws ${app.renderer.drawCalls} particles ${app.fx.count}`);
   app.renderer.rect(4, 70, 632, lines.length * 13 + 6, [0, 0, 0], 0.6);
   lines.forEach((l, i) => app.fonts.small.draw(l, 8, 73 + i * 13, { color: [0.7, 1, 0.7] }));
 }
 
 function drawMoveList(app, f) {
   app.renderer.rect(60, 40, 520, 280, [0.05, 0.03, 0.02], 0.92);
-  app.fonts.menu.draw(`${f.def.name} – pohyby`, 320, 48, { align: 'center', color: [1, 0.85, 0.4] });
+  app.fonts.menu.draw(`${f.def.name} – moves`, 320, 48, { align: 'center', color: [1, 0.85, 0.4] });
   const rows = [
-    ['Spodní hák', 'D + HP'], ['Podmet', 'B + LK'], ['Horní otočka', 'B + HK'], ['Hod (blízko)', 'LP'], ['Koleno (blízko)', 'HK / LK'],
+    ['Uppercut', 'D + HP'], ['Sweep', 'B + LK'], ['Roundhouse', 'B + HK'], ['Throw (close)', 'LP'], ['Knee (close)', 'HK / LK'],
     ...f.data.commands.map((c) => [c.name || c.move, c.input.replace(/,/g, ' ')]),
   ];
   rows.forEach(([n, i], k) => {
     app.fonts.small.draw(n, 90, 80 + k * 16, { color: [0.9, 0.85, 0.75] });
     app.fonts.small.draw(i, 550, 80 + k * 16, { align: 'right', color: [1, 0.95, 0.6] });
   });
-  app.fonts.small.draw('F = k soupeři, B = od soupeře, D = dolů', 320, 300, { align: 'center', color: [0.7, 0.65, 0.6] });
+  app.fonts.small.draw('F = toward opponent, B = away, D = down', 320, 300, { align: 'center', color: [0.7, 0.65, 0.6] });
 }

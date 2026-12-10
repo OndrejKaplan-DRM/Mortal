@@ -51,7 +51,7 @@ async function boot() {
   const renderer = createRenderer(canvas, { fbScale: settings.get('video.fbScale'), scaleMode: settings.get('video.scale') });
   settings.onChange((k, v) => { if (k === 'video.scale') renderer.setScaleMode(v); });
 
-  status('Načítám písma…');
+  status('Loading fonts…');
   await Promise.all([
     loadFontFace('MortalTitle', `${BASE}/fonts/cinzel-latin-ext-900-normal.woff2`, 900, RANGES.latinExt),
     loadFontFace('MortalTitle', `${BASE}/fonts/cinzel-latin-900-normal.woff2`, 900, RANGES.latin),
@@ -68,12 +68,12 @@ async function boot() {
     small: createFont(renderer, 'small', { family: 'MortalHud, sans-serif', size: 11, weight: 600, outline: 1, shadow: 1 }),
   };
 
-  status('Načítám bojovníky…');
+  status('Loading fighters…');
   const common = await fetchJSON(`${BASE}/fighters/common.json`);
   const roster = (await fetchJSON(`${BASE}/fighters/roster.json`)).fighters;
   const fighters = {};
   for (const id of roster) {
-    status(`Načítám bojovníka ${id}…`);
+    status(`Loading fighter ${id}…`);
     fighters[id] = await loadFighter(renderer, BASE, id, common, fetchJSON, fetchBlob);
   }
   const palRows = [];
@@ -81,7 +81,7 @@ async function boot() {
   for (const id of roster) { palBase[id] = palRows.length; palRows.push(...fighters[id].palettes); }
   const paletteTex = renderer.paletteTexture('palettes', palRows);
 
-  status('Načítám arény…');
+  status('Loading arenas…');
   const arenaIds = (await fetchJSON(`${BASE}/arenas/index.json`)).arenas;
   const stages = {};
   for (const id of arenaIds) stages[id] = await loadStage(renderer, BASE, id, fetchJSON, loadImage);
@@ -118,8 +118,8 @@ async function boot() {
       const others = roster.filter((r) => r !== p1);
       const lad = [];
       for (const o of others) lad.push({ id: o, palette: 0, level: settings.get('game.difficulty') });
-      lad.push({ id: p1, palette: 1, level: settings.get('game.difficulty'), label: 'ZRCADLO' });
-      for (const o of others) lad.push({ id: o, palette: 2, level: Math.min(4, settings.get('game.difficulty') + 1), label: 'STÍN' });
+      lad.push({ id: p1, palette: 1, level: settings.get('game.difficulty'), label: 'MIRROR' });
+      for (const o of others) lad.push({ id: o, palette: 2, level: Math.min(4, settings.get('game.difficulty') + 1), label: 'SHADOW' });
       return lad;
     },
     openShell() { shell.open?.(); },
@@ -150,10 +150,10 @@ async function boot() {
   let prevRaw = [0, 0];
 
   let credits = [];
-  try { credits = (await fetchJSON('credits.json')).items; } catch (e) { console.warn('credits.json chybí', e.message); }
+  try { credits = (await fetchJSON('credits.json')).items; } catch (e) { console.warn('credits.json missing', e.message); }
   const shell = mountShell({
     manifest: { name: 'MORTAL', version: BUILD.version, commit: BUILD.commit, date: BUILD.date, author: 'Ondřej Kaplan + Kristína (Claude)',
-      license: 'kód MIT, vlastní assety CC BY 4.0 (LICENSE.txt)', repo: 'https://github.com/OndrejKaplan-DRM/Mortal', credits },
+      license: 'code MIT, own assets CC BY 4.0 (LICENSE.txt)', repo: 'https://github.com/OndrejKaplan-DRM/Mortal', credits },
     settings, keymap: input.keymap, disposer,
     onPause: (p) => loop.setPaused(p),
     onQuit: () => { loop.stop(); audio.dispose(); input.dispose(); renderer.dispose(); return disposer.disposeAll(); },
@@ -201,5 +201,5 @@ function mergeUi([a, b]) {
 
 boot().catch((e) => {
   console.error(e);
-  status(`Chyba při startu: ${e.message}`);
+  status(`Startup error: ${e.message}`);
 });

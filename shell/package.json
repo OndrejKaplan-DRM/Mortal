@@ -2,7 +2,7 @@
   "name": "mortal-shell",
   "version": "0.1.0",
   "private": true,
-  "description": "Přenosný obal hry MORTAL (Electron): celá obrazovka, hra z ../dist",
+  "description": "MORTAL – Blood of the Realms, portable fullscreen build (Electron)",
   "main": "main.cjs",
   "author": "Ondřej Kaplan, Kristína (Claude)",
   "license": "MIT",

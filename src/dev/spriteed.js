@@ -23,13 +23,13 @@ export function openSpriteEditor(app) {
   const info = h('div', { class: 'row' });
   const animSel = h('select', { onchange: (e) => { animName = e.target.value; k = 0; draw(); } });
   const figSel = h('select', { onchange: (e) => { fid = e.target.value; fillAnims(); k = 0; draw(); } }, ids.map((i) => h('option', { value: i, text: i })));
-  const palSel = h('select', { onchange: (e) => { pal = Number(e.target.value); draw(); } }, [0, 1, 2, 3].map((i) => h('option', { value: i, text: `paleta ${i}` })));
+  const palSel = h('select', { onchange: (e) => { pal = Number(e.target.value); draw(); } }, [0, 1, 2, 3].map((i) => h('option', { value: i, text: `palette ${i}` })));
   const boxList = h('div', { class: 'list', style: { maxHeight: '220px' } });
   const panel = h('div', { class: 'mdev', style: { left: '12px', top: '12px' }, tabindex: '0' },
-    h('header', {}, h('b', { text: 'Editor spritů' }), figSel, animSel, palSel,
-      h('button', { text: 'Cibule', onclick: () => { onion = !onion; draw(); } }),
+    h('header', {}, h('b', { text: 'Sprite editor' }), figSel, animSel, palSel,
+      h('button', { text: 'Onion skin', onclick: () => { onion = !onion; draw(); } }),
       h('button', { text: '▶/❚❚', onclick: () => { playing = !playing; } }),
-      h('button', { text: 'Uložit sprites.json', onclick: save }),
+      h('button', { text: 'Save sprites.json', onclick: save }),
       h('button', { text: '✕', onclick: close })),
     h('div', { style: { display: 'flex' } }, cv, h('div', { style: { width: '220px' } }, info, boxList)));
   document.body.append(panel);
@@ -86,12 +86,12 @@ export function openSpriteEditor(app) {
     for (const [n, b] of Object.entries(fr.hurt)) R(b, COLORS.hurt, selBox?.[0] === 'hurt' && selBox[1] === n);
     for (const [n, b] of Object.entries(fr.hit)) if (selBox?.[1] === n || n === a.peakBox) R(b, COLORS.hit, selBox?.[0] === 'hit' && selBox[1] === n);
     R(fr.push, COLORS.push, selBox?.[0] === 'push');
-    info.replaceChildren(h('div', {}, `${animName} ${k + 1}/${a.frames.length} · trvání ${a.ticks[k]} snímků${k === a.peak ? ' · VRCHOL' : ''}`));
+    info.replaceChildren(h('div', {}, `${animName} ${k + 1}/${a.frames.length} · duration ${a.ticks[k]} ticks${k === a.peak ? ' · PEAK' : ''}`));
     boxList.replaceChildren(
       ...Object.keys(fr.hurt).map((n) => item('hurt', n)), ...Object.keys(fr.hit).map((n) => item('hit', n)), item('push', 'push'),
       h('div', { class: 'row' }, h('button', { text: 'Nastavit vrchol', onclick: () => { a.peak = k; draw(); } }),
         h('button', { text: 'Vrchol = tento box', onclick: () => { if (selBox?.[0] === 'hit') { a.peakBox = selBox[1]; draw(); } } })),
-      h('small', {}, '←/→ snímek · Alt+šipky posun · Ctrl+šipky velikost · +/− trvání'));
+      h('small', {}, '←/→ frame · Alt+arrows move · Ctrl+arrows resize · +/− duration'));
   }
 
   function item(kind, name) {

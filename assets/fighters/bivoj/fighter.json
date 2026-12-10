@@ -1,8 +1,8 @@
 {
   "id": "bivoj",
-  "name": "BIVOJ",
+  "name": "BIGOT ATTILA DEVAST",
   "gender": "m",
-  "bio": "Silák z pověsti, který holýma rukama přinesl na Vyšehrad živého kance. Bojuje jako rváč: krátké tvrdé rány, ramenem napřed.",
+  "bio": "Warlord of the northern steppes who once carried a living boar into the citadel with his bare hands. Fights like a brawler: short brutal blows, shoulder first.",
   "stats": { "walkF": 1.55, "walkB": 1.25, "run": 4.4 },
   "moves": {
     "special1": { "anim": "special1", "ticks": [4, 3, 4, 4, 4, 8], "dash": { "vx": 6.8, "t0": 4, "t1": 20 }, "whiff": 14, "kind": "special",
@@ -14,9 +14,9 @@
     "animality": { "anim": "roar", "kind": "finisher", "script": "animalityBoar", "finisherKind": "animality" }
   },
   "commands": [
-    { "input": "B,F+HP", "move": "special1", "name": "Kančí výpad" },
-    { "input": "D,B+LP", "move": "special2", "name": "Úder do země" },
-    { "input": "F,F,F+HP", "move": "fatality1", "finish": true, "range": [0, 150], "name": "Hromový hák (blízko)" },
-    { "input": "F,B,F,B+BL", "move": "animality", "finish": true, "range": [0, 420], "name": "Animality: kanec" }
+    { "input": "B,F+HP", "move": "special1", "name": "Boar Charge" },
+    { "input": "D,B+LP", "move": "special2", "name": "Earth Breaker" },
+    { "input": "F,F,F+HP", "move": "fatality1", "finish": true, "range": [0, 150], "name": "Thunder Uppercut (close)" },
+    { "input": "F,B,F,B+BL", "move": "animality", "finish": true, "range": [0, 420], "name": "Animality: Boar" }
   ]
 }

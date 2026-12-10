@@ -5,8 +5,25 @@ Formát podle Keep a Changelog, verze podle SemVer (MAJOR rozbije uložené hry 
 ## [Nevydáno]
 
 ### Přidáno
+- Hlášky hlasatele: jména bojovníků, vítěz jménem („Bigot Attila Devast wins!“), Behemoth, „Blood of the Realms!“
+  (Dzich vyslovený přes IPA).
+- `tools/qa/tour.mjs`: prohlídka obrazovek se snímky (titul, menu, volby, výběr, VS, boj, hák, Fatality,
+  Animality, nápis vítěze, výsledky), deterministická (semínko 7).
+- Test `t_hud`: časovače HUD na krocích simulace, nahrazování nápisů, šířka dlouhých jmen, anglické texty.
+
 ### Změněno
+- Téma: vlastní fantasy „Blood of the Realms“ místo českých pověstí. Bojovníci Bigot Attila Devast (dřív Bivoj)
+  a Dzich (dřív Šárka), arény The Weeping Falls a Frost Citadel (složky `weeping-falls`, `frost-citadel`).
+- Celá hra anglicky: menu, volby, panel F10, vývojářské nástroje, nápisy, seznam pohybů, popisy bojovníků, credits.
+- Krev polorealistická a přehnaná místo komiksové: přechody barvy, drobné kapky a šmouhy, mlha z rány,
+  kaluže, které tmavnou, kusy masa, zlomené kosti a žebra; volba Blood full / mild / off (dřív comic).
+
 ### Opraveno
+- Nápisy (FIGHT!, FATALITY, … WINS) se už nepřekrývají, nový nahradí starý.
+- Časovače HUD (nápisy, dozvuk zdraví, combo) běžely na vykreslených snímcích: na 144 Hz monitoru zmizely
+  2,4× dřív, při pauze krokováním vůbec. Teď běží na krocích simulace.
+- Šipky hodnot ve Volbách (‹ ›) chyběly v atlasu písma (zobrazoval se „?“).
+- Dlouhá jména se zmenší, aby se vešla do nápisu, na VS a do výsledků.
 
 ## [0.1.0] – 2026-12-09
 

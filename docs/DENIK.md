@@ -28,3 +28,24 @@ přenosný běh přes celou obrazovku, nástroje pro vývojáře, dataset ≥ 51
 
 **Slepé uličky:** stahování z kenney.nl (proxy 403, Kenney je zrcadlený na OGA); hlasatelé VoiceBosch
 (CC-BY-SA, pravidlo repa je vylučuje); dlaždicování hradby se zbytkem ≤ 2 px (nekonečná smyčka).
+
+## 2026-12-10 – vlastní fantasy, angličtina, polorealistická krev (Kristína)
+
+**Zadání (Ondřejovy tři volby):** téma b) vlastní fantasy se jmény „Bigot Attila Devast“, „Behemoth“, „Dzich“;
+krev a) přehnaná, ale polorealistická; jazyk: všechno anglicky včetně hlasatele.
+
+**Vzniklo:**
+- Název „MORTAL – Blood of the Realms“. Bigot Attila Devast na těle Bivoje, Dzich na těle Šárky (výchozí
+  mapování, čeká na potvrzení), Behemoth zatím jen jméno a hlášky hlasatele. Nové popisy a jména pohybů.
+- Arény přejmenované na The Weeping Falls a Frost Citadel (i složky a továrna).
+- Celé UI anglicky (menu, volby, panel F10, dev nástroje, pauza, seznam pohybů, credits). Hlasatel hlásí
+  jména a vítěze jménem; „Dzich“ jde přes IPA `dzˈɪx`, jinak ho Kokoro četl „dí-zič“.
+- Krev: tmavé přechody bez komiksového obrysu, víc drobných kapek, šmouhy rychlých kapek, mlha z rány,
+  kaluže, které se slévají a tmavnou; Fatality s kusy masa, zlomenými kostmi a žebry.
+- Oprava HUD: nápisy a dozvuk zdraví běžely na vykreslených snímcích, nápisy se překrývaly; šipky ve Volbách
+  chyběly v písmu. Nový test `t_hud`, prohlídka `tools/qa/tour.mjs`.
+
+**Naučila jsem se:**
+- Časovač v `draw()` je chyba, kterou hra na 60 Hz monitoru neukáže; odhalí ji až krokování nebo jiný monitor.
+- Prohlídka se snímky musí mít pevné semínko zápasu (`app.matchSeed`), jinak každé spuštění ukáže jiný boj.
+- Spodní hák zasáhne jen do ~45 px mezi středy; v prohlídce proto postavy stojí na 42 px.

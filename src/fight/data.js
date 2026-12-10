@@ -31,7 +31,7 @@ function resolveFrames(spec, anim, peak = anim.peak) {
   const one = (v) => {
     if (typeof v === 'number') return v;
     const m = /^peak([+-]\d+)?$/.exec(v);
-    if (!m) throw new Error(`Neznámý snímek zásahu: ${v}`);
+    if (!m) throw new Error(`Unknown hit frame: ${v}`);
     return Math.max(0, Math.min(anim.frames.length - 1, peak + Number(m[1] || 0)));
   };
   if (Array.isArray(spec)) return [one(spec[0]), one(spec[1] ?? spec[0])];
@@ -41,7 +41,7 @@ function resolveFrames(spec, anim, peak = anim.peak) {
 
 export function compileMove(name, def, sprites) {
   const anim = sprites.anims[def.anim];
-  if (!anim) throw new Error(`Pohyb ${name}: animace ${def.anim} chybí ve spritech`);
+  if (!anim) throw new Error(`Move ${name}: animation ${def.anim} missing in sprites`);
   const n = anim.frames.length;
   const ticks = def.ticks ? def.ticks.slice(0, n) : anim.ticks.slice();
   while (ticks.length < n) ticks.push(ticks[ticks.length - 1] || 4);
@@ -84,7 +84,7 @@ export async function loadFighter(renderer, base, id, common, fetchJSON, fetchBl
   const moves = {};
   for (const [name, m] of Object.entries(def.moves)) {
     if (!sprites.anims[m.anim]) {
-      console.warn(`${id}: pohyb ${name} bez animace ${m.anim}, vynechán`);
+      console.warn(`${id}: move ${name} has no animation ${m.anim}, skipped`);
       continue;
     }
     moves[name] = compileMove(name, m, sprites);

@@ -33,21 +33,21 @@ export const SCREENS = {
       drawBackdrop(app, app.t, 0.45);
       const { fonts } = app;
       fonts.logo.draw('MORTAL', 320, 70, { align: 'center', color: [0.86, 0.1, 0.06] });
-      fonts.title.draw('KRVAVÉ POVĚSTI', 320, 150, { align: 'center', color: [0.95, 0.8, 0.45] });
-      if (Math.floor(app.t / 30) % 2 === 0) fonts.menu.draw('Stiskni Enter nebo úder', 320, 250, { align: 'center', color: [1, 1, 1] });
-      fonts.small.draw(`verze ${app.version} · F10 nastavení`, 320, 336, { align: 'center', color: [0.7, 0.65, 0.6] });
+      fonts.title.draw('BLOOD OF THE REALMS', 320, 150, { align: 'center', color: [0.95, 0.8, 0.45] });
+      if (Math.floor(app.t / 30) % 2 === 0) fonts.menu.draw('Press Enter or any attack', 320, 250, { align: 'center', color: [1, 1, 1] });
+      fonts.small.draw(`version ${app.version} · F10 settings`, 320, 336, { align: 'center', color: [0.7, 0.65, 0.6] });
     },
   },
 
   main: {
     enter(app) {
       app.menu = createMenu([
-        { label: 'Turnaj (proti počítači)', action: () => app.go('select', { mode: 'arcade' }) },
-        { label: 'Dva hráči', action: () => app.go('select', { mode: 'versus' }) },
-        { label: 'Trénink', action: () => app.go('select', { mode: 'training' }) },
-        { label: 'Nastavení', action: () => app.go('options') },
-        { label: 'Vývojář', action: () => app.go('devmenu'), hidden: () => !app.dev.on },
-        { label: 'Ukončit', action: () => app.quit() },
+        { label: 'Tournament', action: () => app.go('select', { mode: 'arcade' }) },
+        { label: 'Versus', action: () => app.go('select', { mode: 'versus' }) },
+        { label: 'Training', action: () => app.go('select', { mode: 'training' }) },
+        { label: 'Options', action: () => app.go('options') },
+        { label: 'Developer', action: () => app.go('devmenu'), hidden: () => !app.dev.on },
+        { label: 'Quit', action: () => app.quit() },
       ], { title: 'MORTAL', y: 130 });
     },
     update(app) { app.t++; app.menu.update(app.ui, app); if (app.ui.back) app.go('title'); },
@@ -59,21 +59,21 @@ export const SCREENS = {
       const S = app.settings;
       const opt = (key, label, vals) => ({ label, values: () => vals, get: () => S.get(key), set: (v) => S.set(key, v) });
       app.menu = createMenu([
-        opt('game.difficulty', 'Obtížnost', LEVELS.map((l, i) => ({ value: i, label: l.name }))),
-        opt('game.blood', 'Krev', [{ value: 'comic', label: 'komiksová' }, { value: 'mild', label: 'střídmá' }, { value: 'off', label: 'žádná' }]),
-        opt('input.mode', 'Klávesnice', [{ value: 'single', label: 'jeden hráč (obě sady)' }, { value: 'versus', label: 'dva hráči' }]),
-        opt('video.scale', 'Zvětšení', [{ value: 'integer', label: 'ostré (celé násobky)' }, { value: 'fill', label: 'přes obrazovku' }]),
-        opt('game.timer', 'Časovač kola', [{ value: true, label: 'zapnutý' }, { value: false, label: 'vypnutý' }]),
-        { label: 'Hlasitost a další (F10)', action: () => app.openShell() },
-        { label: 'Zpět', action: () => app.go('main') },
-      ], { title: 'NASTAVENÍ', y: 110 });
+        opt('game.difficulty', 'Difficulty', LEVELS.map((l, i) => ({ value: i, label: l.name }))),
+        opt('game.blood', 'Blood', [{ value: 'full', label: 'full' }, { value: 'mild', label: 'mild' }, { value: 'off', label: 'off' }]),
+        opt('input.mode', 'Keyboard', [{ value: 'single', label: 'one player (both sets)' }, { value: 'versus', label: 'two players' }]),
+        opt('video.scale', 'Scaling', [{ value: 'integer', label: 'sharp (integer)' }, { value: 'fill', label: 'fill screen' }]),
+        opt('game.timer', 'Round timer', [{ value: true, label: 'on' }, { value: false, label: 'off' }]),
+        { label: 'Volume and more (F10)', action: () => app.openShell() },
+        { label: 'Back', action: () => app.go('main') },
+      ], { title: 'OPTIONS', y: 110 });
     },
     update(app) { app.t++; app.menu.update(app.ui, app); if (app.ui.back) app.go('main'); },
     draw(app) {
       drawBackdrop(app, app.t, 0.7);
       app.menu.draw(app.fonts, app.renderer);
-      app.fonts.small.draw('Ovládání: šipky + Num7 HP, Num4 LP, Num9 HK, Num6 LK, Num5 blok, Num0 běh', 320, 300, { align: 'center', color: [0.8, 0.75, 0.7] });
-      app.fonts.small.draw('Notebook: WASD + U HP, J LP, O HK, L LK, I/K blok, mezerník běh', 320, 316, { align: 'center', color: [0.8, 0.75, 0.7] });
+      app.fonts.small.draw('Controls: arrows + Num7 HP, Num4 LP, Num9 HK, Num6 LK, Num5 block, Num0 run', 320, 300, { align: 'center', color: [0.8, 0.75, 0.7] });
+      app.fonts.small.draw('Laptop: WASD + U HP, J LP, O HK, L LK, I/K block, Space run', 320, 316, { align: 'center', color: [0.8, 0.75, 0.7] });
     },
   },
 
@@ -104,7 +104,7 @@ export const SCREENS = {
     draw(app) {
       drawBackdrop(app, app.t++, 0.75);
       const s = app.sel;
-      app.fonts.title.draw('VYBER BOJOVNÍKA', 320, 14, { align: 'center', color: [0.95, 0.78, 0.3] });
+      app.fonts.title.draw('CHOOSE YOUR WARRIOR', 320, 14, { align: 'center', color: [0.95, 0.78, 0.3] });
       const n = app.roster.length;
       app.roster.forEach((id, k) => {
         const x = 320 + (k - (n - 1) / 2) * 120;
@@ -138,7 +138,7 @@ export const SCREENS = {
     draw(app) {
       drawBackdrop(app, app.t++, 0.8);
       const { ladder, step } = app.lad;
-      app.fonts.title.draw('TURNAJ', 320, 10, { align: 'center', color: [0.95, 0.78, 0.3] });
+      app.fonts.title.draw('TOURNAMENT', 320, 10, { align: 'center', color: [0.95, 0.78, 0.3] });
       ladder.forEach((op, k) => {
         const y = 300 - k * 52;
         const cur = k === step;
@@ -158,8 +158,10 @@ export const SCREENS = {
       portrait(app, a.p1, 170, 300, { scale: 1.3, palette: (a.palettes || [0, 0])[0] });
       portrait(app, a.p2, 470, 300, { scale: 1.3, palette: (a.palettes || [0, a.p1 === a.p2 ? 1 : 0])[1], flip: true });
       app.fonts.logo.draw('VS', 320, 120, { align: 'center', color: [0.9, 0.12, 0.08] });
-      app.fonts.menu.draw(app.fighters[a.p1].def.name, 170, 316, { align: 'center', color: [1, 0.9, 0.6] });
-      app.fonts.menu.draw(app.fighters[a.p2].def.name, 470, 316, { align: 'center', color: [1, 0.9, 0.6] });
+      for (const [id, x] of [[a.p1, 170], [a.p2, 470]]) {
+        const nm = app.fighters[id].def.name;
+        app.fonts.menu.draw(nm, x, 316, { align: 'center', color: [1, 0.9, 0.6], scale: Math.min(1, 280 / Math.max(1, app.fonts.menu.measure(nm))) });
+      }
     },
   },
 
@@ -175,9 +177,9 @@ export const SCREENS = {
     draw(app) {
       drawBackdrop(app, app.t++, 0.8);
       const r = app.res;
-      const msg = r.mode === 'arcade' ? (r.won ? (r.step + 1 < r.ladder.length ? 'POSTUPUJEŠ DÁL' : 'JSI ŠAMPION TURNAJE!') : 'PROHRÁL JSI') : `VYHRÁL ${r.winnerName}`;
-      app.fonts.title.draw(msg, 320, 140, { align: 'center', color: [0.95, 0.8, 0.35] });
-      app.fonts.small.draw('Pokračuj úderem nebo Enterem', 320, 250, { align: 'center', color: [0.8, 0.75, 0.7] });
+      const msg = r.mode === 'arcade' ? (r.won ? (r.step + 1 < r.ladder.length ? 'YOU ADVANCE' : 'TOURNAMENT CHAMPION!') : 'YOU LOSE') : `${r.winnerName} WINS`;
+      app.fonts.title.draw(msg, 320, 140, { align: 'center', color: [0.95, 0.8, 0.35], scale: Math.min(1, 600 / Math.max(1, app.fonts.title.measure(msg))) });
+      app.fonts.small.draw('Press an attack or Enter to continue', 320, 250, { align: 'center', color: [0.8, 0.75, 0.7] });
     },
   },
 };

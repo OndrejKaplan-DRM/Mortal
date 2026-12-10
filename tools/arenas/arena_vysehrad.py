@@ -1,4 +1,4 @@
-"""Aréna Zimní Vyšehrad: noc s měsícem, sněžení. Hradba se žárovými mísami, rotunda, zasněžené jedle, pod skalou
+"""Aréna Frost Citadel (id frost-citadel): noc s měsícem, sněžení. Hradba se žárovými mísami, rotunda, zasněžené jedle, pod skalou
 zamrzající řeka a za ní světla gotického města.
 
 Vrstvy (zezadu): nebe (HDRI s měsícem), mraky (posun), kopce a město (okna blikají), řeka s krami (posun),
@@ -201,6 +201,6 @@ def build(ctx):
     lights = [((x - W / 2) / (PPM * 0.5), Z0 / 0.5 - 0.6, FIRE, 2.6) for x in bx]
     layers = [sky_l, clouds_layer(ctx), town_layer(ctx), river_layer(ctx), slope_layer(ctx, fog),
               rotunda_layer(ctx), firs_layer(ctx), floor_layer(ctx, lights), wall, front_layer(ctx)]
-    meta = {"name": "Zimní Vyšehrad", "horizon": 180, "fighterTint": [0.72, 0.8, 1.0], "ambient": ["amb_wind", "amb_fire"],
+    meta = {"name": "Frost Citadel", "horizon": 180, "fighterTint": [0.72, 0.8, 1.0], "ambient": ["amb_wind", "amb_fire"],
             "particles": [{"kind": "snow", "count": 170, "depth": [0.2, 1.5], "wind": [0.35, 0], "speed": [0.5, 1.1]}]}
     return layers, meta

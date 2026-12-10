@@ -4,15 +4,15 @@ import { AUDIO_SCHEMA, createSettings } from './std/std-core.js';
 
 export const SCHEMA = {
   ...AUDIO_SCHEMA,
-  'audio.voice': { type: 'number', default: 1, min: 0, max: 1, step: 0.05, label: 'Hlasatel a hlasy', group: 'Zvuk' },
-  'audio.ambient': { type: 'number', default: 0.8, min: 0, max: 1, step: 0.05, label: 'Prostředí (vodopád, vítr)', group: 'Zvuk' },
-  'game.difficulty': { type: 'number', default: 2, min: 0, max: 4, step: 1, label: 'Obtížnost (0–4)', group: 'Hra' },
-  'game.blood': { type: 'enum', default: 'comic', options: [{ value: 'comic', label: 'komiksová' }, { value: 'mild', label: 'střídmá' }, { value: 'off', label: 'žádná' }], label: 'Krev', group: 'Hra' },
-  'game.timer': { type: 'bool', default: true, label: 'Časovač kola', group: 'Hra' },
-  'input.mode': { type: 'enum', default: 'single', options: [{ value: 'single', label: 'jeden hráč (obě sady kláves)' }, { value: 'versus', label: 'dva hráči na klávesnici' }], label: 'Klávesnice', group: 'Ovládání' },
-  'video.scale': { type: 'enum', default: 'integer', options: [{ value: 'integer', label: 'ostré (celé násobky)' }, { value: 'fill', label: 'přes celou obrazovku' }], label: 'Zvětšení obrazu', group: 'Obraz', scope: 'device' },
-  'video.fbScale': { type: 'number', default: 1, min: 1, max: 3, step: 1, label: 'Vnitřní rozlišení (×640×360)', group: 'Obraz', scope: 'device', restart: true },
-  'dev.enabled': { type: 'bool', default: false, label: 'Vývojářský režim', group: 'Vývojář', scope: 'dev' },
+  'audio.voice': { type: 'number', default: 1, min: 0, max: 1, step: 0.05, label: 'Announcer and voices', group: 'Sound' },
+  'audio.ambient': { type: 'number', default: 0.8, min: 0, max: 1, step: 0.05, label: 'Ambience (water, wind)', group: 'Sound' },
+  'game.difficulty': { type: 'number', default: 2, min: 0, max: 4, step: 1, label: 'Difficulty (0–4)', group: 'Game' },
+  'game.blood': { type: 'enum', default: 'full', options: [{ value: 'full', label: 'full' }, { value: 'mild', label: 'mild' }, { value: 'off', label: 'off' }], label: 'Blood', group: 'Game' },
+  'game.timer': { type: 'bool', default: true, label: 'Round timer', group: 'Game' },
+  'input.mode': { type: 'enum', default: 'single', options: [{ value: 'single', label: 'one player (both key sets)' }, { value: 'versus', label: 'two players on one keyboard' }], label: 'Keyboard', group: 'Controls' },
+  'video.scale': { type: 'enum', default: 'integer', options: [{ value: 'integer', label: 'sharp (integer multiples)' }, { value: 'fill', label: 'fill the screen' }], label: 'Scaling', group: 'Video', scope: 'device' },
+  'video.fbScale': { type: 'number', default: 1, min: 1, max: 3, step: 1, label: 'Internal resolution (×640×360)', group: 'Video', scope: 'device', restart: true },
+  'dev.enabled': { type: 'bool', default: false, label: 'Developer mode', group: 'Developer', scope: 'dev' },
 };
 
 export function makeSettings() {

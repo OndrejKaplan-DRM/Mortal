@@ -17,8 +17,8 @@ export const LAYOUTS = {
 };
 
 const ACTIONS = ['up', 'down', 'left', 'right', 'HP', 'LP', 'HK', 'LK', 'BL', 'RUN', 'start'];
-const LABELS = { up: 'Nahoru (skok)', down: 'Dolů (podřep)', left: 'Vlevo', right: 'Vpravo', HP: 'Horní úder (HP)', LP: 'Dolní úder (LP)',
-  HK: 'Horní kop (HK)', LK: 'Dolní kop (LK)', BL: 'Blok', RUN: 'Běh', start: 'Start / pauza' };
+const LABELS = { up: 'Up (jump)', down: 'Down (crouch)', left: 'Left', right: 'Right', HP: 'High punch (HP)', LP: 'Low punch (LP)',
+  HK: 'High kick (HK)', LK: 'Low kick (LK)', BL: 'Block', RUN: 'Run', start: 'Start / pause' };
 const BIT = { up: DIR.UP, down: DIR.DOWN, left: DIR.LEFT, right: DIR.RIGHT, HP: BTN.HP, LP: BTN.LP, HK: BTN.HK, LK: BTN.LK, BL: BTN.BL, RUN: BTN.RUN, start: START };
 
 export function bindingsFor(mode) {
@@ -26,13 +26,13 @@ export function bindingsFor(mode) {
   const p1 = mode === 'versus' ? ['laptop'] : ['laptop', 'numpad'];
   const p2 = mode === 'versus' ? ['numpad'] : [];
   for (const a of ACTIONS) {
-    b[`p1.${a}`] = { keys: p1.flatMap((l) => LAYOUTS[l][a]), label: `Hráč 1: ${LABELS[a]}`, context: 'global' };
-    b[`p2.${a}`] = { keys: p2.flatMap((l) => LAYOUTS[l][a]), label: `Hráč 2: ${LABELS[a]}`, context: 'global' };
+    b[`p1.${a}`] = { keys: p1.flatMap((l) => LAYOUTS[l][a]), label: `Player 1: ${LABELS[a]}`, context: 'global' };
+    b[`p2.${a}`] = { keys: p2.flatMap((l) => LAYOUTS[l][a]), label: `Player 2: ${LABELS[a]}`, context: 'global' };
   }
-  b['ui.back'] = { keys: ['Escape', 'Backspace'], label: 'Zpět / pauza', context: 'global' };
-  for (const [k, code, label] of [['dev.boxes', 'F2', 'Boxy'], ['dev.slow', 'F3', 'Zpomalení'], ['dev.step', 'F4', 'Krok o snímek'],
-    ['dev.inspect', 'F6', 'Inspektor'], ['dev.dummy', 'F7', 'Figurína P2'], ['dev.sprites', 'F8', 'Editor spritů'], ['dev.sounds', 'F9', 'Prohlížeč zvuků']]) {
-    b[k] = { keys: [code], label: `Vývojář: ${label}`, context: 'global' };
+  b['ui.back'] = { keys: ['Escape', 'Backspace'], label: 'Back / pause', context: 'global' };
+  for (const [k, code, label] of [['dev.boxes', 'F2', 'Hitboxes'], ['dev.slow', 'F3', 'Slow motion'], ['dev.step', 'F4', 'Frame step'],
+    ['dev.inspect', 'F6', 'Inspector'], ['dev.dummy', 'F7', 'P2 dummy'], ['dev.sprites', 'F8', 'Sprite editor'], ['dev.sounds', 'F9', 'Sound browser']]) {
+    b[k] = { keys: [code], label: `Developer: ${label}`, context: 'global' };
   }
   return b;
 }

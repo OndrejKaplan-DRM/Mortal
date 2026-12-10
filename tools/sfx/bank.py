@@ -68,7 +68,8 @@ EVENTS = {
 }
 ANNOUNCER = ["fight", "round1", "round2", "round3", "round4", "round5", "final_round", "finish_him", "finish_her",
              "fatality", "animality", "flawless", "wins", "vs", "draw", "double_ko", "name_bivoj", "name_sarka",
-             "bivoj_wins", "sarka_wins", "p1_wins", "p2_wins", "excellent", "outstanding", "superb", "brutal",
+             "bivoj_wins", "sarka_wins", "name_behemoth", "behemoth_wins", "realms", "p1_wins", "p2_wins",
+             "excellent", "outstanding", "superb", "brutal",
              "choose", "tournament", "ready", "begin", "game_over", "continue", "mortal", "time", "victory", "defeat"]
 
 

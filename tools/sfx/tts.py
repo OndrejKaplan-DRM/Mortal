@@ -14,13 +14,15 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "..", "assets", "sfx")
-# klíč -> text (jména foneticky: Bivoj = „Beevoy“, Šárka = „Sharka“)
+# klíč -> text, nebo ("ph", IPA) pro jména, která anglický převod zkomolí (Dzich = /dzɪx/, česky)
 LINES = {
     "fight": "Fight!", "round1": "Round one!", "round2": "Round two!", "round3": "Round three!",
     "round4": "Round four!", "round5": "Round five!", "final_round": "Final round!",
     "finish_him": "Finish him!", "finish_her": "Finish her!", "fatality": "Fatality!", "animality": "Animality!",
     "flawless": "Flawless victory!", "wins": "Wins!", "vs": "Versus!", "draw": "Draw!", "double_ko": "Double knockout!",
-    "name_bivoj": "Beevoy!", "name_sarka": "Sharka!", "bivoj_wins": "Beevoy wins!", "sarka_wins": "Sharka wins!",
+    "name_bivoj": "Bigot Attila Devast!", "bivoj_wins": "Bigot Attila Devast wins!",
+    "name_sarka": ("ph", "dzˈɪx!"), "sarka_wins": ("ph", "dzˈɪx wˈɪnz!"),
+    "name_behemoth": "Behemoth!", "behemoth_wins": "Behemoth wins!", "realms": "Blood of the Realms!",
     "p1_wins": "Player one wins!", "p2_wins": "Player two wins!", "excellent": "Excellent!", "outstanding": "Outstanding!",
     "superb": "Superb!", "brutal": "Brutal!", "choose": "Choose your warrior!", "tournament": "Tournament!",
     "ready": "Ready?", "begin": "Begin!", "game_over": "Game over!", "continue": "Continue?", "mortal": "Mortal!",
@@ -64,7 +66,9 @@ def main():
     sounds = [s for s in doc["sounds"] if not s["file"].startswith("announcer/tts_")]
     for v in a.voices:
         for key, text in LINES.items():
-            s, sr = k.create(text, voice=v, speed=a.speed, lang="en-us")
+            ph = isinstance(text, tuple)
+            s, sr = k.create(text[1] if ph else text, voice=v, speed=a.speed, lang="en-us", is_phonemes=ph)
+            text = text[1] if ph else text
             y = process(np.asarray(s, np.float32))
             rel = f"announcer/tts_{v}_{key}.ogg"
             encode(y, os.path.join(OUT, rel))

@@ -58,7 +58,7 @@ export function createAudio(settings) {
       return await p;
     } catch (e) {
       buffers.delete(file);
-      console.warn('Zvuk se nenačetl:', file, e.message);
+      console.warn('Sound failed to load:', file, e.message);
       return null;
     }
   }
@@ -80,7 +80,7 @@ export function createAudio(settings) {
       try {
         bank = await (await fetch(bankUrl)).json();
       } catch (e) {
-        console.warn('Banka zvuků chybí:', e.message);
+        console.warn('Sound bank missing:', e.message);
       }
     },
     /** Odemkne zvuk po prvním gestu (prohlížeč) a předem načte zvuky událostí. */
@@ -159,7 +159,7 @@ export function createAudio(settings) {
       const node = ctx.createMediaElementSource(el);
       node.connect(buses.music);
       music = { el, node };
-      try { await el.play(); } catch (e) { console.warn('Hudba nehraje:', e.message); }
+      try { await el.play(); } catch (e) { console.warn('Music did not start:', e.message); }
     },
     stopMusic() {
       if (!music) return;
