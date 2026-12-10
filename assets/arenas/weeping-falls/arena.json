@@ -9,7 +9,8 @@
  ],
  "ambient": [
   "amb_waterfall",
-  "amb_forest"
+  "amb_forest",
+  "amb_thunder"
  ],
  "particles": [
   {

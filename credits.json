@@ -19,7 +19,7 @@
     },
     {
       "path": "tools/fighters (motion)",
-      "what": "CMU Graphics Lab Motion Capture Database recordings (subjects 14, 90, 114, 118, 127, 135, 144)",
+      "what": "CMU Graphics Lab Motion Capture Database recordings (subjects 14, 87, 88, 90, 114, 118, 127, 135, 140, 144)",
       "author": "Carnegie Mellon University; BVH conversion by Bruce Hahne (cgspeed)",
       "license": "LicenseRef-CMU-mocap",
       "source": "http://mocap.cs.cmu.edu/ ; https://github.com/sfd158/cmu-mocap @09a07f54f3bbb58797325f009282d0b2048a2871",
@@ -40,7 +40,7 @@
       "author": "Kristína (Claude) – factory tools/beasts",
       "license": "CC-BY-4.0",
       "source": "own output",
-      "modified": "skin-modifier bodies, particle fur, Cycles render, RGBA sprites"
+      "modified": "SDF bodies from anatomical primitives, particle fur, Cycles render, RGBA sprites"
     },
     {
       "path": "tools/arenas (Poly Haven)",

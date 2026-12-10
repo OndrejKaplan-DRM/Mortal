@@ -63,11 +63,22 @@ EVENTS = {
     "round_gong": {"files": ["synth/gong_1.ogg", "synth/gong_2.ogg"], "vol": 0.7, "pitch": [1, 1]},
     "finish_drone": {"files": ["synth/finish_drone.ogg"], "vol": 0.8, "pitch": [1, 1]},
     "heartbeat": {"files": ["synth/heartbeat.ogg"], "vol": 0.8, "pitch": [1, 1]},
-    # ambient arén (smyčky)
-    "amb_waterfall": {"files": ["ambience/stream_waterfall2.ogg"], "vol": 0.35, "bus": "ambient", "loop": True},
-    "amb_forest": {"files": ["ambience/lamoot_amb_forest.ogg"], "vol": 0.45, "bus": "ambient", "loop": True},
-    "amb_wind": {"files": ["ambience/wind_strong_wind_blowing_0.ogg"], "vol": 0.4, "bus": "ambient", "loop": True},
-    "amb_fire": {"files": ["ambience/fireplace_fire.ogg"], "vol": 0.35, "bus": "ambient", "loop": True},
+    # ambient arén: tichý podklad (smyčky přes dolní propust, šum vodopádu a větru až o 20 dB tišší než do
+    # 2026-12-10) a občasné vzdálené zvuky (every = rozestup v s, pan = rozptyl stran, pitch = hlubší řev)
+    "amb_waterfall": {"files": ["ambience/stream_waterfall2.ogg"], "vol": 0.1, "bus": "ambient", "loop": True, "lowpass": 700},
+    "amb_forest": {"files": ["ambience/lamoot_amb_forest.ogg"], "vol": 0.13, "bus": "ambient", "loop": True, "lowpass": 6000},
+    "amb_wind": {"files": ["ambience/wind_strong_wind_blowing_0.ogg"], "vol": 0.1, "bus": "ambient", "loop": True,
+                 "lowpass": 900, "gust": 0.5},
+    "amb_fire": {"files": ["ambience/fireplace_fire.ogg"], "vol": 0.16, "bus": "ambient", "loop": True, "lowpass": 4000},
+    "amb_lava": {"files": ["ambience/stream_loudstream.ogg"], "vol": 0.22, "bus": "ambient", "loop": True, "lowpass": 260,
+                 "rate": 0.7},
+    "amb_thunder": {"files": ["ambience/thunder_thunder_seq.ogg", "ambience/thunder_thunderclap_0.ogg"], "vol": 0.12,
+                    "bus": "ambient", "every": [45, 80], "lowpass": 700, "pan": 0.6},
+    "amb_gong": {"files": seq("synth/gong_", range(1, 4), "{}"), "vol": 0.09, "bus": "ambient", "every": [28, 50],
+                 "lowpass": 2200, "pan": 0.5},
+    "amb_growl": {"files": ["creature/crea2_roar_04.ogg", "creature/crea2_roar_05.ogg", "creature/crea2_roar_06.ogg",
+                            "creature/crea1_roar_01.ogg", "creature/crea1_roar_03.ogg"], "vol": 0.11, "bus": "ambient",
+                  "every": [14, 28], "lowpass": 1100, "pitch": [0.55, 0.7], "pan": 0.8},
 }
 ANNOUNCER = ["fight", "round1", "round2", "round3", "round4", "round5", "final_round", "finish_him", "finish_her",
              "fatality", "animality", "flawless", "wins", "vs", "draw", "double_ko", "name_attila", "name_dzich",

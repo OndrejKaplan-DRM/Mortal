@@ -3,7 +3,7 @@
   "name": "VESNA",
   "gender": "f",
   "bio": "Spear-maiden of the forest clans. Fast and cunning: she hurls her spear from afar and dives on her prey from the sky.",
-  "stats": { "walkF": 1.85, "walkB": 1.5, "run": 4.9, "jumpVy": 13.0, "flipVx": 4.2 },
+  "stats": { "walkF": 1.6, "walkB": 1.3, "run": 4.9, "jumpVy": 13.0, "flipVx": 4.2 },
   "moves": {
     "special1": { "anim": "special1", "ticks": [3, 3, 4, 4, 3, 3, 6, 8], "kind": "special",
       "projectile": { "frame": 6, "kind": "spear", "speed": 9.5, "x": 56, "y": 122, "w": 54, "h": 12, "life": 100,

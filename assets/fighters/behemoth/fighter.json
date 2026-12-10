@@ -5,7 +5,7 @@
   "boss": true,
   "lair": "behemoths-lair",
   "bio": "Horned giant from beneath the mountains and the last thing every champion of the tournament sees. He cannot be thrown, shrugs off blows and hits like a falling tree.",
-  "stats": { "walkF": 1.2, "walkB": 0.95, "run": 3.6, "dmgMul": 1.3, "defense": 0.72, "noThrow": true },
+  "stats": { "walkF": 1.05, "walkB": 0.85, "run": 3.6, "dmgMul": 1.3, "defense": 0.72, "noThrow": true },
   "moves": {
     "uppercut": {"anim": "uppercut", "crouch": true, "whiff": 20, "hits": [{"f": ["peak-2", "peak"], "box": "handR", "grow": [0, 50, 32, 0], "dmg": 180, "chip": 12, "height": "high", "knock": "launch", "launch": [2.2, 11.5], "hitstop": 14, "sfx": "uppercut", "blood": 16, "shake": 9}], "ticks": [2, 2, 2, 2, 2, 3, 4, 8, 10]},
     "special1": {

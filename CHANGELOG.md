@@ -37,7 +37,18 @@ Formát podle Keep a Changelog, verze podle SemVer (MAJOR rozbije uložené hry 
 - Krev polorealistická a přehnaná místo komiksové: přechody barvy, drobné kapky a šmouhy, mlha z rány,
   kaluže, které tmavnou, kusy masa, zlomené kosti a žebra; volba Blood full / mild / off (dřív comic).
 
+- Pohyby podle Ondřejovy kritiky (2026-12-10): otočka s vysokým kopem je točený kop ve výskoku ze skutečného
+  akrobata (CMU 88_06), salta vpřed i vzad ze skutečného salta (CMU 87_03, vpřed = pozpátku), spodní hák má tělo
+  z výskoku (podřep → odraz na špičky) a pěst jde obloukem s ohnutým loktem a protočením ramen, podmet je zadní
+  noha nízkým obloukem zezadu dopředu s oporou ruky; skok jen ve vzduchu (bez dřepu uprostřed letu).
+- Prostředí arén: tichý podklad (šum vodopádu a větru o ~20 dB tišší, přes dolní propust, vítr v poryvech)
+  a občasné vzdálené zvuky – hrom u vodopádů, gong v citadele, řev v doupěti; výchozí hlasitost prostředí 0,6.
+- Chůze pomalejší o ~20 % a přehrává se tak rychle, aby kroky stíhaly posun (bez klouzání).
+
 ### Opraveno
+- Chůze vpřed šla dozadu a chůze vzad dopředu (prohozené úseky mocapu, „moonwalk“); hlídá t_data.
+- Vstávání ze země trvalo ~3× déle, než má: ležení 26 → 8 snímků, vstávání 51 → 24 snímků (rychlejší výběr
+  z CMU 140_08, začíná na zádech jako pád).
 - Nápisy (FIGHT!, FATALITY, … WINS) se už nepřekrývají, nový nahradí starý.
 - Časovače HUD (nápisy, dozvuk zdraví, combo) běžely na vykreslených snímcích: na 144 Hz monitoru zmizely
   2,4× dřív, při pauze krokováním vůbec. Teď běží na krocích simulace.

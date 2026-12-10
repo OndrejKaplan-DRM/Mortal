@@ -20,6 +20,7 @@ from mathutils import Vector  # noqa: E402
 
 import animlib as al  # noqa: E402
 import build  # noqa: E402
+import posing  # noqa: E402
 import rig  # noqa: E402
 from movelib import ANIMS, SOUTHPAW  # noqa: E402
 
@@ -65,71 +66,6 @@ def setup_scene(scale):
     return sc
 
 
-def sample_times(anim, clip):
-    """Snímky zdroje pro n spritů. U vrcholu úderu je jeden sprite přesně ve vrcholu."""
-    src, n = anim["src"], anim["n"]
-    if "frame" in src:
-        return [src["frame"]] * n, None
-    if "peak" in src:
-        kind, side, f = src["peak"]
-        t0, t1 = window(clip, kind, side, f, anim.get("mirror", False))
-        k = min(n - 2, max(1, round((f - t0) / (t1 - t0) * (n - 1))))
-        pre = [t0 + (f - t0) * i / k for i in range(k)]
-        post = [f + (t1 - f) * i / (n - 1 - k) for i in range(n - k)]
-        return pre + post, f
-    t0, t1 = src["t0"], src["t1"]
-    if anim.get("loop"):
-        return [t0 + (t1 - t0) * i / n for i in range(n)], None
-    return [t0 + (t1 - t0) * i / (n - 1) for i in range(n)], None
-
-
-def window(clip, kind, side, f, mirror):
-    """Začátek a konec úderu kolem vrcholu: návrat ruky ke tělu / nohy na zem."""
-    s = "Left" if side == "L" else "Right"
-    if kind == "kick":
-        z = lambda i: clip.joint(i, s + "Foot", mirror)[2]  # noqa: E731
-        floor = min(z(f - 150), z(f + 150))
-        thr = floor + 0.15 * (z(f) - floor)
-    else:  # natažení paže: vzdálenost zápěstí od ramene
-        z = lambda i: np.linalg.norm(clip.joint(i, s + "Hand", mirror) - clip.joint(i, s + "Arm", mirror))  # noqa: E731
-        floor = min(z(i) for i in range(max(1, f - 40), min(clip.n - 1, f + 41), 4))
-        thr = floor + 0.25 * (z(f) - floor)
-    a = f
-    while a > f - 160 and z(a) > thr:
-        a -= 2
-    b = f
-    while b < f + 200 and z(b) > thr:
-        b += 2
-    return max(1, a - 6), min(clip.n - 1, b + 10)
-
-
-def layer_to_pose(body, deltas, rd, yaw, scale, lay, axes, base_ankles):
-    F, L, U = axes
-    ax = {"fwd": F, "left": L, "up": U}
-    add = {b: al.rot_axis(ax[a], deg) for b, (a, deg) in lay.get("add", {}).items()}
-    M, root_t = body.compose(deltas, rd, yaw, scale, add)
-    dx, dz = lay.get("root", (0.0, 0.0))
-    root_t = root_t + F * dx + U * dz
-    if lay.get("plant"):
-        only = lay.get("plant_only")
-        for side, chain in al.LEGS.items():
-            if only and side != only:
-                continue
-            M = body.ik2(M, root_t, chain, base_ankles[side], F + U * 0.1, keep_end_world=True)
-    for name, target, pole in lay.get("ik", []):
-        M = body.ik2(M, root_t, CHAINS[name], target, pole, keep_end_world=name.startswith("leg"))
-    return M, root_t
-
-
-def ground_shift(body, M, root_t, rest_sole):
-    head, tail = body.fk(M, root_t)
-    lows = [head["LeftFoot"][2] - rest_sole, head["RightFoot"][2] - rest_sole,
-            tail["LeftToeBase"][2] - 0.012, tail["RightToeBase"][2] - 0.012]
-    for b in ("Head", "Spine1", "LowerBack", "Hips", "LeftHand", "RightHand", "LeftForeArm", "RightForeArm", "LeftLeg", "RightLeg"):
-        lows.append(head[b][2] - 0.07)
-    return -min(lows)
-
-
 def project(p):
     return [round(AX + p[0] / PPM, 2), round(AY - p[2] / PPM, 2)]
 
@@ -141,6 +77,7 @@ def main():
     ap.add_argument("--samples", type=int, default=24)
     ap.add_argument("--scale", type=int, default=2)
     ap.add_argument("--no-id", action="store_true")
+    ap.add_argument("--body-only", action="store_true", help="jen postavit a uložit body.json pro preview.py")
     a = ap.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:])
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -168,38 +105,21 @@ def main():
         meta["anims"] = [x for x in old["anims"] if x["name"] not in wanted]
     print(f"[{spec['id']}] stavba {time.time() - t_start:.1f} s, výška {meta['height_m']:.3f} m", flush=True)
 
+    with open(os.path.join(out, "body.json"), "w") as fh:  # pro rychlý náhled bez Blenderu (preview.py)
+        json.dump({"order": rt.order, "parent": rt.parent, "ground": info["ground"],
+                   "A": {k: np.array(v).tolist() for k, v in rt.A.items()},
+                   "head_t": {k: list(v) for k, v in rt.head_t.items()}, "tail_t": {k: list(v) for k, v in rt.tail_t.items()}}, fh)
+    if a.body_only:
+        print("body.json", out)
+        return
     for anim in ANIMS + spec.get("anims", []):
         if wanted and anim["name"] not in wanted:
             continue
-        clip = al.Clip.get(anim["src"]["clip"])
-        mirror = anim.get("mirror", anim["src"]["clip"] in SOUTHPAW)
-        times, peak = sample_times(anim, clip)
-        ref = peak or times[len(times) // 2]
-        yaw = al.attack_yaw(clip, ref, anim.get("face", "hips"), mirror, THETA)
-        scale = (body.hip_height) / clip.ref_root[2]
-        d0, rd0 = clip.pose(times[0], mirror)
-        # základna pro procedurální vrstvy (poloha hlavy, pánve, kotníků)
-        Mb, rtb = body.compose(d0, rd0 * np.array([0, 0, 1.0]), yaw, scale)
-        hb, _ = body.fk(Mb, rtb)
-        ctx = {"head": hb["Head"], "hips": hb["Hips"], "F": F, "L": L, "U": U}
+        plan = posing.Plan(anim, body, (F, L, U), THETA, SOUTHPAW, CHAINS, rest_sole)
         frames = []
-        for k, f in enumerate(times):
-            d, rd = clip.pose(f, mirror)
-            rd_y = al.rot_axis([0, 0, 1], yaw) @ rd * scale
-            fwd = float(rd_y @ F)
-            rdm = rd.copy()
-            rdm[0] = rdm[1] = 0.0
-            if anim["mode"] == "air":
-                rdm[2] = 0.0
-            u = k / max(1, len(times) - (0 if anim.get("loop") else 1))
-            lay = anim["proc"](u, ctx) if anim.get("proc") else {}
-            base_ank = {"L": hb["LeftFoot"], "R": hb["RightFoot"]}
-            if lay.get("plant") and not anim.get("proc_keep_src", False):
-                ha, _ = body.fk(*body.compose(d, rdm, yaw, scale))
-                base_ank = {"L": ha["LeftFoot"], "R": ha["RightFoot"]} if "frame" not in anim["src"] else base_ank
-            M, root_t = layer_to_pose(body, d, rdm, yaw, scale, lay, (F, L, U), base_ank)
-            if anim["mode"] == "ground":
-                root_t = root_t + U * ground_shift(body, M, root_t, rest_sole)
+        for k in range(plan.n):
+            M, root_t, fwd = plan.pose(k)
+            f = plan.source_frame(k)
             rig.apply(arm, rt, M, root_t)
             bpy.context.view_layer.update()
             head, tail = body.fk(M, root_t)
@@ -213,8 +133,9 @@ def main():
                 bpy.ops.render.render(write_still=True)
             joints = {j: project(head[j]) for j in KEY_JOINTS}
             joints.update({j + "_end": project(tail[j]) for j in ("Head", "LeftHand", "RightHand", "LeftToeBase", "RightToeBase")})
-            frames.append({"src": round(float(f), 1), "t": round((f - times[0]) / clip.b.fps, 4), "fwd_m": round(fwd, 4), "joints": joints})
-        meta["anims"].append({"name": anim["name"], "loop": bool(anim.get("loop")), "mode": anim["mode"],
+            frames.append({"src": round(float(f), 1), "t": round((f - plan.times[0]) / plan.clip.b.fps, 4), "fwd_m": round(fwd, 4),
+                           "joints": joints})
+        meta["anims"].append({"name": anim["name"], "loop": bool(anim.get("loop")), "mode": anim["mode"], "ticks": anim.get("ticks"),
                               "rootmotion": bool(anim.get("rootmotion")), "clip": anim["src"]["clip"], "frames": frames})
         print(f"[{spec['id']}] {anim['name']}: {len(frames)} snímků, celkem {time.time() - t_start:.0f} s", flush=True)
         with open(meta_path, "w") as fh:

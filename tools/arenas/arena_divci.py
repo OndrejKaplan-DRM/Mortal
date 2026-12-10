@@ -197,6 +197,6 @@ def build(ctx):
     layers = [sky_l, clouds_layer(ctx), hills_layer(ctx, fog), forest_layer(ctx, fog), cliff, mist_layer(ctx, wx),
               trees_layer(ctx), floor_layer(ctx), edge_layer(ctx), front_layer(ctx)]
     meta = {"name": "The Weeping Falls", "horizon": 180, "fighterTint": [1.0, 0.9, 0.82],
-            "ambient": ["amb_waterfall", "amb_forest"], "particles": [{"kind": "leaves", "count": 28, "depth": [0.25, 1.4],
+            "ambient": ["amb_waterfall", "amb_forest", "amb_thunder"], "particles": [{"kind": "leaves", "count": 28, "depth": [0.25, 1.4],
                                                     "wind": [0.9, 0], "speed": [0.5, 1.2]}]}
     return layers, meta

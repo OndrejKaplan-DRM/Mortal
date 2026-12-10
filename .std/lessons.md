@@ -32,3 +32,6 @@
   srsti, jinak metrové chlupy. Rozsah: tools/beasts. Důkaz: strážce v test/unit/t_beasts.mjs.
 - **Tvor z kostry se Skin nemá hlavu** (větvení dělá konvexní obal); SDF z kuželů a elipsoidů s hladkým spojem
   ano. Tvar ladit v hlíně (`--clay`, 2 s/snímek), srst až pak. Důkaz: tools/beasts 2026-12-10, náhledy v DENIK.
+- **Znaménko posunu animace hlídat testem**: pack počítal rychlost chůze se znaménkem (−42 px/s) a 2 dny nikdo
+  neviděl, že walkF jde dozadu. Rozsah: továrna postav. Důkaz: t_data (směr chůze, klouzání ±15 %), 2026-12-11.
+- **Pohyb ladit na kostře, ne v Cycles**: posing.py + preview.py ukáže všechny sprity za 2 s; render 4 postav ~13 min.

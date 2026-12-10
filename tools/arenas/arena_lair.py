@@ -213,6 +213,6 @@ def build(ctx):
     lights = [((x - W / 2) / (PPM * 0.5), Z0 / 0.5 - 0.6, FIRE, 2.8) for x in bx]
     layers = [sky_layer(ctx), smoke_layer(ctx), peaks_layer(ctx), lava_layer(ctx), cave_layer(ctx), throne_layer(ctx),
               chains_layer(ctx), floor_layer(ctx, lights), fire, front_layer(ctx)]
-    meta = {"name": "Behemoth's Lair", "horizon": 180, "fighterTint": [1.0, 0.8, 0.66], "ambient": ["amb_fire", "amb_wind"],
+    meta = {"name": "Behemoth's Lair", "horizon": 180, "fighterTint": [1.0, 0.8, 0.66], "ambient": ["amb_fire", "amb_lava", "amb_growl"],
             "particles": [{"kind": "ember", "count": 120, "depth": [0.2, 1.5], "wind": [0.12, 0], "speed": [0.4, 1.0]}]}
     return layers, meta

@@ -8,15 +8,20 @@ import argparse
 import colorsys
 import json
 import os
+import sys
 
 import numpy as np
 from PIL import Image
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from movelib import ANIMS  # noqa: E402  (časování navržených animací)
 
 GROUPS = [("skin", (255, 0, 0), 22), ("hair", (0, 255, 0), 8), ("clothA", (0, 0, 255), 12),
           ("clothB", (255, 255, 0), 9), ("leather", (255, 0, 255), 11)]
 BAYER = (np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) + 0.5) / 16.0 - 0.5
 PAGE = 2048
 DEFAULT_TICKS = 4  # procedurální pózy: 15 snímků/s
+TICKS = {a["name"]: a["ticks"] for a in ANIMS if a.get("ticks")}  # stačí přebalit, ne renderovat
 
 
 def srgb_to_lin(c):
@@ -242,6 +247,9 @@ def main():
             else:
                 dt = 0
             ticks.append(max(1, round(dt * 60)) if dt > 0 else DEFAULT_TICKS)
+            design = TICKS.get(an["name"])  # ručně navržené časování (movelib) má přednost před časem mocapu
+            if design:
+                ticks[-1] = design[min(k, len(design) - 1)]
             fwd.append(fr["fwd_m"] / meta["ppm"])
             fi += 1
         entry = {"frames": ids, "ticks": ticks, "loop": an["loop"], "mode": an["mode"]}

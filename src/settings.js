@@ -5,7 +5,7 @@ import { AUDIO_SCHEMA, createSettings } from './std/std-core.js';
 export const SCHEMA = {
   ...AUDIO_SCHEMA,
   'audio.voice': { type: 'number', default: 1, min: 0, max: 1, step: 0.05, label: 'Announcer and voices', group: 'Sound' },
-  'audio.ambient': { type: 'number', default: 0.8, min: 0, max: 1, step: 0.05, label: 'Ambience (water, wind)', group: 'Sound' },
+  'audio.ambient': { type: 'number', default: 0.6, min: 0, max: 1, step: 0.05, label: 'Ambience', group: 'Sound' },
   'game.difficulty': { type: 'number', default: 2, min: 0, max: 4, step: 1, label: 'Difficulty (0–4)', group: 'Game' },
   'game.blood': { type: 'enum', default: 'full', options: [{ value: 'full', label: 'full' }, { value: 'mild', label: 'mild' }, { value: 'off', label: 'off' }], label: 'Blood', group: 'Game' },
   'game.timer': { type: 'bool', default: true, label: 'Round timer', group: 'Game' },

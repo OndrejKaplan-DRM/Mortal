@@ -1,4 +1,6 @@
 // t_data.mjs — data bojovníků: ≥ 256 spritů, animace a boxy úplné, frame data podle návrhu (docs/DESIGN.md).
+import { PHYS } from '../../src/config.js';
+import { walkRate } from '../../src/fight/states.js';
 import { check, done, loadHeadless, readJSON } from './lib.mjs';
 
 const rosterDoc = readJSON('assets/fighters/roster.json');
@@ -38,6 +40,18 @@ for (const id of [...roster, ...bosses]) {
   const reach = (m) => Math.max(...m.hits.flatMap((h) => m.frames.slice(h.f0, h.f1 + 1).map((f) => (S.frames[f].hit[h.box]?.[2] ?? -99) + (h.grow?.[2] ?? 0))));
   check(reach(M.uppercut) >= reach(M.crouchPunch), `${id}: hák dosáhne aspoň jako přikrčený úder (${reach(M.uppercut)} ≥ ${reach(M.crouchPunch)} px)`);
   check(M.sweep.hits[0].height === 'low', `${id}: podmet je nízký`);
+  // Ondřej 2026-12-10: „bojovníci chodí pozpátku“ – chůze vpřed musí z mocapu vést dopředu, vzad dozadu,
+  // a přehrávání (walkRate) musí stíhat posun bez klouzání: rychlost kroků × přehrávání ≈ posun hry (±15 %)
+  check(S.anims.walkF.speed > 0 && S.anims.walkB.speed < 0, `${id}: chůze vpřed jde dopředu (${S.anims.walkF.speed}), vzad dozadu (${S.anims.walkB.speed})`);
+  for (const w of ['walkF', 'walkB']) {
+    const perTick = d.def.stats[w] ?? PHYS[w];
+    const rate = walkRate({ data: d }, w, perTick);
+    const slide = (perTick * 60) / (Math.abs(S.anims[w].speed) * rate);
+    check(slide > 0.85 && slide < 1.15, `${id}/${w}: kroky stíhají posun (poměr ${slide.toFixed(2)}, přehrávání ${rate.toFixed(2)}×)`);
+  }
+  // vstávání (Ondřej 2026-12-10: „trvá věčnost, 3× déle“, bylo ~4 s): ležení + animace vstávání do 0,85 s
+  const up = PHYS.lieTicks + S.anims.getUp.ticks.reduce((a, b) => a + b, 0);
+  check(up >= 30 && up <= 51, `${id}: ze země na nohy za ${up} snímků (30–51)`);
   check(M.roundhouse.hits[0].knock, `${id}: otočka srazí`);
   const specials = d.commands.filter((c) => /special/.test(c.move));
   check(specials.length >= 2, `${id}: aspoň 2 speciální pohyby`);

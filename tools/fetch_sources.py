@@ -14,7 +14,11 @@ MPFB = ("https://github.com/makehumancommunity/mpfb2", "3dd4b202ab5c2f1ac47e391d
                                               "eyebrows", "nose", "cheek", "eyes", "mouth", "forehead", "ears", "expression")])
 CMU = ("https://github.com/sfd158/cmu-mocap", "09a07f54f3bbb58797325f009282d0b2048a2871", [
     "/READMEFIRST.txt", "/cmu-mocap-index-text.rtf", "/data/014/14_0[1-3].bvh", "/data/090/*", "/data/114/114_0[1-3].bvh",
-    "/data/118/118_0[1-5].bvh", "/data/127/127_0[3-9].bvh", "/data/135/*", "/data/144/*"])
+    "/data/118/118_0[1-5].bvh", "/data/127/127_0[3-9].bvh", "/data/135/*", "/data/144/*",
+    # 2026-12-11: výskok s natažením (hák), akrobacie (salta, točené kopy), breakdance (podmet), vstávání ze zad
+    "/data/014/14_0[7-9].bvh", "/data/013/13_1[0-2].bvh", "/data/085/85_1[2-5].bvh", "/data/085/85_0[5-7].bvh",
+    "/data/087/87_0[1-5].bvh", "/data/088/88_0[1-6].bvh", "/data/088/88_08.bvh", "/data/089/89_0[3-5].bvh",
+    "/data/139/139_1[6-8].bvh", "/data/140/140_0[1-4].bvh", "/data/140/140_0[8-9].bvh"])
 
 
 def sparse(url, commit, paths, dest):

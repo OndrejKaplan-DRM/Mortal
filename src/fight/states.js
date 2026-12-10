@@ -151,13 +151,22 @@ function attackUpdate(f, g, air) {
   }
 }
 
+/** Rychlost přehrávání chůze, aby kroky odpovídaly posunu (anim.speed = px/s z mocapu, ±). */
+export function walkRate(f, name, perTick) {
+  const anim = f.data.sprites.anims[name];
+  const natural = Math.abs(anim?.speed || 0);
+  if (!natural) return 1;
+  const [lo, hi] = PHYS.walkRate;
+  return Math.min(hi, Math.max(lo, (perTick * 60) / natural));
+}
+
 // ---------- stavy ----------
 
 export const STATES = {
   stand: { ctrl: true, enter(f) { f.play('stance'); f.vx = 0; }, update(f, g) { f.stepAnim(); control(f, g); } },
   walkF: {
     ctrl: true,
-    enter(f) { f.play('walkF'); },
+    enter(f) { f.play('walkF', { speed: walkRate(f, 'walkF', f.def.stats.walkF ?? PHYS.walkF) }); },
     update(f, g) {
       f.stepAnim();
       if (control(f, g) && f.state === 'walkF') f.x += f.facing * (f.def.stats.walkF ?? PHYS.walkF);
@@ -165,7 +174,7 @@ export const STATES = {
   },
   walkB: {
     ctrl: true,
-    enter(f) { f.play('walkB'); },
+    enter(f) { f.play('walkB', { speed: walkRate(f, 'walkB', f.def.stats.walkB ?? PHYS.walkB) }); },
     update(f, g) {
       f.stepAnim();
       if (control(f, g) && f.state === 'walkB') f.x -= f.facing * (f.def.stats.walkB ?? PHYS.walkB);
@@ -354,12 +363,12 @@ export const STATES = {
     enter(f) { f.invuln = 1; f.vx = 0; },
     update(f, g) {
       if (f.ko || f.hp <= 0) return; // poražený zůstane ležet
-      if (f.t >= 26) enter(f, g, 'getUp');
+      if (f.t >= PHYS.lieTicks) enter(f, g, 'getUp');
     },
   },
   getUp: {
     invuln: true,
-    enter(f) { f.invuln = 1; f.play('getUp', { restart: true, speed: 1.6 }); },
+    enter(f) { f.invuln = 1; f.play('getUp', { restart: true }); },
     update(f, g) {
       f.stepAnim();
       if (f.animDone) {

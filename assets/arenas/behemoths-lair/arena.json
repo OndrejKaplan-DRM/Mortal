@@ -9,7 +9,8 @@
  ],
  "ambient": [
   "amb_fire",
-  "amb_wind"
+  "amb_lava",
+  "amb_growl"
  ],
  "particles": [
   {

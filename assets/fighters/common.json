@@ -1,8 +1,8 @@
 {
   "_doc": "Společné pohyby všech bojovníků (MK1/MK2). Snímky zásahů: 'peak' = vrchol úderu dané končetiny, [od, do] indexy snímků animace. Časy ve snímcích 60 Hz.",
   "stats": {
-    "walkF": 1.7,
-    "walkB": 1.35,
+    "walkF": 1.35,
+    "walkB": 1.15,
     "run": 4.6,
     "jumpVy": 12.6,
     "flipVx": 3.9
@@ -170,7 +170,6 @@
     },
     "roundhouse": {
       "anim": "roundhouse",
-      "speed": 1.35,
       "whiff": 14,
       "hits": [
         {
@@ -193,7 +192,6 @@
     },
     "sweep": {
       "anim": "sweep",
-      "speed": 1.1,
       "crouch": true,
       "whiff": 18,
       "hits": [

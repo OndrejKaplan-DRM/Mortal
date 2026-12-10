@@ -1,6 +1,8 @@
 // audio.js — Web Audio: sběrnice (celkem, hudba, efekty, hlasatel, prostředí), banka zvuků s variantami,
-// ducking hudby pod hlasatelem, smyčky prostředí arény (vodopád, vítr, oheň).
-// Banka: assets/sfx/bank.json { events: { jméno: { files: [...], vol, pitch: [min,max], bus, loop, minGapMs } } }.
+// ducking hudby pod hlasatelem, prostředí arény: tichý podklad (smyčky přes dolní propust, poryvy) a občasné
+// vzdálené zvuky (gong, hrom, řev) v náhodných rozestupech.
+// Banka: assets/sfx/bank.json { events: { jméno: { files: [...], vol, pitch: [min,max], bus, loop, minGapMs,
+//   lowpass (Hz), rate, gust (hloubka poryvů 0–1), every: [min, max] s (občasný zvuk), pan (rozptyl stran) } } }.
 // Sběrnice v bance: sfx | voice (hlasatel, ztlumí hudbu) | voice2 a ui (= sfx) | ambient.
 
 import { createRng } from '../core/rng.js';
@@ -15,6 +17,8 @@ export function createAudio(settings) {
   let music = null;
   const lastPlay = new Map();
   const loops = []; // běžící smyčky prostředí
+  const timers = []; // naplánované občasné zvuky prostředí
+  let session = 0; // číslo běhu prostředí: zvuk naplánovaný před zastavením už nehraje
   const BUS_ALIAS = { voice2: 'sfx', ui: 'sfx' };
   const busOf = (e) => buses[BUS_ALIAS[e.bus] || e.bus || 'sfx'] || buses.sfx;
 
@@ -41,9 +45,58 @@ export function createAudio(settings) {
     buses.music.gain.value = settings.get('audio.music');
     buses.sfx.gain.value = settings.get('audio.sfx');
     buses.voice.gain.value = settings.get('audio.voice') ?? 1;
-    buses.ambient.gain.value = settings.get('audio.ambient') ?? 0.8;
+    buses.ambient.gain.value = settings.get('audio.ambient') ?? 0.6;
   }
   settings.onChange((k) => { if (k.startsWith('audio.')) applyVolumes(); });
+
+  /** Dolní propust (vzdálenost, bez syčení); vrací uzel, do kterého se zapojí zdroj. */
+  function filtered(e, out) {
+    if (!e.lowpass) return out;
+    const f = ctx.createBiquadFilter();
+    f.type = 'lowpass';
+    f.frequency.value = e.lowpass;
+    f.Q.value = 0.5;
+    f.connect(out);
+    return f;
+  }
+
+  /** Poryvy větru: pomalé kolísání hlasitosti smyčky (sinus 1/7–1/11 Hz). */
+  function gust(g, e) {
+    const lfo = ctx.createOscillator();
+    const depth = ctx.createGain();
+    lfo.frequency.value = 1 / (7 + rng.next() * 4);
+    depth.gain.value = (e.vol ?? 0.5) * e.gust;
+    lfo.connect(depth).connect(g.gain);
+    lfo.start();
+    return lfo;
+  }
+
+  /** Občasný vzdálený zvuk prostředí: náhodný rozestup e.every [min, max] s, strana, výška tónu. */
+  function scheduleShot(e) {
+    const [a, b] = e.every;
+    const run = session;
+    const t = setTimeout(async () => {
+      timers.splice(timers.indexOf(t), 1);
+      if (!ctx || run !== session) return;
+      const buf = await load(rng.pick(e.files));
+      if (run !== session) return;
+      if (buf) {
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        const [p0, p1] = e.pitch || [1, 1];
+        src.playbackRate.value = p0 + rng.next() * (p1 - p0);
+        const g = ctx.createGain();
+        g.gain.value = e.vol ?? 0.3;
+        const pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+        const out = busOf({ bus: 'ambient' });
+        if (pan) { pan.pan.value = (rng.next() * 2 - 1) * (e.pan ?? 0.5); g.connect(pan).connect(out); } else g.connect(out);
+        src.connect(filtered(e, g));
+        src.start();
+      }
+      scheduleShot(e);
+    }, (a + rng.next() * (b - a)) * 1000);
+    timers.push(t);
+  }
 
   async function load(file) {
     if (buffers.has(file)) return buffers.get(file);
@@ -113,28 +166,34 @@ export function createAudio(settings) {
         src.start();
       });
     },
-    /** Spustí smyčky prostředí (události s loop) s pozvolným náběhem; předchozí zastaví. */
+    /** Spustí prostředí arény (smyčky + občasné zvuky) s pozvolným náběhem; předchozí zastaví. */
     async ambient(events = []) {
       this.stopAmbient();
       if (!ensure()) return;
       for (const name of events) {
         const e = bank.events[name];
         if (!e) continue;
+        if (e.every) { scheduleShot(e); continue; }
         const buf = await load(rng.pick(e.files));
         if (!buf || !ctx) continue;
         const src = ctx.createBufferSource();
         src.buffer = buf;
         src.loop = true;
+        src.playbackRate.value = e.rate ?? 1;
         const g = ctx.createGain();
         g.gain.setValueAtTime(0, ctx.currentTime);
-        g.gain.linearRampToValueAtTime(e.vol ?? 0.5, ctx.currentTime + 1.5);
-        src.connect(g).connect(busOf({ bus: 'ambient' }));
+        g.gain.linearRampToValueAtTime(e.vol ?? 0.5, ctx.currentTime + 2.5);
+        const lfo = e.gust ? gust(g, e) : null;
+        src.connect(filtered(e, g)).connect(busOf({ bus: 'ambient' }));
         src.start(0, rng.next() * buf.duration);
-        loops.push({ src, g });
+        loops.push({ src, g, lfo });
       }
     },
     stopAmbient() {
+      session++;
+      for (const t of timers.splice(0)) clearTimeout(t);
       for (const l of loops.splice(0)) {
+        try { l.lfo?.stop(); } catch (e) { /* už zastaveno */ }
         try {
           l.g.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.3);
           l.src.stop(ctx.currentTime + 0.35);

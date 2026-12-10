@@ -3,7 +3,7 @@
   "name": "DZICH",
   "gender": "m",
   "bio": "A greasy-haired brute from the eastern villages. He drinks, he brawls and he throws whatever is in his hand, usually his jug. What he lacks in technique he makes up for with a skull like an anvil.",
-  "stats": { "walkF": 1.5, "walkB": 1.2, "run": 4.3 },
+  "stats": { "walkF": 1.3, "walkB": 1.05, "run": 4.3 },
   "moves": {
     "special1": {
       "anim": "special1", "ticks": [4, 3, 4, 4, 3, 3, 6, 8], "kind": "special",

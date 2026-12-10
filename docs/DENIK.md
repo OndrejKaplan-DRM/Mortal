@@ -84,3 +84,35 @@ Dzich a Behemoth jsou čitelní, ale render postav zůstává ~2/5 podle Ondřej
 - Tvor z kostry se Skin modifikátorem nemá hlavu (větvení uzlů dělá konvexní obal); SDF z kuželů a elipsoidů
   s hladkým sjednocením dá anatomii za stejnou práci. Tvar ladit nejdřív v hlíně (Workbench, 2 s/snímek),
   srst až potom (s 12 vzorky ~6 s/snímek).
+
+## 2026-12-11 noc – pohyby a prostředí podle Ondřejovy kritiky (Kristína)
+
+**Ondřej (2026-12-10 23:28):** bojovníci chodí pozpátku; salta a skoky nepřirozené; otočka bojovnice „jako
+uklízečka v invalidním důchodu“; prostředí hlučné a rušivé; zvuky bojovníků 3/5; postavy nudné, pohyby
+dotáhnout (Blender); spodní hák hrůza; otočka s vysokým kopem ostuda; vstávání 3× déle, než má. Oceňuje počet
+spritů (4/5), menu a velikost arén.
+
+**Příčiny (změřené):**
+- Chůze vpřed měla v datech posun −42 px/s (úseky 14_01 prohozené) a hra posouvala 2,4× rychleji, než kroky stíhaly.
+- Vstávání: ležení 26 snímků + 9 spritů po ~39 snímcích (5 s mocapu, přehrávání 1,6×) = ~4 s na zemi.
+- Hák, podmet a salta byly ručně skládané pózy (podřep + IK ruky, rotace celého těla o 300–360°), otočka kata
+  mawashi geri bez otočky.
+- Prostředí: šum vodopádu a silného větru −17 až −18 dBFS, těžiště 1,9–2,6 kHz, na 35–45 % a bez hudby.
+
+**Vzniklo:**
+- `posing.py` (póza každého spritu bez bpy, sdílená renderem) a `preview.py` (kostra postavy za sekundy):
+  pohyby se ladí v náhledu, render až potom. Nové volby animace: výslovné snímky mocapu, `blend_in/out` do střehu
+  (slerp kostí), `airborne`, `lift`, navržené časování `ticks` (pack je bere z movelib, stačí přebalit).
+- Chůze: smyčky boxerského přísunu vybrané hledáním švu (< 7 cm) a stálé rychlosti (14_02 2667–2731 vpřed,
+  14_01 3901–4007 vzad); hra přehrává chůzi tak, aby kroky stíhaly posun (`walkRate`), chůze o ~20 % pomalejší.
+- Otočka s kopem = tornádo kop (CMU 88_06), salta ze skutečného salta vzad (87_03, vpřed pozpátku), hák = tělo
+  z výskoku (118_01) + klíčovaná dráha pěsti s ohnutým loktem a protočením ramen (Catmull-Rom), podmet klíčovaný
+  (zadní noha obloukem po zemi, opora ruky, předklon), vstávání ze zad (140_08) za 33 snímků + ležení 14.
+- Prostředí: podklad přes dolní propust (vodopád 700 Hz, vítr 900 Hz s poryvy) o ~20 dB tišší, občasný hrom /
+  gong / hluboký řev; výchozí hlasitost prostředí 0,6.
+- Testy: směr chůze, klouzání ±15 %, čas na zemi 30–51 snímků, prostředí tiché a s občasnými zvuky.
+- `tools/qa/anim_gif.py` (GIF před / po v herním čase) a `tools/qa/moves.mjs` (pohyby ve hře po snímcích).
+
+**Slepé uličky:** breakdance (CMU 85_12, 85_14) jako podmet vypadá jako sezení na zemi; boxer v CMU 14 nemá
+čitelný hák (detekované „háky“ byly direkty); výskok s natažením (14_08, 13_10) má malý odraz bez nápřahu.
+

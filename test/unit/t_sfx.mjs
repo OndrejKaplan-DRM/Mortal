@@ -47,7 +47,14 @@ for (const l of ['fight', 'round1', 'round2', 'round3', 'finish_him', 'finish_he
 }
 for (const id of readJSON('assets/fighters/roster.json').fighters) check(!!bank.events[`ann_name_${id}`], `hlasatel zná jméno ${id}`);
 for (const id of readJSON('assets/arenas/index.json').arenas) {
-  for (const n of readJSON(`assets/arenas/${id}/arena.json`).ambient || []) check(bank.events[n]?.loop === true, `${id}: smyčka prostředí ${n}`);
+  const amb = readJSON(`assets/arenas/${id}/arena.json`).ambient || [];
+  for (const n of amb) {
+    const e = bank.events[n];
+    check(e?.loop === true || (Array.isArray(e?.every) && e.every[0] >= 5 && e.every[1] > e.every[0]), `${id}: ${n} je smyčka nebo občasný zvuk`);
+    // Ondřej 2026-12-10: prostředí hlučné a rušivé → podklad tichý a přes dolní propust (bez syčení)
+    if (e?.loop) check(e.vol <= 0.25 && e.lowpass > 0 && e.lowpass <= 6000, `${id}: smyčka ${n} je tichý podklad (hlasitost ${e.vol}, propust ${e.lowpass} Hz)`);
+  }
+  check(amb.some((n) => bank.events[n]?.every), `${id}: aspoň jeden občasný vzdálený zvuk (není jen šum)`);
 }
 const bytes = [...new Set(Object.values(bank.events).flatMap((e) => e.files))].reduce((a, f) => a + statSync(join(ROOT, 'assets/sfx', f)).size, 0);
 check(bytes < 2.5e6, `banka se načítá rychle (${(bytes / 1e6).toFixed(2)} MB < 2,5 MB)`);

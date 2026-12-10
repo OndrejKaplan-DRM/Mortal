@@ -12,11 +12,13 @@ export const PHYS = {
   gravity: 0.52, // jednotek / snímek²
   jumpVy: 12.6, // výskok: vrchol ~150 jednotek, ~48 snímků ve vzduchu
   flipVx: 3.9, // salto vpřed / vzad
-  walkF: 1.7,
-  walkB: 1.35,
+  walkF: 1.35, // jednotek / snímek; animace chůze se přehrává tak, aby kroky stíhaly (bez klouzání)
+  walkB: 1.15,
   run: 4.6,
   friction: 0.82, // zpomalení odhozu po zásahu (násobek za snímek)
   launchGravity: 0.48,
+  lieTicks: 14, // ležení po pádu; s vstáváním ~0,8 s (do 2026-12-10 ležení 26 + vstávání ~220 snímků = ~4 s)
+  walkRate: [0.6, 2.0], // meze rychlosti přehrávání chůze vůči mocapu
 };
 
 export const RULES = {

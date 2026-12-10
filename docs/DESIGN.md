@@ -145,7 +145,9 @@ assets/
   sfx/<kategorie>/*.ogg          dataset zvuků, assets/sfx/manifest.json (původ, licence)
   music/                         Suno od Ondřeje (credits.json: tarif, datum)
 tools/
-  fighters/ mh.py rig.py bvh.py animlib.py movelib.py build.py render.py pack.py  → sprites.json, atlas
+  fighters/ mh.py rig.py bvh.py animlib.py movelib.py posing.py build.py render.py pack.py  → sprites.json, atlas
+            preview.py: kostra cílové postavy pro každý sprite bez Blenderu (sekundy; body.json z render.py --body-only)
+  qa/       anim_gif.py: GIF „před / po“ z git verze a pracovní kopie v herním čase (chůze s posunem)
   arenas/   fetch_ph.py cards.py props.py → karty; compose.py + arena_<id>.py (paint, sky, water, floor) → vrstvy
   sfx/      packs.py dataset.py (OGA) · tts.py (hlasatel) · synth.py (gong, rány) · bank.py → bank.json
   beasts/   species.py (anatomie, pózy) + sdf.py (SDF → síť) + build.py (srst, Cycles) → assets/beasts
@@ -184,7 +186,10 @@ Dataset `assets/sfx/` (≥ 512, nyní 1356 zvuků, 7,8 MB, Ogg Opus mono): balí
 (seznam a licence v `tools/sfx/packs.py`, soubor po souboru v `manifest.json`), hlasatel syntézou Kokoro-82M
 (Apache-2.0) a vlastní syntéza (gong, rány, dron). CC-BY-SA, GPL a OGA-BY se nepoužívají.
 Banka `bank.json`: událost → varianty (náhodná volba, rozptyl výšky, minimální odstup). Sběrnice: hudba,
-efekty (i hlasy bojovníků a UI), hlasatel (ztlumí hudbu), prostředí (smyčky arény s náběhem).
+efekty (i hlasy bojovníků a UI), hlasatel (ztlumí hudbu), prostředí arény. Prostředí je tichý podklad, ne hlavní
+zvuk: smyčky přes dolní propust (`lowpass` 260–6000 Hz, hlasitost ≤ 0,25, vítr v poryvech `gust`) a občasné
+vzdálené zvuky s náhodným rozestupem (`every` [min, max] s, `pan`, `pitch`): hrom u vodopádů, gong v citadele,
+hluboký řev v doupěti. Bez hudby jinak hraje jen šum (Ondřej 2026-12-10: „hlučné a rušivé“).
 
 ## 6. Režimy a obrazovky
 

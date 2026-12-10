@@ -18,11 +18,13 @@ Aktuální etapa: S1 prototyp (v0.1). Podrobnosti a rozhodnutí v docs/DESIGN.md
 - [x] Testy (jednotkové, prohlížeč, determinismus simulace)
 
 ## Další
-- [ ] Postavy: doladit sweep a horní otočku, vyrobit vlastní zásahové animace z mocapu, otočku při přeskoku
+- [x] Chůze (byla pozpátku), vstávání (~4 s → 0,8 s), hák, otočka s kopem, podmet, salta, skok – 2026-12-11
+- [ ] Postavy: zásahové reakce, hod, vítězství, střeh a úvod jsou pořád ručně skládané pózy → mocap (CMU 13/14,
+      141_14, 143_23) nebo pečlivě klíčované jako nový hák; otočka při přeskoku soupeře
+- [ ] Prostředí: poslechem ověřit nový mix (podklad + gong / hrom / řev); hudba ze Suno ho stejně překryje
 - [ ] Hudba ze Suno (Ondřej) → assets/music/music.json
 - [ ] 3. až 16. bojovník (seznam kandidátů v docs/DESIGN.md)
 - [ ] Měření na T460: #bench, atestace F2
 - [ ] Arény: doladit podzimní les (méně oparu), druhý vodopád nebo kaskádu, kouř z komínů města
 - [ ] Zvuky: poslechem ověřit výběr banky (vybráno podle měřených vlastností, ne uchem)
-- [ ] Spodní hák zasáhne jen do ~45 px mezi středy (zblízka ano, na 55 px mine) – ověřit pocit při hraní
 - [ ] Hlasy bojovníků: výkřiky podle postavy (Behemoth hlubší, zvířecí)
