@@ -33,12 +33,12 @@ await shot('03_options');
 await go('select', { mode: 'versus' });
 await steps(2);
 await shot('04_select');
-await go('vs', { p1: 'bivoj', p2: 'sarka' });
+await go('vs', { p1: 'attila', p2: 'dzich' });
 await steps(30);
 await shot('05_vs');
 
 // boj: AI proti AI, krev a kaňky po několika výměnách
-await go('fight', { p1: 'bivoj', p2: 'sarka', mode: 'demo', arena: 'weeping-falls' });
+await go('fight', { p1: 'attila', p2: 'dzich', mode: 'demo', arena: 'weeping-falls' });
 let best = { count: 0 };
 for (let i = 0; i < 450; i++) {
   await steps(4);
@@ -49,7 +49,7 @@ await shot('06_fight_blood');
 console.log('boj: částic', JSON.stringify(best));
 
 // hák zblízka (D+HP): největší výstřik krve v běžném boji
-await go('fight', { p1: 'bivoj', p2: 'sarka', mode: 'versus', arena: 'weeping-falls' });
+await go('fight', { p1: 'attila', p2: 'dzich', mode: 'versus', arena: 'weeping-falls' });
 await steps(100);
 await page.evaluate(() => {
   const M = window.__mortal;
@@ -85,12 +85,32 @@ async function finisher(p1, p2, move, arena, frames, tag) {
     await shot(`${tag}_${k}`);
   }
 }
-await finisher('bivoj', 'sarka', 'fatality1', 'weeping-falls', [70, 160, 260], '07_fatality_bivoj');
-await finisher('sarka', 'bivoj', 'fatality1', 'frost-citadel', [60, 130, 230], '08_fatality_dzich');
-await finisher('bivoj', 'sarka', 'animality', 'frost-citadel', [60, 120, 170], '09_animality');
+await finisher('attila', 'sarka', 'fatality1', 'weeping-falls', [70, 160, 260], '07_fatality_attila');
+await finisher('sarka', 'attila', 'fatality1', 'frost-citadel', [60, 130, 230], '08_fatality_vesna');
+await finisher('dzich', 'sarka', 'fatality1', 'weeping-falls', [60, 140, 230], '08b_fatality_dzich');
+await finisher('dzich', 'attila', 'animality', 'frost-citadel', [60, 120, 170], '09_animality');
+await finisher('attila', 'dzich', 'animality', 'behemoths-lair', [60, 84, 110], '09e_animality_boar');
+await finisher('sarka', 'dzich', 'animality', 'weeping-falls', [60, 84, 110], '09f_animality_wolf');
+
+// turnaj: žebříček s bossem a souboj s Behemothem v jeho doupěti
+await page.evaluate(() => { const app = window.__mortal.app; app.go('ladder', { p1: 'dzich', ladder: app.makeLadder('dzich'), step: 5 }); });
+await steps(2);
+await shot('09b_ladder');
+await go('vs', { p1: 'dzich', p2: 'behemoth' });
+await steps(60);
+await shot('09c_vs_boss');
+await page.evaluate(() => {
+  const app = window.__mortal.app;
+  const lad = app.makeLadder('dzich');
+  const op = lad[lad.length - 1];
+  app.matchSeed = 7;
+  app.go('fight', { p1: 'dzich', p2: op.id, mode: 'demo', arena: op.arena, level: 3 });
+});
+await steps(400);
+await shot('09d_boss');
 
 // nápis vítěze s nejdelším jménem a výsledková obrazovka
-await go('fight', { p1: 'bivoj', p2: 'sarka', mode: 'versus', arena: 'frost-citadel' });
+await go('fight', { p1: 'attila', p2: 'dzich', mode: 'versus', arena: 'frost-citadel' });
 await steps(100);
 await page.evaluate(() => {
   const M = window.__mortal;

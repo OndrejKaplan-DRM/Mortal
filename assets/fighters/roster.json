@@ -1,1 +1,1 @@
-{ "_doc": "Seznam bojovníků v pořadí výběru. Cíl: 16.", "fighters": ["bivoj", "sarka"] }
+{"_doc": "Hratelní bojovníci v pořadí výběru (cíl 16) a bossové (jen na konci turnaje, ve výběru nejsou).", "fighters": ["attila", "dzich", "sarka"], "bosses": ["behemoth"]}

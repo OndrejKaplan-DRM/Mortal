@@ -94,7 +94,7 @@ function beastTexture() {
   return { cv, W, H };
 }
 
-export function createFightView(renderer, fx) {
+export function createFightView(renderer, fx, beasts = {}) {
   const sh = shadowTexture();
   const shadowTex = renderer.rgbaTexture('shadow', sh, sh.width, sh.height);
   const bt = beastTexture();
@@ -130,11 +130,13 @@ export function createFightView(renderer, fx) {
       for (const f of order) drawFighter(f, cam, paletteTex, amb);
       for (const p of g.projectiles.list) {
         if (p.kind === 'spear') fx.sprite('spear', p.x, p.y, { flipX: p.dir < 0, size: 1.0 }, cam);
+        else if (p.kind === 'jug') fx.sprite('jug', p.x, p.y, { size: 0.55, angle: g.tick * 0.28 * p.dir }, cam);
         else fx.sprite('rock', p.x, p.y + 6, { size: 0.55, angle: g.tick * 0.3 * p.dir }, cam);
       }
-      if (g.beast) {
+      if (g.beast && beasts[g.beast.kind]) drawBeast(g.beast, cam, amb);
+      else if (g.beast) {
         const b = g.beast;
-        const kind = b.kind === 'boar' ? 0 : 2;
+        const kind = b.kind === 'wolf' ? 2 : 0; // medvěd zatím silueta kance (do 3D šelem)
         const ph = Math.floor(b.t / 6) % 2;
         renderer.draw(beastTex(), { x: b.x - cam.x - (b.dir > 0 ? 40 : 120), y: GROUND_Y - b.y - 92, w: 160, h: 96, sx: (kind + ph) * bt.W, sy: 0, sw: bt.W, sh: bt.H, flipX: b.dir < 0 });
       }
@@ -143,6 +145,17 @@ export function createFightView(renderer, fx) {
       if (dev?.boxes) drawBoxes(g);
     },
   };
+
+  /** 3D šelma: řev (stand, roar0/1), skok (běh run0–3), trhání (bite0/1); kotva = zem pod hrudníkem. */
+  function drawBeast(b, cam, amb) {
+    const B = beasts[b.kind];
+    const fr = b.mode === 'leap' ? `run${Math.floor(b.t / 4) % 4}` : b.mode === 'maul' ? `bite${Math.floor(b.t / 6) % 2}`
+      : b.t < 10 ? 'stand' : `roar${Math.floor(b.t / 8) % 2}`;
+    const i = Math.max(0, B.frames.indexOf(fr));
+    const ax = b.dir > 0 ? B.anchor[0] : B.w - B.anchor[0];
+    renderer.draw(B.tex(), { x: b.x - cam.x - ax, y: GROUND_Y - b.y - B.anchor[1], w: B.w, h: B.h, sx: i * B.w, sy: 0, sw: B.w, sh: B.h,
+      flipX: b.dir < 0, tint: amb });
+  }
 
   function drawBoxes(g) {
     const cam = g.cam;

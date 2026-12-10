@@ -1,0 +1,27 @@
+{
+  "id": "behemoth",
+  "name": "BEHEMOTH",
+  "gender": "m",
+  "boss": true,
+  "lair": "behemoths-lair",
+  "bio": "Horned giant from beneath the mountains and the last thing every champion of the tournament sees. He cannot be thrown, shrugs off blows and hits like a falling tree.",
+  "stats": { "walkF": 1.2, "walkB": 0.95, "run": 3.6, "dmgMul": 1.3, "defense": 0.72, "noThrow": true },
+  "moves": {
+    "uppercut": {"anim": "uppercut", "crouch": true, "whiff": 20, "hits": [{"f": ["peak-2", "peak"], "box": "handR", "grow": [0, 50, 32, 0], "dmg": 180, "chip": 12, "height": "high", "knock": "launch", "launch": [2.2, 11.5], "hitstop": 14, "sfx": "uppercut", "blood": 16, "shake": 9}], "ticks": [2, 2, 2, 2, 2, 3, 4, 8, 10]},
+    "special1": {
+      "anim": "special1", "ticks": [4, 4, 4, 4, 3, 3, 8, 8], "kind": "special",
+      "projectile": {
+        "frame": 5, "kind": "wave", "speed": 6.8, "x": 70, "y": 16, "w": 60, "h": 34, "life": 120,
+        "hit": { "dmg": 100, "chip": 9, "height": "low", "knock": "sweep", "hitstop": 10, "sfx": "rock_hit" }
+      }
+    },
+    "special2": {
+      "anim": "special2", "ticks": [5, 3, 4, 4, 4, 9], "dash": { "vx": 7.2, "t0": 5, "t1": 24 }, "whiff": 18, "kind": "special",
+      "hits": [{ "f": [2, 4], "box": ["elbowL", "handL", "head"], "dmg": 120, "chip": 10, "height": "mid", "knock": "launch", "launch": [3.5, 9], "push": 6, "hitstop": 14, "sfx": "body_slam", "blood": 10, "shake": 9 }]
+    }
+  },
+  "commands": [
+    { "input": "D,B+LP", "move": "special1", "name": "Quake Stomp" },
+    { "input": "B,F+HP", "move": "special2", "name": "Bull Rush" }
+  ]
+}

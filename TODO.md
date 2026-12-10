@@ -3,10 +3,13 @@
 Aktuální etapa: S1 prototyp (v0.1). Podrobnosti a rozhodnutí v docs/DESIGN.md a docs/DENIK.md.
 
 ## Rozpracované (sešna 2026-12-10)
-- [x] Téma vlastní fantasy, celá hra anglicky, polorealistická krev
-- [ ] Ondřej potvrdí mapování jmen na těla (Bigot Attila Devast = silák, Dzich = kopiňačka, Behemoth = ?)
-- [ ] Po potvrzení přejmenovat interní id `bivoj`, `sarka` (složky, továrny, banka, testy)
-- [ ] Behemoth: tělo, styl, role (boss nebo běžný bojovník)
+- [x] Téma vlastní fantasy, celá hra anglicky, krev jako realistický komiks
+- [x] Dzich nové tělo, Behemoth boss, třetí aréna, 3D šelmy pro Animality, delší hák
+- [ ] Jméno pro kopiňačku (prozatím Vesna) → pak přejmenovat id `sarka`
+- [ ] Grafika (Ondřej 2026-12-10: postavy 2/5, pozadí 3/5, písmo 2/5) – dořešit později podle jeho podkladů
+- [ ] Vesna: boty bez prstů jako u Dziche (spec `smooth`), pak přerendrovat
+- [ ] Behemothovo doupě: kosti a lebky na zemi, kouř z ohnišť
+- [x] Žebříček turnaje: příčky se zhušťují, aby se vešly pod nadpis (6 příček = 41 px); nad ~9 příček dvě řady
 
 ## Hotovo v0.1
 - [x] Arény The Weeping Falls (vodopád, vítr s listím), Frost Citadel (sníh, noc) – 10 vrstev
@@ -16,7 +19,6 @@ Aktuální etapa: S1 prototyp (v0.1). Podrobnosti a rozhodnutí v docs/DESIGN.md
 
 ## Další
 - [ ] Postavy: doladit sweep a horní otočku, vyrobit vlastní zásahové animace z mocapu, otočku při přeskoku
-- [ ] Animality: šelmy jako 3D render místo siluety
 - [ ] Hudba ze Suno (Ondřej) → assets/music/music.json
 - [ ] 3. až 16. bojovník (seznam kandidátů v docs/DESIGN.md)
 - [ ] Měření na T460: #bench, atestace F2

@@ -23,7 +23,7 @@ import floor as flr  # noqa: E402
 
 VIEW_W, VIEW_H, STAGE_W = 640, 360, 1600
 SPAN = STAGE_W - VIEW_W
-ARENAS = {"weeping-falls": "arena_divci", "frost-citadel": "arena_vysehrad"}
+ARENAS = {"weeping-falls": "arena_divci", "frost-citadel": "arena_vysehrad", "behemoths-lair": "arena_lair"}
 
 
 def layer_w(f):

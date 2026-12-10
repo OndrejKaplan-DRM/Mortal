@@ -16,7 +16,7 @@ import rig
 GROUP_ID = {"skin": (1, 0, 0), "hair": (0, 1, 0), "clothA": (0, 0, 1), "clothB": (1, 1, 0), "leather": (1, 0, 1)}
 
 
-def material(name, color, rough=0.6, group="skin", sss=0.0, sheen=0.0, noise=0.0):
+def material(name, color, rough=0.6, group="skin", sss=0.0, sheen=0.0, noise=0.0, coat=0.0, emit=0.0, metal=0.0):
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     nt = m.node_tree
@@ -28,6 +28,11 @@ def material(name, color, rough=0.6, group="skin", sss=0.0, sheen=0.0, noise=0.0
         bsdf.inputs["Subsurface Radius"].default_value = (0.9, 0.35, 0.2)
         bsdf.inputs["Subsurface Scale"].default_value = 0.012
     bsdf.inputs["Sheen Weight"].default_value = sheen
+    bsdf.inputs["Coat Weight"].default_value = coat  # mastný / mokrý lesk (vlasy, pot)
+    bsdf.inputs["Metallic"].default_value = metal
+    if emit:  # žhnoucí oči
+        bsdf.inputs["Emission Color"].default_value = (*color, 1)
+        bsdf.inputs["Emission Strength"].default_value = emit
     if noise:  # jemná nepravidelnost barvy (látka, kůže)
         tex = nt.nodes.new("ShaderNodeTexNoise")
         tex.inputs["Scale"].default_value = 40.0
@@ -57,6 +62,7 @@ def dominant_bones(weights, n_global):
 def build_fighter(spec):
     """spec: dict z tools/fighters/specs/<id>.py. Vrací (arm, body, Retarget, info)."""
     v, faces, groups = mh.build_vertices(spec["body"], spec["body"].get("extra", []))
+    v = v * spec["body"].get("scale", 1.0)  # obr (boss): celé tělo i kostra větší
     vg = mh.vertex_groups()
     r, weights, tpose = mh.load_rig("cmu_mb")
     joints = mh.joint_positions(v, r, vg)
@@ -99,6 +105,21 @@ def build_fighter(spec):
     for p in me.polygons:
         vs = [region[i] for i in p.vertices]
         p.material_index = slot.get(max(set(vs), key=vs.count), 0)
+
+    # boty: chodidlo oblasti zprůměrované v prostoru (koule `radius`), prsty splynou do tvaru boty;
+    # Laplace po hranách prsty nesmaže (jsou to nízké frekvence sítě), prostorový průměr ano
+    for mat_name, (radius, z_max) in spec.get("smooth", {}).items():
+        pos = np.array([vx.co[:] for vx in me.vertices])
+        sel = np.where((region == mat_name) & (co[:, 2] < z_max))[0]
+        if not len(sel):
+            continue
+        P = pos[sel]
+        d2 = ((P[:, None, :] - P[None, :, :]) ** 2).sum(axis=2)
+        w = np.exp(-d2 / (2 * (radius / 2) ** 2)) * (d2 < radius * radius)
+        avg = (w @ P) / w.sum(axis=1, keepdims=True)
+        for i, p in zip(sel, avg):
+            me.vertices[i].co = Vector(p)
+        me.update()
 
     # nafouknutí oblastí (volná látka, vlasy, vous) po normále vrcholu
     me.update()
@@ -156,6 +177,47 @@ def braid(arm, bone, points, radius, mat, name="braid"):
     me.materials.append(mat)
     vgr = ob.vertex_groups.new(name=bone)
     vgr.add(list(range(len(me.vertices))), 1.0, "REPLACE")
+    mod = ob.modifiers.new("arm", "ARMATURE")
+    mod.object = arm
+    ob.parent = arm
+    return ob
+
+
+def tube(arm, bone, points, radius, mat, out=None, flat=1.0, segs=8, name="tube"):
+    """Zúžená uzavřená trubka podél bodů (pramen vlasů, knír). out = směr „ven“ (od hlavy): průřez se v něm
+    zploští na `flat`, takže pramen leží na hlavě jako stužka. Váha 1 na jednu kost, deformuje se s kostrou."""
+    import bmesh
+    bm = bmesh.new()
+    off = Vector((0, 0, arm.location.z))
+    P = [Vector(p) - off for p in points]
+    rings = []
+    for i, (p, r) in enumerate(zip(P, radius)):
+        d = (P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]).normalized()
+        o = Vector(out) if out is not None else d.orthogonal()
+        a = d.cross(o).normalized()
+        b = a.cross(d).normalized()
+        rings.append([bm.verts.new(p + a * (math.cos(t) * r) + b * (math.sin(t) * r * flat))
+                      for t in (2 * math.pi * k / segs for k in range(segs))])
+    for r0, r1 in zip(rings, rings[1:]):
+        for k in range(segs):
+            bm.faces.new((r0[k], r0[(k + 1) % segs], r1[(k + 1) % segs], r1[k]))
+    for ring, p, q in ((rings[0], P[0], P[1]), (rings[-1], P[-1], P[-2])):  # špičky
+        tip = bm.verts.new(p + (p - q).normalized() * radius[0 if ring is rings[0] else -1] * 0.6)
+        for k in range(segs):
+            bm.faces.new((ring[k], ring[(k + 1) % segs], tip))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)  # uzavřená síť: orientace ven je jednoznačná
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    for poly in me.polygons:
+        poly.use_smooth = True
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(ob)
+    me.materials.append(mat)
+    vgr = ob.vertex_groups.new(name=bone)
+    vgr.add(list(range(len(me.vertices))), 1.0, "REPLACE")
+    sub = ob.modifiers.new("sub", "SUBSURF")
+    sub.levels = sub.render_levels = 1
     mod = ob.modifiers.new("arm", "ARMATURE")
     mod.object = arm
     ob.parent = arm

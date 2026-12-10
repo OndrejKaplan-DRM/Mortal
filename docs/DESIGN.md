@@ -10,8 +10,8 @@ pět tlačítek, krev, Fatality. Přenosný program pro Windows, který se spust
 
 | Cíl | v0.1 (tato sešna) | Cíl projektu |
 |---|---|---|
-| Bojovníci | 2 (Bigot Attila Devast, Dzich), každý ≥ 256 spritů | 16 |
-| Arény | 2 (The Weeping Falls s vodopádem, Frost Citadel se sněhem) | 20 |
+| Bojovníci | 3 hratelní (Bigot Attila Devast, Dzich, Vesna) + boss Behemoth, každý ≥ 256 spritů | 16 |
+| Arény | 3 (The Weeping Falls s vodopádem, Frost Citadel se sněhem, Behemoth's Lair s lávou) | 20 |
 | Vrstvy kulis | až 10, pohyblivé části | 10 |
 | Zvuky | dataset ≥ 512 s licencemi | + hudba ze Suno od Ondřeje |
 | Výkon | 60 fps na Lenovo T460 (HD 520) | totéž |
@@ -21,14 +21,16 @@ hlasatele, krev přehnaná, ale polorealistická (oddíl 3).
 
 | Jméno | Tělo a styl | Interní id | Stav |
 |---|---|---|---|
-| Bigot Attila Devast | vousatý silák ze stepí, rváč, Animality kanec | `bivoj` | hotový (266 spritů) |
-| Dzich | kopiňačka lesních klanů, rychlá, Animality vlčice | `sarka` | hotová (264 spritů) |
-| Behemoth | další bojovník, možná boss | – | jen jméno a hlášky hlasatele |
+| Bigot Attila Devast | vousatý silák ze stepí, rváč; Thunder Uppercut, Animality kanec | `attila` | hotový (266 spritů) |
+| Dzich | vesnický buran: zdůrazněné slovanské rysy, pivní břicho, dlouhé mastné vlasy, knír; hod džbánem, výpad hlavou, Skull Crusher, Animality medvěd | `dzich` | hotový (266 spritů) |
+| Vesna (prozatímní jméno) | kopiňačka lesních klanů, rychlá; Spear Storm, Animality vlčice | `sarka` | hotová (264 spritů) |
+| Behemoth | boss na konci turnaje, nehratelný: rohatý obr 2,5 m, šedozelená kůže, žhnoucí oči, kly; Quake Stomp, Bull Rush; nejde hodit, dostává 72 % poškození, rozdává 130 % | `behemoth` | hotový (266 spritů) |
 
-Mapování jmen na stávající těla je výchozí volba Kristíny, čeká na potvrzení. Interní id (`bivoj`, `sarka`)
-zůstávají kvůli souborům továren; přejmenování je jedna mechanická změna po potvrzení. Arény mají id podle
-nových jmen (`weeping-falls`, `frost-citadel`). Postavy jsou vlastní, žádná převzatá z MK; dřívější
-kandidáti z pověstí (Ctirad, Libuše, Horymír, Golem, Vodník…) jsou volná inspirace pro další těla.
+Rozhodnutí Ondřeje 2026-12-10 večer: Attila = silák, Dzich = nové tělo („akcentované slovanské rysy, buran,
+delší mastné vlasy“), Behemoth = boss na konci turnaje. Kopiňačka zůstává jako třetí hratelná s prozatímním
+jménem Vesna (id `sarka` se přejmenuje, až bude jméno jisté). Postavy jsou vlastní, žádná převzatá z MK.
+Bossové jsou v `roster.json` → `bosses` (ve výběru nejsou), `fighter.json` → `boss`, `lair` (aréna), staty
+`dmgMul`, `defense`, `noThrow`.
 
 ## 2. Technologie
 
@@ -137,6 +139,7 @@ assets/
   fighters/<id>/fighter.json     ruční: jméno, staty, pohyby, příkazy, speciály, Fatality
   fighters/<id>/sprites.json     generované: atlas, snímky, kotvy, boxy, palety, animace
   fighters/<id>/atlas_N.png      generované: indexy palety (šedotónové PNG)
+  beasts/<druh>.png, beasts.json  generované: šelmy Animality (RGBA, snímky řev/skok/trhání)
   arenas/<id>/arena.json         ruční+generované: vrstvy, komponenty, podlaha, hudba, ambient
   arenas/<id>/*.png|webp         generované vrstvy
   sfx/<kategorie>/*.ogg          dataset zvuků, assets/sfx/manifest.json (původ, licence)
@@ -145,6 +148,7 @@ tools/
   fighters/ mh.py rig.py bvh.py animlib.py movelib.py build.py render.py pack.py  → sprites.json, atlas
   arenas/   fetch_ph.py cards.py props.py → karty; compose.py + arena_<id>.py (paint, sky, water, floor) → vrstvy
   sfx/      packs.py dataset.py (OGA) · tts.py (hlasatel) · synth.py (gong, rány) · bank.py → bank.json
+  beasts/   species.py (anatomie, pózy) + sdf.py (SDF → síť) + build.py (srst, Cycles) → assets/beasts
 ```
 
 ### 5.1 Arény
@@ -167,7 +171,12 @@ s paralaxou f patří na řádek 180 + 156·f, takže vrstvy i podlaha sedí na 
 
 Výroba: 3D modely CC0 (Poly Haven) se vyrenderují jako karty (RGBA, normála, maska materiálu); kompozice je
 v numpy a náladu (soumrak, noc, sníh, podzim, oheň) dělá z normál bez nového renderu. Vrstvy jsou paletová PNG
-(128 barev, Bayer). Dvě arény mají 1,6 MB.
+(128 barev, Bayer).
+
+Behemoth's Lair (`behemoths-lair`, doupě bosse): ústí jeskyně se stalaktity, za ním hořící nebe (HDRI
+the_sky_is_on_fire) a sopky se stružkami lávy, lávové jezero (flow + záře), kamenný trůn s býčí hlavou mezi
+dvěma gotickými sochami, kmitající řetězy, podlaha z ohořelé a popraskané země s lávovými žilami, dvě ohniště
+(plameny + záře), krápníky v popředí, stoupající jiskry (`particles: ember`).
 
 ### 5.2 Zvuk
 
@@ -182,7 +191,17 @@ efekty (i hlasy bojovníků a UI), hlasatel (ztlumí hudbu), prostředí (smyčk
 Titul → Hlavní menu (Arkáda/Turnaj, Proti hráči, Trénink, Nastavení, Vývojář*) → Výběr bojovníka →
 Mapa turnaje → VS → Boj (kola, Finish) → Výsledek. *Vývojář jen v dev režimu (`#dev`, přepínač v nastavení).
 
-Turnaj: žebříček soupeřů (zrcadlový zápas, vytrvalostní zápas, boss), 5 obtížností AI.
+Turnaj: žebříček soupeřů (ostatní hratelní, zrcadlový zápas, stínoví soupeři o obtížnost výš) a na konci
+boss Behemoth v Behemoth's Lair (na VS ho hlasatel ohlásí jménem a zařve). 5 obtížností AI.
+
+Animality: bojovník zařve a promění se ve 3D šelmu (kanec Attila, vlčice Vesna, medvěd Dzich): řev
+(stand, roar0/1), skok na oběť (run0–3), trhání (bite0/1). Šelmy vyrábí `tools/beasts`: `species.py` skládá
+tělo ze zaoblených kuželů a elipsoidů podle anatomie (kyčel, plec, krk, lebka, čenich, čelist na kloubu, uši,
+ocas, nohy po článcích – prstochodec vlk a kanec, medvěd chodí celým chodidlem), `sdf.py` je hladce spojí
+a převede na síť (marching cubes, Taubin), `build.py` přidá srst částicemi (Principled Hair, délka a hustota
+po primitivech: límec, hřeben, ocas delší, čenich a tlapy kratší), žhnoucí oči, kly a zuby a renderuje
+v Cycles. Výška těla je ve všech snímcích jako ve stoji (ve skoku se vznáší). `--clay` = náhled tvaru za sekundy.
+Plátno 270×150 px na snímek, kotva pod plecí; build hlásí přesah okraje (`clipped`, hlídá t_beasts).
 
 ## 7. Vývojářské nástroje (pro Ondřeje i pro mě)
 

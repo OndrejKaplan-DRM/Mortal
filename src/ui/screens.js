@@ -14,11 +14,12 @@ function drawBackdrop(app, t, dim = 0.55) {
   app.renderer.rect(0, 0, 640, 360, [0.02, 0.01, 0.01], dim);
 }
 
-function portrait(app, id, x, y, { scale = 1, palette = 0, flip = false, dim = false } = {}) {
+function portrait(app, id, x, y, { scale = 1, palette = 0, flip = false, dim = false, maxH = Infinity } = {}) {
   const d = app.fighters[id];
   const anim = d.sprites.anims.stance;
   const fr = d.sprites.frames[anim.frames[0]];
   const [rx, ry, rw, rh] = fr.rect;
+  scale = Math.min(scale, maxH / rh); // obr (boss) se zmenší, aby se vešel
   const page = d.pages[fr.page]();
   const off = flip ? -fr.off[0] - rw : fr.off[0];
   app.renderer.draw(page, { x: x + off * scale, y: y + fr.off[1] * scale, w: rw * scale, h: rh * scale, sx: rx, sy: ry, sw: rw, sh: rh,
@@ -131,7 +132,7 @@ export const SCREENS = {
       if (app.lad.t > 30 && (app.ui.ok || app.lad.t > 240)) {
         const { p1, ladder, step } = app.lad;
         const op = ladder[step];
-        app.go('vs', { p1, p2: op.id, mode: 'arcade', palettes: [0, op.palette], level: op.level, ladder, step });
+        app.go('vs', { p1, p2: op.id, mode: 'arcade', palettes: [0, op.palette], level: op.level, ladder, step, arena: op.arena });
       }
       if (app.ui.back) app.go('main');
     },
@@ -139,24 +140,30 @@ export const SCREENS = {
       drawBackdrop(app, app.t++, 0.8);
       const { ladder, step } = app.lad;
       app.fonts.title.draw('TOURNAMENT', 320, 10, { align: 'center', color: [0.95, 0.78, 0.3] });
+      const gap = Math.min(52, 206 / Math.max(1, ladder.length - 1)); // příčky se vejdou pod nadpis (6 → 41 px)
+      const rh = Math.min(48, gap - 3);
       ladder.forEach((op, k) => {
-        const y = 300 - k * 52;
+        const y = 300 - k * gap;
         const cur = k === step;
-        app.renderer.rect(250, y - 44, 140, 48, cur ? [0.5, 0.08, 0.05] : [0.1, 0.06, 0.05], 0.9);
-        portrait(app, op.id, 285, y + 40, { scale: 0.42, palette: op.palette, dim: k < step });
-        app.fonts.small.draw(`${k + 1}. ${op.label || app.fighters[op.id].def.name}`, 312, y - 30, { color: cur ? [1, 0.95, 0.7] : [0.75, 0.7, 0.65] });
+        app.renderer.rect(250, y + 4 - rh, 140, rh, cur ? [0.5, 0.08, 0.05] : [0.1, 0.06, 0.05], 0.9);
+        portrait(app, op.id, 285, y + 40, { scale: 0.42, palette: op.palette, dim: k < step, maxH: Math.min(78, gap + 26) });
+        const col = op.boss ? [1, 0.3, 0.2] : cur ? [1, 0.95, 0.7] : [0.75, 0.7, 0.65];
+        app.fonts.small.draw(`${k + 1}. ${op.label || app.fighters[op.id].def.name}`, 312, y + 4 - rh / 2 - 8, { color: col });
       });
     },
   },
 
   vs: {
     enter(app, arg) { app.vsArg = arg; app.t = 0; app.say('vs'); },
-    update(app) { if (++app.t > 110 || (app.t > 20 && app.ui.ok)) app.go('fight', app.vsArg); },
+    update(app) {
+      if (++app.t === 48 && app.fighters[app.vsArg.p2]?.def.boss) { app.say(`name_${app.vsArg.p2}`); app.sfx('behemoth_roar'); }
+      if (app.t > 110 || (app.t > 20 && app.ui.ok)) app.go('fight', app.vsArg);
+    },
     draw(app) {
       app.renderer.rect(0, 0, 640, 360, [0.05, 0.01, 0.01], 1);
       const a = app.vsArg;
-      portrait(app, a.p1, 170, 300, { scale: 1.3, palette: (a.palettes || [0, 0])[0] });
-      portrait(app, a.p2, 470, 300, { scale: 1.3, palette: (a.palettes || [0, a.p1 === a.p2 ? 1 : 0])[1], flip: true });
+      portrait(app, a.p1, 170, 300, { scale: 1.3, palette: (a.palettes || [0, 0])[0], maxH: 262 });
+      portrait(app, a.p2, 470, 300, { scale: 1.3, palette: (a.palettes || [0, a.p1 === a.p2 ? 1 : 0])[1], flip: true, maxH: 262 });
       app.fonts.logo.draw('VS', 320, 120, { align: 'center', color: [0.9, 0.12, 0.08] });
       for (const [id, x] of [[a.p1, 170], [a.p2, 470]]) {
         const nm = app.fighters[id].def.name;

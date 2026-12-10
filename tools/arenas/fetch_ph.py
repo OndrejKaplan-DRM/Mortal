@@ -10,9 +10,11 @@ import os
 import urllib.request
 
 ASSETS = {
-    "models": ["fir_tree_01", "island_tree_02", "fern_02", "boulder_01", "coastal_cliff_02", "dead_tree_trunk", "grass_medium_01", "pine_tree_01"],
-    "hdris": ["belfast_sunset_puresky", "kloppenheim_02_puresky"],
-    "textures": ["brown_mud_leaves_01", "cobblestone_floor_04", "snow_02", "castle_wall_slates", "aerial_rocks_02", "forest_leaves_02"],
+    "models": ["fir_tree_01", "island_tree_02", "fern_02", "boulder_01", "coastal_cliff_02", "dead_tree_trunk", "grass_medium_01", "pine_tree_01",
+               "rock_face_01", "rock_face_02", "namaqualand_cliff_02", "bull_head", "gothic_statue", "stone_fire_pit"],
+    "hdris": ["belfast_sunset_puresky", "kloppenheim_02_puresky", "the_sky_is_on_fire"],
+    "textures": ["brown_mud_leaves_01", "cobblestone_floor_04", "snow_02", "castle_wall_slates", "aerial_rocks_02", "forest_leaves_02",
+                 "burned_ground_01", "cracked_red_ground", "dark_rock"],
 }
 API = "https://api.polyhaven.com"
 

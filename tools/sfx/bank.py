@@ -52,6 +52,9 @@ EVENTS = {
     "die_f": {"files": ["voice_f/nvscream_female_scream_1.ogg", "voice_f/cbscream_4.ogg", "voice_f/cbscream_1.ogg"], "vol": 1.0, "bus": "voice2"},
     # zvířata (animality)
     "beast_boar": {"files": ["creature/monster_piggrunt1.ogg", "creature/monster_piggrunt2.ogg", "creature/crea2_roar_05.ogg"], "vol": 1.0, "pitch": [0.8, 0.9]},
+    "beast_bear": {"files": ["creature/growl_monster_11.ogg", "creature/crea2_roar_06.ogg", "creature/growl_monster_16.ogg"], "vol": 1.0, "pitch": [0.7, 0.8]},
+    "behemoth_roar": {"files": ["creature/crea2_monster_20.ogg", "creature/growl_monster_10.ogg", "creature/crea2_roar_04.ogg"], "vol": 1.0, "pitch": [0.55, 0.65]},
+    "jug_smash": {"files": ["ui/kif_glass_004.ogg"], "vol": 1.0, "pitch": [0.62, 0.72]},
     "beast_wolf": {"files": ["creature/dog_dog_snarl.ogg", "creature/dog_dog_growl.ogg", "creature/crea1_howl.ogg"], "vol": 1.0, "pitch": [0.85, 0.95]},
     # rozhraní a znělky
     "ui_move": {"files": ["ui/kif_tick_001.ogg", "ui/kif_tick_004.ogg"], "vol": 0.5, "bus": "ui"},
@@ -67,8 +70,8 @@ EVENTS = {
     "amb_fire": {"files": ["ambience/fireplace_fire.ogg"], "vol": 0.35, "bus": "ambient", "loop": True},
 }
 ANNOUNCER = ["fight", "round1", "round2", "round3", "round4", "round5", "final_round", "finish_him", "finish_her",
-             "fatality", "animality", "flawless", "wins", "vs", "draw", "double_ko", "name_bivoj", "name_sarka",
-             "bivoj_wins", "sarka_wins", "name_behemoth", "behemoth_wins", "realms", "p1_wins", "p2_wins",
+             "fatality", "animality", "flawless", "wins", "vs", "draw", "double_ko", "name_attila", "name_dzich",
+             "name_sarka", "attila_wins", "dzich_wins", "sarka_wins", "name_behemoth", "behemoth_wins", "realms", "p1_wins", "p2_wins",
              "excellent", "outstanding", "superb", "brutal",
              "choose", "tournament", "ready", "begin", "game_over", "continue", "mortal", "time", "victory", "defeat"]
 

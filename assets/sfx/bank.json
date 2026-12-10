@@ -331,6 +331,40 @@
     0.9
    ]
   },
+  "beast_bear": {
+   "files": [
+    "creature/growl_monster_11.ogg",
+    "creature/crea2_roar_06.ogg",
+    "creature/growl_monster_16.ogg"
+   ],
+   "vol": 1.0,
+   "pitch": [
+    0.7,
+    0.8
+   ]
+  },
+  "behemoth_roar": {
+   "files": [
+    "creature/crea2_monster_20.ogg",
+    "creature/growl_monster_10.ogg",
+    "creature/crea2_roar_04.ogg"
+   ],
+   "vol": 1.0,
+   "pitch": [
+    0.55,
+    0.65
+   ]
+  },
+  "jug_smash": {
+   "files": [
+    "ui/kif_glass_004.ogg"
+   ],
+   "vol": 1.0,
+   "pitch": [
+    0.62,
+    0.72
+   ]
+  },
   "beast_wolf": {
    "files": [
     "creature/dog_dog_snarl.ogg",
@@ -604,9 +638,20 @@
     1
    ]
   },
-  "ann_name_bivoj": {
+  "ann_name_attila": {
    "files": [
-    "announcer/tts_am_onyx_name_bivoj.ogg"
+    "announcer/tts_am_onyx_name_attila.ogg"
+   ],
+   "vol": 1.0,
+   "bus": "voice",
+   "pitch": [
+    1,
+    1
+   ]
+  },
+  "ann_name_dzich": {
+   "files": [
+    "announcer/tts_am_onyx_name_dzich.ogg"
    ],
    "vol": 1.0,
    "bus": "voice",
@@ -626,9 +671,20 @@
     1
    ]
   },
-  "ann_bivoj_wins": {
+  "ann_attila_wins": {
    "files": [
-    "announcer/tts_am_onyx_bivoj_wins.ogg"
+    "announcer/tts_am_onyx_attila_wins.ogg"
+   ],
+   "vol": 1.0,
+   "bus": "voice",
+   "pitch": [
+    1,
+    1
+   ]
+  },
+  "ann_dzich_wins": {
+   "files": [
+    "announcer/tts_am_onyx_dzich_wins.ogg"
    ],
    "vol": 1.0,
    "bus": "voice",

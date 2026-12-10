@@ -1,9 +1,9 @@
 {
 "about": "Zvukový dataset MORTAL: každý soubor s licencí, autorem a zdrojem. Vyrábí tools/sfx/dataset.py, tts.py a synth.py.",
-"count": 1362,
+"count": 1366,
 "categories": {
 "ambience": 24,
-"announcer": 356,
+"announcer": 360,
 "block": 15,
 "creature": 194,
 "crowd": 12,
@@ -2863,6 +2863,20 @@
 "own": true
 },
 {
+"file": "announcer/tts_am_onyx_attila_wins.ogg",
+"category": "announcer",
+"license": "CC-BY-4.0",
+"author": "Kristína (Claude) – syntéza Kokoro-82M (Apache-2.0), hlas am_onyx",
+"source": "vlastní výstup (tools/sfx/tts.py)",
+"orig": "Bigot Attila Devast wins!",
+"dur": 3.105,
+"tags": [
+"tts",
+"attila_wins"
+],
+"own": true
+},
+{
 "file": "announcer/tts_am_onyx_begin.ogg",
 "category": "announcer",
 "license": "CC-BY-4.0",
@@ -2887,20 +2901,6 @@
 "tags": [
 "tts",
 "behemoth_wins"
-],
-"own": true
-},
-{
-"file": "announcer/tts_am_onyx_bivoj_wins.ogg",
-"category": "announcer",
-"license": "CC-BY-4.0",
-"author": "Kristína (Claude) – syntéza Kokoro-82M (Apache-2.0), hlas am_onyx",
-"source": "vlastní výstup (tools/sfx/tts.py)",
-"orig": "Bigot Attila Devast wins!",
-"dur": 3.105,
-"tags": [
-"tts",
-"bivoj_wins"
 ],
 "own": true
 },
@@ -2999,6 +2999,20 @@
 "tags": [
 "tts",
 "draw"
+],
+"own": true
+},
+{
+"file": "announcer/tts_am_onyx_dzich_wins.ogg",
+"category": "announcer",
+"license": "CC-BY-4.0",
+"author": "Kristína (Claude) – syntéza Kokoro-82M (Apache-2.0), hlas am_onyx",
+"source": "vlastní výstup (tools/sfx/tts.py)",
+"orig": "dzˈɪx wˈɪnz!",
+"dur": 1.476,
+"tags": [
+"tts",
+"dzich_wins"
 ],
 "own": true
 },
@@ -3143,6 +3157,20 @@
 "own": true
 },
 {
+"file": "announcer/tts_am_onyx_name_attila.ogg",
+"category": "announcer",
+"license": "CC-BY-4.0",
+"author": "Kristína (Claude) – syntéza Kokoro-82M (Apache-2.0), hlas am_onyx",
+"source": "vlastní výstup (tools/sfx/tts.py)",
+"orig": "Bigot Attila Devast!",
+"dur": 2.225,
+"tags": [
+"tts",
+"name_attila"
+],
+"own": true
+},
+{
 "file": "announcer/tts_am_onyx_name_behemoth.ogg",
 "category": "announcer",
 "license": "CC-BY-4.0",
@@ -3157,16 +3185,16 @@
 "own": true
 },
 {
-"file": "announcer/tts_am_onyx_name_bivoj.ogg",
+"file": "announcer/tts_am_onyx_name_dzich.ogg",
 "category": "announcer",
 "license": "CC-BY-4.0",
 "author": "Kristína (Claude) – syntéza Kokoro-82M (Apache-2.0), hlas am_onyx",
 "source": "vlastní výstup (tools/sfx/tts.py)",
-"orig": "Bigot Attila Devast!",
-"dur": 2.225,
+"orig": "dzˈɪx!",
+"dur": 0.962,
 "tags": [
 "tts",
-"name_bivoj"
+"name_dzich"
 ],
 "own": true
 },
@@ -3176,8 +3204,8 @@
 "license": "CC-BY-4.0",
 "author": "Kristína (Claude) – syntéza Kokoro-82M (Apache-2.0), hlas am_onyx",
 "source": "vlastní výstup (tools/sfx/tts.py)",
-"orig": "dzˈɪx!",
-"dur": 0.962,
+"orig": "Vesna!",
+"dur": 1.137,
 "tags": [
 "tts",
 "name_sarka"
@@ -3330,8 +3358,8 @@
 "license": "CC-BY-4.0",
 "author": "Kristína (Claude) – syntéza Kokoro-82M (Apache-2.0), hlas am_onyx",
 "source": "vlastní výstup (tools/sfx/tts.py)",
-"orig": "dzˈɪx wˈɪnz!",
-"dur": 1.476,
+"orig": "Vesna wins!",
+"dur": 1.522,
 "tags": [
 "tts",
 "sarka_wins"
@@ -3465,6 +3493,20 @@
 "own": true
 },
 {
+"file": "announcer/tts_bm_george_attila_wins.ogg",
+"category": "announcer",
+"license": "CC-BY-4.0",
+"author": "Kristína (Claude) – syntéza Kokoro-82M (Apache-2.0), hlas bm_george",
+"source": "vlastní výstup (tools/sfx/tts.py)",
+"orig": "Bigot Attila Devast wins!",
+"dur": 2.83,
+"tags": [
+"tts",
+"attila_wins"
+],
+"own": true
+},
+{
 "file": "announcer/tts_bm_george_begin.ogg",
 "category": "announcer",
 "license": "CC-BY-4.0",
@@ -3489,20 +3531,6 @@
 "tags": [
 "tts",
 "behemoth_wins"
-],
-"own": true
-},
-{
-"file": "announcer/tts_bm_george_bivoj_wins.ogg",
-"category": "announcer",
-"license": "CC-BY-4.0",
-"author": "Kristína (Claude) – syntéza Kokoro-82M (Apache-2.0), hlas bm_george",
-"source": "vlastní výstup (tools/sfx/tts.py)",
-"orig": "Bigot Attila Devast wins!",
-"dur": 2.83,
-"tags": [
-"tts",
-"bivoj_wins"
 ],
 "own": true
 },
@@ -3601,6 +3629,20 @@
 "tags": [
 "tts",
 "draw"
+],
+"own": true
+},
+{
+"file": "announcer/tts_bm_george_dzich_wins.ogg",
+"category": "announcer",
+"license": "CC-BY-4.0",
+"author": "Kristína (Claude) – syntéza Kokoro-82M (Apache-2.0), hlas bm_george",
+"source": "vlastní výstup (tools/sfx/tts.py)",
+"orig": "dzˈɪx wˈɪnz!",
+"dur": 1.531,
+"tags": [
+"tts",
+"dzich_wins"
 ],
 "own": true
 },
@@ -3745,6 +3787,20 @@
 "own": true
 },
 {
+"file": "announcer/tts_bm_george_name_attila.ogg",
+"category": "announcer",
+"license": "CC-BY-4.0",
+"author": "Kristína (Claude) – syntéza Kokoro-82M (Apache-2.0), hlas bm_george",
+"source": "vlastní výstup (tools/sfx/tts.py)",
+"orig": "Bigot Attila Devast!",
+"dur": 2.481,
+"tags": [
+"tts",
+"name_attila"
+],
+"own": true
+},
+{
 "file": "announcer/tts_bm_george_name_behemoth.ogg",
 "category": "announcer",
 "license": "CC-BY-4.0",
@@ -3759,16 +3815,16 @@
 "own": true
 },
 {
-"file": "announcer/tts_bm_george_name_bivoj.ogg",
+"file": "announcer/tts_bm_george_name_dzich.ogg",
 "category": "announcer",
 "license": "CC-BY-4.0",
 "author": "Kristína (Claude) – syntéza Kokoro-82M (Apache-2.0), hlas bm_george",
 "source": "vlastní výstup (tools/sfx/tts.py)",
-"orig": "Bigot Attila Devast!",
-"dur": 2.481,
+"orig": "dzˈɪx!",
+"dur": 1.121,
 "tags": [
 "tts",
-"name_bivoj"
+"name_dzich"
 ],
 "own": true
 },
@@ -3778,8 +3834,8 @@
 "license": "CC-BY-4.0",
 "author": "Kristína (Claude) – syntéza Kokoro-82M (Apache-2.0), hlas bm_george",
 "source": "vlastní výstup (tools/sfx/tts.py)",
-"orig": "dzˈɪx!",
-"dur": 1.121,
+"orig": "Vesna!",
+"dur": 1.235,
 "tags": [
 "tts",
 "name_sarka"
@@ -3932,8 +3988,8 @@
 "license": "CC-BY-4.0",
 "author": "Kristína (Claude) – syntéza Kokoro-82M (Apache-2.0), hlas bm_george",
 "source": "vlastní výstup (tools/sfx/tts.py)",
-"orig": "dzˈɪx wˈɪnz!",
-"dur": 1.531,
+"orig": "Vesna wins!",
+"dur": 1.619,
 "tags": [
 "tts",
 "sarka_wins"

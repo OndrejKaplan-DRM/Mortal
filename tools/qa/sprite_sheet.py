@@ -1,6 +1,6 @@
 """Kontaktní arch zabalených spritů (atlas + paleta) s boxy: kontrola kvantizace, kotev a hitboxů.
 
-python3 tools/qa/sprite_sheet.py assets/fighters/bivoj LP,HP,LK --out /tmp/s.png [--pal 0] [--boxes hit,hurt,push] [--zoom 1]
+python3 tools/qa/sprite_sheet.py assets/fighters/attila LP,HP,LK --out /tmp/s.png [--pal 0] [--boxes hit,hurt,push] [--zoom 1]
 Modrá = hurtbox, červená = kandidát hitboxu (vrchol plnou čarou), zelená = pushbox, bílý kříž = kotva.
 """
 import argparse

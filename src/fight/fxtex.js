@@ -6,7 +6,7 @@
 import { createRng } from '../core/rng.js';
 
 export const NAMES = ['drop0', 'drop1', 'drop2', 'drop3', 'streak0', 'streak1', 'stream0', 'stream1', 'burst0', 'burst1', 'mist0',
-  'mist1', 'splat0', 'splat1', 'splat2', 'splat3', 'chunk0', 'chunk1', 'spark', 'dust', 'bone', 'rib', 'rock', 'spear'];
+  'mist1', 'splat0', 'splat1', 'splat2', 'splat3', 'chunk0', 'chunk1', 'spark', 'dust', 'bone', 'rib', 'rock', 'spear', 'jug'];
 
 /** Kreslicí pomůcky nad jednou řadou buněk. */
 function painter(g, S) {
@@ -361,6 +361,50 @@ function paintMisc(p) {
   g.restore();
 }
 
+/** Hliněný džbán (střela Dziche): baňaté tělo, hrdlo, ucho, glazura s odleskem, tuš. */
+function paintJug(p) {
+  const { g, cell, clipCell } = p;
+  clipCell('jug');
+  g.translate(cell('jug') + 32, 34);
+  g.lineWidth = 2;
+  g.strokeStyle = '#1a0f08';
+  g.beginPath(); // ucho
+  g.ellipse(13, -6, 7, 10, 0, -1.2, 1.9);
+  g.lineWidth = 3.5;
+  g.stroke();
+  const gr = g.createRadialGradient(-6, -4, 2, 0, 2, 22);
+  gr.addColorStop(0, '#d48a4a');
+  gr.addColorStop(0.5, '#9a5228');
+  gr.addColorStop(0.53, '#7a3d1c');
+  gr.addColorStop(1, '#3d1c0c');
+  g.beginPath();
+  g.moveTo(-5, -20);
+  g.lineTo(5, -20);
+  g.quadraticCurveTo(6, -13, 12, -8);
+  g.quadraticCurveTo(20, 2, 13, 16);
+  g.quadraticCurveTo(0, 22, -13, 16);
+  g.quadraticCurveTo(-20, 2, -12, -8);
+  g.quadraticCurveTo(-6, -13, -5, -20);
+  g.closePath();
+  g.fillStyle = gr;
+  g.fill();
+  g.lineWidth = 1.6;
+  g.stroke();
+  g.fillStyle = '#5a2c12'; // okraj hrdla
+  g.fillRect(-6.5, -23, 13, 4);
+  g.strokeRect(-6.5, -23, 13, 4);
+  g.strokeStyle = 'rgba(240,210,170,0.5)'; // pruh zdobení
+  g.lineWidth = 1.2;
+  g.beginPath();
+  g.ellipse(0, 0, 15.5, 4, 0, 0.2, Math.PI - 0.2);
+  g.stroke();
+  g.fillStyle = 'rgba(255,240,220,0.7)';
+  g.beginPath();
+  g.ellipse(-7, -5, 2, 4.5, -0.4, 0, Math.PI * 2);
+  g.fill();
+  g.restore();
+}
+
 /** Atlas textur: { cv, at } – at[jméno] = výřez pro renderer.draw. */
 export function drawFxTextures() {
   const S = 64;
@@ -377,5 +421,6 @@ export function drawFxTextures() {
   paintFlesh(p);
   paintBones(p);
   paintMisc(p);
+  paintJug(p);
   return { cv, at };
 }

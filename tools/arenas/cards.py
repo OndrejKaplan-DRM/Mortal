@@ -31,6 +31,13 @@ CARDS = {
     "dead_tree_trunk": {"px": 300, "rots": [0, 110]},
     "fern_02": {"px": 200, "rots": [0, 100, 220]},
     "grass_medium_01": {"px": 150, "rots": [0, 130]},
+    # Behemoth's Lair
+    "rock_face_01": {"px": 700, "rots": [0, 120, 240]},
+    "rock_face_02": {"px": 700, "rots": [0, 180]},
+    "namaqualand_cliff_02": {"px": 700, "rots": [0, 90, 200]},
+    "bull_head": {"px": 280, "rots": [0, 90, 270]},
+    "gothic_statue": {"px": 560, "rots": [0, 90, 270]},
+    "stone_fire_pit": {"px": 260, "rots": [0]},
 }
 CLASSES = [("leaves", 1), ("twig", 1), ("fern", 1), ("grass", 1), ("bark", 2), ("trunk", 2), ("branch", 2),
            ("dead", 2), ("tree", 2), ("cliff", 3), ("boulder", 3), ("rock", 3), ("stone", 3), ("wall", 3),

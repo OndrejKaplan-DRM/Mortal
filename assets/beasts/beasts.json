@@ -1,0 +1,68 @@
+{
+ "about": "\u0160elmy Animality (tools/beasts/build.py).",
+ "beasts": {
+  "wolf": {
+   "img": "wolf.png",
+   "w": 270,
+   "h": 150,
+   "anchor": [
+    130,
+    138
+   ],
+   "frames": [
+    "stand",
+    "roar0",
+    "roar1",
+    "run0",
+    "run1",
+    "run2",
+    "run3",
+    "bite0",
+    "bite1"
+   ],
+   "clipped": []
+  },
+  "boar": {
+   "img": "boar.png",
+   "w": 270,
+   "h": 150,
+   "anchor": [
+    130,
+    138
+   ],
+   "frames": [
+    "stand",
+    "roar0",
+    "roar1",
+    "run0",
+    "run1",
+    "run2",
+    "run3",
+    "bite0",
+    "bite1"
+   ],
+   "clipped": []
+  },
+  "bear": {
+   "img": "bear.png",
+   "w": 270,
+   "h": 150,
+   "anchor": [
+    130,
+    138
+   ],
+   "frames": [
+    "stand",
+    "roar0",
+    "roar1",
+    "run0",
+    "run1",
+    "run2",
+    "run3",
+    "bite0",
+    "bite1"
+   ],
+   "clipped": []
+  }
+ }
+}

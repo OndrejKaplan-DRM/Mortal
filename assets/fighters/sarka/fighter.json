@@ -1,6 +1,6 @@
 {
   "id": "sarka",
-  "name": "DZICH",
+  "name": "VESNA",
   "gender": "f",
   "bio": "Spear-maiden of the forest clans. Fast and cunning: she hurls her spear from afar and dives on her prey from the sky.",
   "stats": { "walkF": 1.85, "walkB": 1.5, "run": 4.9, "jumpVy": 13.0, "flipVx": 4.2 },

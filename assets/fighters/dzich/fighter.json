@@ -1,0 +1,28 @@
+{
+  "id": "dzich",
+  "name": "DZICH",
+  "gender": "m",
+  "bio": "A greasy-haired brute from the eastern villages. He drinks, he brawls and he throws whatever is in his hand, usually his jug. What he lacks in technique he makes up for with a skull like an anvil.",
+  "stats": { "walkF": 1.5, "walkB": 1.2, "run": 4.3 },
+  "moves": {
+    "special1": {
+      "anim": "special1", "ticks": [4, 3, 4, 4, 3, 3, 6, 8], "kind": "special",
+      "projectile": {
+        "frame": 6, "kind": "jug", "speed": 7.2, "x": 50, "y": 125, "w": 24, "h": 24, "life": 120,
+        "hit": { "dmg": 100, "chip": 8, "height": "high", "hitstun": 22, "hitstop": 10, "push": 6, "sfx": "jug_smash", "blood": 5 }
+      }
+    },
+    "special2": {
+      "anim": "special2", "ticks": [4, 3, 4, 4, 4, 8], "dash": { "vx": 6.4, "t0": 4, "t1": 20 }, "whiff": 14, "kind": "special",
+      "hits": [{ "f": [2, 4], "box": ["head", "handL"], "dmg": 115, "chip": 9, "height": "mid", "knock": "down", "push": 5, "hitstop": 12, "sfx": "body_slam", "blood": 8, "shake": 6 }]
+    },
+    "fatality1": { "anim": "roar", "kind": "finisher", "script": "skullCrusher", "finisherKind": "fatality" },
+    "animality": { "anim": "roar", "kind": "finisher", "script": "animalityBear", "finisherKind": "animality" }
+  },
+  "commands": [
+    { "input": "B,F+LP", "move": "special1", "name": "Jug Toss" },
+    { "input": "F,F+HP", "move": "special2", "name": "Headbutt Rush" },
+    { "input": "D,D,F+HP", "move": "fatality1", "finish": true, "range": [0, 130], "name": "Skull Crusher (close)" },
+    { "input": "F,B,F,B+BL", "move": "animality", "finish": true, "range": [0, 420], "name": "Animality: Bear" }
+  ]
+}

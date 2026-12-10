@@ -1,6 +1,6 @@
 """Z renderů udělá herní data: palety po skupinách materiálů, indexové sprity, atlas, boxy a časování.
 
-python3 tools/fighters/pack.py bivoj [--src /home/claude/cache/render] [--out assets/fighters]
+python3 tools/fighters/pack.py attila [--src /home/claude/cache/render] [--out assets/fighters]
 Výstup assets/fighters/<id>/: sprites.json, atlas_<n>.png (šedotónové PNG: hodnota = index palety).
 Souřadnice boxů: px relativně ke kotvě (zem pod pánví), x vpřed (doprava), y nahoru.
 """

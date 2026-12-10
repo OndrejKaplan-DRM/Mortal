@@ -70,21 +70,29 @@ async function boot() {
 
   status('Loading fighters…');
   const common = await fetchJSON(`${BASE}/fighters/common.json`);
-  const roster = (await fetchJSON(`${BASE}/fighters/roster.json`)).fighters;
+  const rosterDoc = await fetchJSON(`${BASE}/fighters/roster.json`);
+  const roster = rosterDoc.fighters; // hratelní (výběr)
+  const bosses = rosterDoc.bosses ?? []; // jen na konci turnaje
   const fighters = {};
-  for (const id of roster) {
+  for (const id of [...roster, ...bosses]) {
     status(`Loading fighter ${id}…`);
     fighters[id] = await loadFighter(renderer, BASE, id, common, fetchJSON, fetchBlob);
   }
   const palRows = [];
   const palBase = {};
-  for (const id of roster) { palBase[id] = palRows.length; palRows.push(...fighters[id].palettes); }
+  for (const id of [...roster, ...bosses]) { palBase[id] = palRows.length; palRows.push(...fighters[id].palettes); }
   const paletteTex = renderer.paletteTexture('palettes', palRows);
 
   status('Loading arenas…');
   const arenaIds = (await fetchJSON(`${BASE}/arenas/index.json`)).arenas;
   const stages = {};
   for (const id of arenaIds) stages[id] = await loadStage(renderer, BASE, id, fetchJSON, loadImage);
+  const beasts = {}; // šelmy Animality (3D rendry, tools/beasts)
+  const bdoc = await fetchJSON(`${BASE}/beasts/beasts.json`).catch(() => ({ beasts: {} }));
+  for (const [kind, b] of Object.entries(bdoc.beasts)) {
+    const img = await loadImage(`${BASE}/beasts/${b.img}`);
+    beasts[kind] = { ...b, tex: renderer.rgbaTexture(`beast:${kind}`, img, img.width, img.height) };
+  }
 
   const audio = createAudio(settings);
   await audio.init(BASE, `${BASE}/sfx/bank.json`);
@@ -94,9 +102,9 @@ async function boot() {
   const fx = createFx(renderer);
 
   const app = {
-    version: BUILD.version, settings, renderer, fonts, audio, input, fx, roster, fighters, stages, arenaIds,
+    version: BUILD.version, settings, renderer, fonts, audio, input, fx, roster, bosses, fighters, stages, arenaIds,
     hud: createHud(renderer, fonts),
-    fightView: createFightView(renderer, fx),
+    fightView: createFightView(renderer, fx, beasts),
     paletteTex, paletteRow: (id, p = 0) => palBase[id] + Math.min(p, fighters[id].palettes.length - 1),
     dev: { on: flags.has('dev') || settings.get('dev.enabled'), boxes: false, inspect: false },
     screen: null, screenName: '', t: 0, ui: {}, uiBits: [{}, {}], inputs: [0, 0],
@@ -120,6 +128,10 @@ async function boot() {
       for (const o of others) lad.push({ id: o, palette: 0, level: settings.get('game.difficulty') });
       lad.push({ id: p1, palette: 1, level: settings.get('game.difficulty'), label: 'MIRROR' });
       for (const o of others) lad.push({ id: o, palette: 2, level: Math.min(4, settings.get('game.difficulty') + 1), label: 'SHADOW' });
+      for (const b of bosses) { // boss bojuje ve svém doupěti (fighter.json → lair), když aréna existuje
+        const lair = arenaIds.includes(fighters[b].def.lair) ? fighters[b].def.lair : undefined;
+        lad.push({ id: b, palette: 0, level: Math.min(4, settings.get('game.difficulty') + 1), boss: true, arena: lair });
+      }
       return lad;
     },
     openShell() { shell.open?.(); },

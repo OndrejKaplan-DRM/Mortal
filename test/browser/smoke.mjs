@@ -9,7 +9,7 @@ await page.waitForTimeout(800);
 await shot('title');
 const info = await page.evaluate(() => {
   const a = window.__mortal.app;
-  a.go('fight', { p1: 'bivoj', p2: 'sarka', mode: 'demo', arena: a.arenaIds[0] });
+  a.go('fight', { p1: 'attila', p2: 'sarka', mode: 'demo', arena: a.arenaIds[0] });
   return { screen: a.screenName, roster: a.roster, arenas: a.arenaIds };
 });
 console.log('start', JSON.stringify(info));

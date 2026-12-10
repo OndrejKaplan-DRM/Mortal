@@ -8,7 +8,7 @@ await page.waitForTimeout(600);
 const ids = await page.evaluate(() => window.__mortal.app.arenaIds);
 let bad = 0;
 for (const id of ids) {
-  await page.evaluate((arena) => window.__mortal.app.go('fight', { p1: 'bivoj', p2: 'sarka', mode: 'demo', arena }), id);
+  await page.evaluate((arena) => window.__mortal.app.go('fight', { p1: 'attila', p2: 'sarka', mode: 'demo', arena }), id);
   await page.waitForTimeout(4500);
   await page.screenshot({ path: `${out}-${id}.png` });
   const st = await page.evaluate(() => {

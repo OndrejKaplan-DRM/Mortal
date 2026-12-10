@@ -1,11 +1,11 @@
-"""Bivoj – silák z pověsti o kanci. Plátěné kalhoty, onuce, krpce, opasek, nátepníky, vous a dlouhé vlasy."""
+"""Bigot Attila Devast (dřív Bivoj) – silák, válečník ze stepí. Plátěné kalhoty, onuce, krpce, opasek, nátepníky, vous a dlouhé vlasy."""
 import numpy as np
 
 from specs.common import beard, belt, below_knee, bracers, brows, feet, lips, scalp, trousers
 
 SPEC = {
-    "id": "bivoj",
-    "name": "Bivoj",
+    "id": "attila",
+    "name": "Attila",
     "body": {"gender": 1.0, "age": 0.5, "muscle": 0.95, "weight": 0.62, "height": 0.62, "proportions": 1.0,
              "race": {"caucasian": 1.0},
              "extra": [("torso/torso-vshape-incr.target.gz", 0.45), ("torso/torso-muscle-pectoral-incr.target.gz", 0.5),
@@ -36,7 +36,7 @@ def _mane(arm, info, mats):
     h, t = info["joints"]["Head"]
     back = np.array([0.0, 0.085, 0.0])
     pts = [h + back + [0, 0, 0.07], h + back * 1.15 + [0, 0, 0.0], h + back * 1.05 + [0, 0, -0.07], h + back * 0.95 + [0, 0, -0.13]]
-    braid(arm, "Head", pts, [0.055, 0.05, 0.042, 0.034], mats["hair"], name="bivoj_mane")
+    braid(arm, "Head", pts, [0.055, 0.05, 0.042, 0.034], mats["hair"], name="attila_mane")
 
 
 SPEC["extras"] = [_mane]

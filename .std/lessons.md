@@ -26,3 +26,9 @@
   Rozsah: tools/qa/tour.mjs. Důkaz: dvě spuštění 2026-12-10 se lišila (46 vs 0 částic v témže okně).
 - **Canvas 2D jde v Node nahradit záznamníkem (Proxy)**: kreslení textur a logika částic se pak testují bez
   prohlížeče a ReferenceError chytí jednotkový test. Rozsah: fx, font. Důkaz: test/unit/t_fx.mjs.
+- **Boty přes bosou nohu MakeHuman**: Laplace ani Taubin po hranách prsty nesmažou; prostorový průměr bodů
+  v kouli 5 cm (spec `smooth`) ano. Rozsah: továrna postav. Důkaz: Dzich 2026-12-10 (náhled před/po).
+- **Srst v Blenderu**: `factor_random` je absolutní (m), `roughness_1` taky; násobit `normal_factor` a délkou
+  srsti, jinak metrové chlupy. Rozsah: tools/beasts. Důkaz: strážce v test/unit/t_beasts.mjs.
+- **Tvor z kostry se Skin nemá hlavu** (větvení dělá konvexní obal); SDF z kuželů a elipsoidů s hladkým spojem
+  ano. Tvar ladit v hlíně (`--clay`, 2 s/snímek), srst až pak. Důkaz: tools/beasts 2026-12-10, náhledy v DENIK.

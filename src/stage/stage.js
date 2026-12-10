@@ -1,5 +1,5 @@
 // stage.js — aréna: až 10 vrstev s paralaxou, tekoucí voda (posun výřezu), větve ve větru (kmitání po pruzích),
-// perspektivní podlaha (posun po řádcích jako MK2), počasí (sníh, listí) v hloubce vrstev, poryvy větru.
+// perspektivní podlaha (posun po řádcích jako MK2), počasí (sníh, listí, jiskry z ohně) v hloubce vrstev, poryvy větru.
 // Pohyblivé části vrstvy (zdroj pod hlavním obrázkem, srcH = výška hlavní části):
 //   flow  [{rect, src, speed, alpha}]  posun výřezu (voda; záporná rychlost = nahoru)
 //   glow  [{rect, src, base, amp, freq, phase}]  blikající záře (alfa z dvou sinusů)
@@ -10,10 +10,11 @@ import { GROUND_Y, STAGE_W, VIEW_H, VIEW_W } from '../config.js';
 import { createRng } from '../core/rng.js';
 
 const STRIPS = 12;
+const TAU = Math.PI * 2;
 
 function particleTextures() {
   const S = 16;
-  const cv = new OffscreenCanvas(S * 6, S);
+  const cv = new OffscreenCanvas(S * 7, S);
   const g = cv.getContext('2d');
   // vločky (3 velikosti)
   [2, 3.2, 4.5].forEach((r, i) => {
@@ -39,6 +40,13 @@ function particleTextures() {
     g.stroke();
     g.restore();
   });
+  // jiskra / žhavý popel (stoupá z lávy a ohňů)
+  const eg = g.createRadialGradient(6 * S + 8, 8, 0, 6 * S + 8, 8, 6);
+  eg.addColorStop(0, 'rgba(255,240,170,1)');
+  eg.addColorStop(0.35, 'rgba(255,150,40,0.95)');
+  eg.addColorStop(1, 'rgba(255,60,0,0)');
+  g.fillStyle = eg;
+  g.fillRect(6 * S, 0, S, S);
   return cv;
 }
 
@@ -63,8 +71,8 @@ export function createStage(renderer, def, layers, ptex) {
   for (const P of def.particles || []) {
     for (let i = 0; i < P.count; i++) {
       parts.push({ kind: P.kind, d: P.depth[0] + rng.next() * (P.depth[1] - P.depth[0]), x: rng.next() * (VIEW_W + STAGE_W), y: rng.next() * VIEW_H,
-        v: P.speed ? P.speed[0] + rng.next() * (P.speed[1] - P.speed[0]) : 0.6 + rng.next() * 0.8, ph: rng.next() * 6.28, rot: rng.next() * 6.28,
-        type: P.kind === 'snow' ? rng.int(0, 2) : 3 + rng.int(0, 2), wind: P.wind || [0, 0] });
+        v: P.speed ? P.speed[0] + rng.next() * (P.speed[1] - P.speed[0]) : 0.6 + rng.next() * 0.8, ph: rng.next() * TAU, rot: rng.next() * TAU,
+        type: P.kind === 'snow' ? rng.int(0, 2) : P.kind === 'ember' ? 6 : 3 + rng.int(0, 2), wind: P.wind || [0, 0] });
     }
   }
 
@@ -144,8 +152,10 @@ export function createStage(renderer, def, layers, ptex) {
       if ((p.d >= 1) !== front) continue;
       const x = ((p.x - cam.x * p.d) % (VIEW_W + 40) + VIEW_W + 40) % (VIEW_W + 40) - 20;
       const snow = p.kind === 'snow';
-      const s = snow ? 0.28 + p.d * 0.32 : 0.5 + p.d * 0.6; // vločky menší, vzdálené průsvitnější
-      renderer.draw(tex, { x, y: p.y, sx: p.type * 16, sy: 0, sw: 16, sh: 16, w: 16 * s, h: 16 * s, angle: snow ? 0 : p.rot, alpha: snow ? 0.45 + 0.4 * Math.min(1, p.d) : 1 });
+      const ember = p.kind === 'ember';
+      const s = snow ? 0.28 + p.d * 0.32 : ember ? 0.22 + p.d * 0.25 : 0.5 + p.d * 0.6; // vločky menší, vzdálené průsvitnější
+      const alpha = snow ? 0.45 + 0.4 * Math.min(1, p.d) : ember ? 0.35 + 0.65 * Math.abs(Math.sin(t * 0.09 + p.ph * 3)) : 1;
+      renderer.draw(tex, { x, y: p.y, sx: p.type * 16, sy: 0, sw: 16, sh: 16, w: 16 * s, h: 16 * s, angle: snow || ember ? 0 : p.rot, alpha });
     }
   }
 
@@ -160,6 +170,10 @@ export function createStage(renderer, def, layers, ptex) {
         if (p.kind === 'snow') {
           p.y += p.v * (0.6 + p.d * 0.5);
           p.x += Math.sin(t * 0.02 + p.ph) * 0.3 + p.wind[0] * wind;
+        } else if (p.kind === 'ember') { // stoupá a kličkuje v tahu horkého vzduchu
+          p.y -= p.v * (0.5 + p.d * 0.4);
+          p.x += Math.sin(t * 0.03 + p.ph) * 0.45 + p.wind[0];
+          if (p.y < -10) { p.y = VIEW_H + 10; p.x = rng.next() * (VIEW_W + STAGE_W); }
         } else {
           p.y += p.v * 0.6 + Math.sin(t * 0.05 + p.ph) * 0.4;
           p.x += (p.wind[0] * (0.6 + wind * 1.6)) * (0.5 + p.d);

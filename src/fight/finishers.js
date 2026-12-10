@@ -3,6 +3,9 @@
 
 import { enter } from './states.js';
 
+/** Šelma dopadá tak, aby tlama (≈ 0,45 m před plecí, kotvou atlasu) byla nad obětí. */
+const BEAST_JAWS = 40;
+
 function* wait(n) { for (let i = 0; i < n; i++) yield; }
 
 function* playTo(f, anim, opts = {}) {
@@ -10,7 +13,7 @@ function* playTo(f, anim, opts = {}) {
   while (!f.animDone) { f.stepAnim(); yield; }
 }
 
-/** Hromový hák (Bigot Attila Devast, id bivoj): řev, ohromný spodní hák, oběť vyletí z obrazovky a dopadne na kusy. */
+/** Hromový hák (Bigot Attila Devast): řev, ohromný spodní hák, oběť vyletí z obrazovky a dopadne na kusy. */
 function* thunderUppercut(g, att, def) {
   g.darken(0.55);
   yield* playTo(att, 'roar');
@@ -49,7 +52,7 @@ function* thunderUppercut(g, att, def) {
   yield* wait(150);
 }
 
-/** Smršť oštěpů (Dzich, id sarka): tři oštěpy, oběť přišpendlená, pak se rozpadne v krvi. */
+/** Smršť oštěpů (Vesna, id sarka): tři oštěpy, oběť přišpendlená, pak se rozpadne v krvi. */
 function* spearStorm(g, att, def) {
   g.darken(0.5);
   for (let k = 0; k < 3; k++) {
@@ -79,24 +82,69 @@ function* spearStorm(g, att, def) {
   yield* wait(150);
 }
 
-/** Animality: proměna ve zvíře (silueta), skok na oběť, roztrhání. */
+/** Drtič lebek (Dzich): dojde k oběti, tři hrubé rány pěstí, pak hlavou – oběť se rozletí na kusy. */
+function* skullCrusher(g, att, def) {
+  g.darken(0.5);
+  enter(def, g, 'frozen');
+  att.play('walkF', { restart: true });
+  while (Math.abs(att.x - def.x) > 56) { att.x += att.facing * 2.2; att.stepAnim(); yield; }
+  for (let k = 0; k < 3; k++) {
+    att.play(k === 1 ? 'LP' : 'HP', { restart: true });
+    while (!att.animDone) {
+      att.stepAnim();
+      if (att.fi === att.anim.peak && !att.st[`p${k}`]) {
+        att.st[`p${k}`] = true;
+        g.fxApi.blood(def.x - att.facing * 6, 128 - k * 6, att.facing, 14 + k * 4);
+        g.sfx('punch_heavy');
+        g.shake(4 + k * 2);
+        def.play('hitHigh', { restart: true });
+        def.flash = 3;
+      }
+      yield;
+    }
+  }
+  att.play('special2', { restart: true });
+  while (!att.animDone) {
+    att.stepAnim();
+    if (att.fi === att.anim.peak && !att.st.head) {
+      att.st.head = true;
+      g.flash(1, [1, 0.92, 0.85]);
+      g.shake(14);
+      g.fxApi.gibs(def.x, 40, att.facing, 16);
+      g.fxApi.blood(def.x, 135, att.facing, 40);
+      g.sfx('hit_fatal');
+      g.sfx('gore_big');
+      def.hidden = true;
+    }
+    yield;
+  }
+  yield* wait(35);
+  att.play('victory', { restart: true });
+  g.say('fatality');
+  yield* wait(150);
+}
+
+/** Animality: proměna ve zvíře (3D šelma z tools/beasts), řev, skok na oběť, roztrhání. */
 function* animality(g, att, def, beast) {
   g.darken(0.7);
   yield* playTo(att, 'roar');
   g.flash(0.8, [0.6, 0, 0]);
   att.hidden = true;
-  g.beast = { kind: beast, x: att.x, y: 0, dir: att.facing, t: 0 };
-  g.sfx(beast === 'boar' ? 'beast_boar' : 'beast_wolf');
+  g.beast = { kind: beast, x: att.x, y: 0, dir: att.facing, t: 0, mode: 'roar' };
+  g.sfx(`beast_${beast}`);
   for (let i = 0; i < 40; i++) { g.beast.t++; yield; }
   const sx = g.beast.x;
+  const land = def.x - att.facing * BEAST_JAWS;
+  g.beast.mode = 'leap';
   for (let i = 0; i <= 18; i++) { // skok
     const u = i / 18;
-    g.beast.x = sx + (def.x - sx) * u;
+    g.beast.x = sx + (land - sx) * u;
     g.beast.y = Math.sin(u * Math.PI) * 70;
     g.beast.t++;
     yield;
   }
   def.hidden = true;
+  g.beast.mode = 'maul';
   g.fxApi.gibs(def.x, 10, att.facing, 14);
   g.shake(12);
   g.sfx('gore_big');
@@ -108,6 +156,8 @@ function* animality(g, att, def, beast) {
 export const FINISHERS = {
   thunderUppercut,
   spearStorm,
+  skullCrusher,
   animalityBoar: (g, a, d) => animality(g, a, d, 'boar'),
+  animalityBear: (g, a, d) => animality(g, a, d, 'bear'),
   animalityWolf: (g, a, d) => animality(g, a, d, 'wolf'),
 };

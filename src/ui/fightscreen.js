@@ -110,6 +110,7 @@ function handleEvents(app, g, events) {
         const amount = (e.hit.blood ?? 3) * (e.dmg >= 150 ? 1.6 : 1);
         fx.blood(e.point.x, e.point.y, e.att.facing, amount);
         if (e.dmg >= 150 || e.hit.knock === 'launch') { const d = e.def; fx.bleed(() => [d.x, d.y + 125], e.att.facing, 45); }
+        if (e.def.lastHitBy?.move === 'jug') fx.rocks(e.point.x, e.point.y, -e.att.facing, 7); // střepy džbánu
         app.sfx(e.hit.sfx || 'punch_light', e.point.x);
         if (e.def.hp > 0 || g.phase !== 'fight') app.sfx(VOICE_HURT[e.def.def.gender] || 'hurt_m', e.point.x);
         if (e.hit.shake) app.renderer.fx.shake = Math.max(app.renderer.fx.shake, e.hit.shake);
@@ -130,7 +131,7 @@ function handleEvents(app, g, events) {
       case 'jump': app.sfx('jump', g.fighters[e.side].x); break;
       case 'land': app.sfx('land', g.fighters[e.side].x); fx.dust(g.fighters[e.side].x, 0, 3); break;
       case 'thud': app.sfx('body_fall', g.fighters[e.side].x); fx.dust(g.fighters[e.side].x, 0, 6); app.renderer.fx.shake = Math.max(app.renderer.fx.shake, 3); break;
-      case 'projectile': app.sfx(e.kind === 'spear' ? 'throw_spear' : 'ground_pound'); if (e.kind === 'wave') fx.rocks(g.fighters[e.side].x, 0, g.fighters[e.side].facing, 5); break;
+      case 'projectile': app.sfx(e.kind === 'spear' || e.kind === 'jug' ? 'throw_spear' : 'ground_pound'); if (e.kind === 'wave') fx.rocks(g.fighters[e.side].x, 0, g.fighters[e.side].facing, 5); break;
       case 'round': hud.banner(`ROUND ${e.round}`, { t: 80 }); app.sfx('round_gong'); app.say(`round${Math.min(e.round, 5)}`); break;
       case 'say': sayLine(app, g, e); break;
       case 'ko': {

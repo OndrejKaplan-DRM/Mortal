@@ -5,6 +5,20 @@ Formát podle Keep a Changelog, verze podle SemVer (MAJOR rozbije uložené hry 
 ## [Nevydáno]
 
 ### Přidáno
+- Dzich: nový bojovník (vesnický buran se zdůrazněnými slovanskými rysy, pivním břichem, dlouhými mastnými vlasy
+  a knírem): Jug Toss (džbán jako střela, při zásahu střepy), Headbutt Rush, Fatality Skull Crusher, Animality medvěd.
+- Behemoth: boss na konci turnaje (nehratelný), rohatý obr 2,5 m s žhnoucíma očima a kly; Quake Stomp, Bull Rush,
+  nejde hodit, dostává 72 % poškození, rozdává 130 %. Na VS ho hlasatel ohlásí a zařve. `roster.json` → `bosses`.
+- Aréna Behemoth's Lair: doupě v hoře s hořícím nebem, lávovým jezerem, stalaktity, trůnem s býčí hlavou,
+  sochami, řetězy, ohništi a lávovými žilami v podlaze; stoupající jiskry (nový druh částic `ember`).
+- Animality s 3D šelmami (kanec, vlčice, medvěd) místo siluet: továrna `tools/beasts` – tělo jako SDF
+  z anatomických primitiv (lebka, čenich, otevírací čelist, uši, hrb, ocas, nohy po článcích; medvěd chodí
+  celým chodidlem), síť přes marching cubes, srst v Cycles s délkou po částech těla (límec, hřeben, ocas),
+  žhnoucí oči, kly a zuby; snímky řev / skok / trhání, nasvícení podle arény. Šelma dopadne tlamou na oběť.
+- Továrna postav: vlasové prameny a knír jako zploštělé trubky (`build.tube`), lesk `coat`, žhnutí `emit`, kov,
+  zvětšení těla (`scale`) a větší plátno pro obra (`canvas`), boty bez prstů (prostorové vyhlazení oblasti).
+- Žebříček turnaje: příčky se zhušťují, aby se s bossem vešly pod nadpis.
+- Testy `t_beasts` (i hlídání přesahu plátna), rozšířený `t_data` (boss, hratelní ≥ 3, dosah háku), prohlídka s Dzichem, žebříčkem a bossem.
 - Hlášky hlasatele: jména bojovníků, vítěz jménem („Bigot Attila Devast wins!“), Behemoth, „Blood of the Realms!“
   (Dzich vyslovený přes IPA).
 - `tools/qa/tour.mjs`: prohlídka obrazovek se snímky (titul, menu, volby, výběr, VS, boj, hák, Fatality,
@@ -12,6 +26,7 @@ Formát podle Keep a Changelog, verze podle SemVer (MAJOR rozbije uložené hry 
 - Test `t_hud`: časovače HUD na krocích simulace, nahrazování nápisů, šířka dlouhých jmen, anglické texty.
 
 ### Změněno
+- Interní id: `bivoj` → `attila` (sprity, továrna, hlasatel); kopiňačka (id `sarka`) se ve hře jmenuje Vesna.
 - Spodní hák dosáhne dál (~78 px mezi středy místo ~50): zásahový box ruky má `grow` (nové pole zásahu
   `[dozadu, dolů, dopředu, nahoru]`) a je aktivní už od snímku peak-2.
 - Krev jako realistický komiks a víc (×2,2): tušový obrys, dva tóny s ostrým přechodem, proudy, které se trhají

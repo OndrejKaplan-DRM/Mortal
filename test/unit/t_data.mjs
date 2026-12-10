@@ -1,9 +1,14 @@
 // t_data.mjs — data bojovníků: ≥ 256 spritů, animace a boxy úplné, frame data podle návrhu (docs/DESIGN.md).
 import { check, done, loadHeadless, readJSON } from './lib.mjs';
 
-const roster = readJSON('assets/fighters/roster.json').fighters;
-check(Array.isArray(roster) && roster.length >= 2, 'roster má aspoň 2 bojovníky');
-for (const id of roster) {
+const rosterDoc = readJSON('assets/fighters/roster.json');
+const roster = rosterDoc.fighters;
+const bosses = rosterDoc.bosses ?? [];
+check(Array.isArray(roster) && roster.length >= 3, 'roster má aspoň 3 hratelné bojovníky');
+check(bosses.includes('behemoth'), 'Behemoth je boss (není ve výběru)');
+check(!roster.some((id) => bosses.includes(id)), 'boss není mezi hratelnými');
+for (const id of [...roster, ...bosses]) {
+  const boss = bosses.includes(id);
   const d = loadHeadless(id);
   const S = d.sprites;
   check(S.frames.length > 256, `${id}: víc než 256 spritů (${S.frames.length})`);
@@ -36,6 +41,11 @@ for (const id of roster) {
   check(M.roundhouse.hits[0].knock, `${id}: otočka srazí`);
   const specials = d.commands.filter((c) => /special/.test(c.move));
   check(specials.length >= 2, `${id}: aspoň 2 speciální pohyby`);
+  if (boss) {
+    check(d.def.stats.defense < 1 && d.def.stats.dmgMul > 1 && d.def.stats.noThrow, `${id}: boss vydrží víc, bije víc, nejde hodit`);
+    check(S.frames.some((fr) => fr.hurt.head[3] > 190), `${id}: obr (hlava nad 190 px)`);
+    continue;
+  }
   check(d.commands.some((c) => d.moves[c.move]?.finisher || /fatality/.test(c.move)), `${id}: fatalita`);
   check(d.commands.some((c) => /animality/i.test(c.move) || d.moves[c.move]?.finisherKind === 'animality'), `${id}: animalita`);
 }

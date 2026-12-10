@@ -61,7 +61,13 @@ function findHits(att, def, tick) {
   return out;
 }
 
+/** Boss (Behemoth): útočník s dmgMul bije víc, obránce s defense dostane míň (stats v fighter.json). */
+function bossScale(att, def) {
+  return (att.def.stats?.dmgMul ?? 1) * (def.def.stats?.defense ?? 1);
+}
+
 export function throwable(f) {
+  if (f.def.stats?.noThrow) return false; // obra nejde chytit a hodit
   const S = STATES[f.state];
   return !S.hit && !S.down && !S.invuln && f.state !== 'thrown' && !S.air && f.invuln <= 0;
 }
@@ -89,7 +95,7 @@ function applyHit(g, { att, def, hit, point }) {
   }
   const airborne = isAirborne(def) || def.state === 'launched';
   if (airborne && def.state === 'launched' && def.juggle >= RULES.juggleMax) return; // limit žonglování
-  const scale = RULES.comboScale[Math.min(def.combo.hits, RULES.comboScale.length - 1)] * repeatScale(att, m.name, g.tick);
+  const scale = RULES.comboScale[Math.min(def.combo.hits, RULES.comboScale.length - 1)] * repeatScale(att, m.name, g.tick) * bossScale(att, def);
   const dmg = Math.max(RULES.minDamage, Math.round(hit.dmg * scale));
   def.hp = Math.max(0, def.hp - dmg);
   def.combo.hits++;
@@ -183,7 +189,7 @@ export function applyProjectileHit(g, p, def) {
     g.fx('block', { att, def, point, hit });
     return;
   }
-  const scale = RULES.comboScale[Math.min(def.combo.hits, RULES.comboScale.length - 1)];
+  const scale = RULES.comboScale[Math.min(def.combo.hits, RULES.comboScale.length - 1)] * bossScale(att, def);
   const dmg = Math.max(RULES.minDamage, Math.round(hit.dmg * scale));
   def.hp = Math.max(0, def.hp - dmg);
   def.combo.hits++;

@@ -49,3 +49,38 @@ krev a) přehnaná, ale polorealistická; jazyk: všechno anglicky včetně hlas
 - Časovač v `draw()` je chyba, kterou hra na 60 Hz monitoru neukáže; odhalí ji až krokování nebo jiný monitor.
 - Prohlídka se snímky musí mít pevné semínko zápasu (`app.matchSeed`), jinak každé spuštění ukáže jiný boj.
 - Spodní hák zasáhne jen do ~45 px mezi středy; v prohlídce proto postavy stojí na 42 px.
+
+## 2026-12-10 večer – Dzich, Behemoth, Behemoth's Lair, 3D šelmy (Kristína)
+
+**Zadání (Ondřejovy odpovědi 20:11):** postavy 2/5, pozadí 3/5, písmo 2/5 (grafika později); Attila = silák,
+Dzich = buran se slovanskými rysy a mastnými vlasy; Behemoth = nehratelný boss na konci turnaje; krve víc a jako
+realistický komiks; delší hák; dál Behemoth, třetí aréna, 3D Animality; dodat herní zip.
+
+**Vzniklo:**
+- Hák dosáhne ~78 px (box ruky `grow`, aktivní od peak-2), krev ×2,2 s tuší, proudy, korunkou a krvácením.
+- První zip (lokální electron-builder `--win zip` bez úprav exe, 145 MB) poslaný hned po háku a krvi.
+- Dzich: MakeHuman s 30 cíli obličeje a těla, 15 pramenů vlasů a převislý knír z trubek, rudý nos, strniště,
+  tílko, boty bez prstů. Behemoth: obr (macro výška 1,0), rohy a kly z trubek, žhnoucí oči, suknice, železo.
+- Id `bivoj` → `attila`; hlasatel: Attila, Dzich (IPA), Vesna (prozatímní jméno kopiňačky).
+- Behemoth's Lair z karet Poly Haven (rock_face, namaqualand_cliff, bull_head, gothic_statue, stone_fire_pit)
+  a HDRI the_sky_is_on_fire; částice `ember`.
+- Šelmy: první verze z kostry hran (Skin + dělení) vypadala jako chlupaté klobásy bez hlavy (1–2/5), přestavěla
+  jsem je na SDF z anatomických primitiv (marching cubes, srst s délkou po částech těla). Vlk, kanec i medvěd
+  jsou teď poznat na první pohled; medvěd se nevešel na plátno → širší plátno a hlídání přesahu.
+- Šelma dopadá tlamou na oběť (kotva atlasu je pod plecí, tlama ~40 px před ní).
+- Žebříček s bossem (6 příček) přetékal přes nadpis → rozestup příček podle počtu.
+- Prohlídka: Animality všech tří šelem (medvěd ve sněhu, kanec v doupěti, vlčice u vodopádu), žebříček,
+  VS s bossem, boj s Behemothem; testy 10/10, CI a druhý zip po commitu.
+
+**Sebehodnocení:** šelmy ~3/5 (tvar sedí, srst světlá kvůli zadnímu světlu; v tmavé aréně působí bledě),
+Dzich a Behemoth jsou čitelní, ale render postav zůstává ~2/5 podle Ondřeje – grafiku řešíme později.
+
+**Naučila jsem se:**
+- Boty přes bosou nohu MakeHuman: Laplace ani Taubin po hranách prsty nesmažou (jsou to nízké frekvence sítě);
+  prostorový průměr v kouli 5 cm ano.
+- Srst v Blenderu: `factor_random` u vlasů je absolutní (m/s), ne podíl délky. Při `hair_length` 0,05 m dělá
+  0,25 metrové chlupy (vlk jako mrak); násobit `normal_factor`. Stejně drsnost `roughness_1` je v metrech.
+- Render jednoho bojovníka (266 snímků, 24 vzorků, 640×512) trvá ~7,5 min, obr na větším plátně ~15 min.
+- Tvor z kostry se Skin modifikátorem nemá hlavu (větvení uzlů dělá konvexní obal); SDF z kuželů a elipsoidů
+  s hladkým sjednocením dá anatomii za stejnou práci. Tvar ladit nejdřív v hlíně (Workbench, 2 s/snímek),
+  srst až potom (s 12 vzorky ~6 s/snímek).

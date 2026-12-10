@@ -1,6 +1,6 @@
 """Továrna spritů: postaví bojovníka, projde knihovnu animací, vyrenderuje snímky (Cycles) a ID materiálů.
 
-/home/claude/venv-bl/bin/python tools/fighters/render.py bivoj [--anims stance,HP] [--samples 24] [--scale 2]
+/home/claude/venv-bl/bin/python tools/fighters/render.py attila [--anims stance,HP] [--samples 24] [--scale 2]
 Výstup: $RENDER_OUT/<id>/ (výchozí /home/claude/cache/render): <anim>_<k>.png, <anim>_<k>_id.png, meta.json.
 Plátno 1× je 320×256 px, kotva (zem pod pánví) v bodě (160, 236), 1 px = PPM metrů.
 """
@@ -146,6 +146,8 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     addon_utils.enable("cycles", default_set=True)
     spec = importlib.import_module("specs." + a.fighter).SPEC
+    global W, H, AX, AY
+    W, H, AX, AY = spec.get("canvas", (W, H, AX, AY))  # větší plátno pro obra (boss)
     out = os.path.join(os.environ.get("RENDER_OUT", "/home/claude/cache/render"), spec["id"])
     os.makedirs(out, exist_ok=True)
     t_start = time.time()

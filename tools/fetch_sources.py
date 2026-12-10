@@ -9,8 +9,9 @@ import subprocess
 
 MPFB = ("https://github.com/makehumancommunity/mpfb2", "3dd4b202ab5c2f1ac47e391d89302e0258ca3803", [
     "LICENSE*", "/src/mpfb/data/3dobjs/*", "/src/mpfb/data/mesh_metadata/*", "/src/mpfb/data/rigs/standard/rig.cmu_mb.json",
-    "/src/mpfb/data/rigs/standard/weights.cmu_mb.json", "/src/mpfb/data/poses/cmu_mb_fk/*", "/src/mpfb/data/targets/macrodetails/*",
-    "/src/mpfb/data/targets/torso/*"])
+    "/src/mpfb/data/rigs/standard/weights.cmu_mb.json", "/src/mpfb/data/poses/cmu_mb_fk/*", "/src/mpfb/data/textures/*"] + [
+    f"/src/mpfb/data/targets/{d}/*" for d in ("macrodetails", "torso", "stomach", "arms", "legs", "head", "neck", "chin",
+                                              "eyebrows", "nose", "cheek", "eyes", "mouth", "forehead", "ears", "expression")])
 CMU = ("https://github.com/sfd158/cmu-mocap", "09a07f54f3bbb58797325f009282d0b2048a2871", [
     "/READMEFIRST.txt", "/cmu-mocap-index-text.rtf", "/data/014/14_0[1-3].bvh", "/data/090/*", "/data/114/114_0[1-3].bvh",
     "/data/118/118_0[1-5].bvh", "/data/127/127_0[3-9].bvh", "/data/135/*", "/data/144/*"])
