@@ -3,7 +3,19 @@
  "info": {
   "arenas": [
    "weeping-falls",
+   "the-chasm",
    "frost-citadel",
+   "ash-cathedral",
+   "emerald-jungle",
+   "acid-vat",
+   "old-harbor",
+   "silent-temple",
+   "red-plains",
+   "scrapyard",
+   "frozen-taiga",
+   "dune-sea",
+   "sunward-rim",
+   "venus-furnace",
    "behemoths-lair"
   ],
   "roster": [
@@ -14,11 +26,11 @@
   "shell": true
  },
  "st": {
-  "tick": 449,
+  "tick": 436,
   "phase": "fight",
   "hp": [
-   955,
-   625
+   784,
+   698
   ],
   "fps": 40,
   "p95": 31.299999237060547,
