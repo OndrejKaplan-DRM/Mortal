@@ -34,6 +34,9 @@ Formát podle Keep a Changelog, verze podle SemVer (MAJOR rozbije uložené hry 
 - Smrtící rána minula stojícího soupeře (zásah jen na vrcholu háku) – odhalilo měření frame dat.
 - Behemothovy údery LP2, HP a HP2 přelétly nad hlavou běžného soupeře.
 - Prostředí: starší smyčky o 30 % tišší; zvuky prostředí se nenačítají při startu (start rychlejší).
+- Runy na VS obrazovce, šipky ve výpisu vstupů tréninku a „≤“ v seznamu pohybů se kreslily jako „?“ (písmo je
+  nemá): runy a šipky se kreslí čarami do atlasu písma, test hlídá znaky i z dat bojovníků.
+- Seznam pohybů v pauze se s novými povely (15 řádků) nevešel nad patičku.
 
 ### Přidáno
 - Dzich: nový bojovník (vesnický buran se zdůrazněnými slovanskými rysy, pivním břichem, dlouhými mastnými vlasy

@@ -213,9 +213,10 @@ function drawMoveList(app, f) {
     ['Uppercut', 'D + HP'], ['Sweep', 'B + LK'], ['Roundhouse', 'B + HK'], ['Throw (close)', 'LP'], ['Knee (close)', 'HK / LK'],
     ...f.data.commands.map((c) => [c.name || c.move, c.input.replace(/,/g, ' ')]),
   ];
+  const step = Math.min(16, Math.floor(212 / Math.max(1, rows.length - 1))); // 15+ řádků se vejde nad patičku
   rows.forEach(([n, i], k) => {
-    app.fonts.small.draw(n, 90, 80 + k * 16, { color: [0.9, 0.85, 0.75] });
-    app.fonts.small.draw(i, 550, 80 + k * 16, { align: 'right', color: [1, 0.95, 0.6] });
+    app.fonts.small.draw(n, 90, 76 + k * step, { color: [0.9, 0.85, 0.75] });
+    app.fonts.small.draw(i, 550, 76 + k * step, { align: 'right', color: [1, 0.95, 0.6] });
   });
-  app.fonts.small.draw('F = toward opponent, B = away, D = down', 320, 300, { align: 'center', color: [0.7, 0.65, 0.6] });
+  app.fonts.small.draw('F = toward opponent, B = away, D = down · Run RUN · Dash F F · Deflect tap BL', 320, 302, { align: 'center', color: [0.7, 0.65, 0.6] });
 }

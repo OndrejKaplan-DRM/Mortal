@@ -4,6 +4,43 @@
 export const CHARS = ' !"#$%&\'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~' +
   'ÁČĎÉĚÍŇÓŘŠŤÚŮÝŽáčďéěíňóřšťúůýžÄÖÜäöüß–—„“…×·°‹›';
 
+// Symboly kreslené čarami (ne písmem): runy na VS obrazovce a šipky ve výpisu vstupů. Písma Cinzel a Oswald je
+// nemají a záložní systémové písmo se liší stroj od stroje (dřív se kreslil „?“). Body v rámečku 0–1, y dolů.
+const ARR = (dx, dy) => { const L = Math.hypot(dx, dy); const ux = dx / L; const uy = dy / L; const cx = 0.5; const cy = 0.5;
+  const tip = [cx + ux * 0.42, cy + uy * 0.42]; const tail = [cx - ux * 0.42, cy - uy * 0.42];
+  return [[tail, tip], [[tip[0] - ux * 0.3 - uy * 0.22, tip[1] - uy * 0.3 + ux * 0.22], tip, [tip[0] - ux * 0.3 + uy * 0.22, tip[1] - uy * 0.3 - ux * 0.22]]]; };
+export const SYMBOLS = {
+  'ᚠ': [[[0.3, 0], [0.3, 1]], [[0.3, 0.38], [0.75, 0.08]], [[0.3, 0.62], [0.75, 0.32]]],
+  'ᚢ': [[[0.25, 1], [0.25, 0.05], [0.75, 0.35], [0.75, 1]]],
+  'ᚦ': [[[0.3, 0], [0.3, 1]], [[0.3, 0.25], [0.72, 0.5], [0.3, 0.75]]],
+  'ᚨ': [[[0.3, 0], [0.3, 1]], [[0.3, 0.05], [0.72, 0.35]], [[0.3, 0.35], [0.72, 0.65]]],
+  'ᚱ': [[[0.3, 0], [0.3, 1]], [[0.3, 0.05], [0.72, 0.3], [0.3, 0.55], [0.72, 1]]],
+  'ᚲ': [[[0.72, 0.1], [0.3, 0.5], [0.72, 0.9]]],
+  'ᚷ': [[[0.2, 0.1], [0.8, 0.9]], [[0.8, 0.1], [0.2, 0.9]]],
+  'ᚹ': [[[0.3, 0], [0.3, 1]], [[0.3, 0.05], [0.72, 0.3], [0.3, 0.55]]],
+  'ᚺ': [[[0.25, 0], [0.25, 1]], [[0.75, 0], [0.75, 1]], [[0.25, 0.35], [0.75, 0.65]]],
+  'ᚾ': [[[0.5, 0], [0.5, 1]], [[0.28, 0.35], [0.72, 0.65]]],
+  '←': ARR(-1, 0), '→': ARR(1, 0), '↑': ARR(0, -1), '↓': ARR(0, 1),
+  '↖': ARR(-1, -1), '↗': ARR(1, -1), '↘': ARR(1, 1), '↙': ARR(-1, 1),
+};
+/** Všechny znaky, které písmo umí (písmo + symboly z čar). */
+export const ALL_CHARS = CHARS + Object.keys(SYMBOLS).join('');
+
+/** Symbol z čar do buňky atlasu: stín, obrys a bílá čára (barva se tónuje v shaderu jako u písma). */
+function drawSymbol(g, lines, x, y, w, h, lw, outline, shadow) {
+  const path = (ox, oy) => {
+    g.beginPath();
+    for (const pl of lines) pl.forEach(([px, py], i) => (i ? g.lineTo : g.moveTo).call(g, ox + x + px * w, oy + y + py * h));
+  };
+  g.lineCap = 'round';
+  if (shadow) { path(shadow, shadow); g.lineWidth = lw + outline * 2; g.strokeStyle = 'rgba(0,0,0,0.85)'; g.stroke(); }
+  path(0, 0);
+  if (outline) { g.lineWidth = lw + outline * 2; g.strokeStyle = '#000'; g.stroke(); }
+  g.lineWidth = lw;
+  g.strokeStyle = '#fff';
+  g.stroke();
+}
+
 export function createFont(renderer, key, { family = 'sans-serif', size = 16, weight = 700, outline = 2, shadow = 1, letterSpacing = 0 } = {}) {
   const pad = outline + shadow + 2;
   const probe = new OffscreenCanvas(8, 8).getContext('2d');
@@ -18,6 +55,7 @@ export function createFont(renderer, key, { family = 'sans-serif', size = 16, we
     descent = Math.max(descent, Math.ceil(m.actualBoundingBoxDescent || size * 0.2));
     metrics.push({ ch, adv: Math.ceil(m.width) + letterSpacing });
   }
+  for (const ch of Object.keys(SYMBOLS)) metrics.push({ ch, adv: Math.ceil(size * 0.85) + letterSpacing, sym: SYMBOLS[ch] });
   const cellH = ascent + descent + pad * 2;
   const cols = 16;
   const cellW = Math.max(...metrics.map((m) => m.adv)) + pad * 2;
@@ -33,14 +71,18 @@ export function createFont(renderer, key, { family = 'sans-serif', size = 16, we
   metrics.forEach((m, i) => {
     const cx = (i % cols) * (cellW + gapX) + pad;
     const cy = Math.floor(i / cols) * (cellH + gapY) + pad + ascent + Math.floor(gapY / 2);
-    if (shadow) {
-      g.fillStyle = 'rgba(0,0,0,0.85)';
-      if (outline) { g.lineWidth = outline * 2; g.strokeStyle = 'rgba(0,0,0,0.85)'; g.strokeText(m.ch, cx + shadow, cy + shadow); }
-      g.fillText(m.ch, cx + shadow, cy + shadow);
+    if (m.sym) {
+      drawSymbol(g, m.sym, cx + size * 0.08, cy - ascent * 0.92, size * 0.7, ascent * 0.92, Math.max(1.5, size * 0.11), outline, shadow);
+    } else {
+      if (shadow) {
+        g.fillStyle = 'rgba(0,0,0,0.85)';
+        if (outline) { g.lineWidth = outline * 2; g.strokeStyle = 'rgba(0,0,0,0.85)'; g.strokeText(m.ch, cx + shadow, cy + shadow); }
+        g.fillText(m.ch, cx + shadow, cy + shadow);
+      }
+      if (outline) { g.lineWidth = outline * 2; g.strokeStyle = '#000'; g.strokeText(m.ch, cx, cy); }
+      g.fillStyle = '#fff';
+      g.fillText(m.ch, cx, cy);
     }
-    if (outline) { g.lineWidth = outline * 2; g.strokeStyle = '#000'; g.strokeText(m.ch, cx, cy); }
-    g.fillStyle = '#fff';
-    g.fillText(m.ch, cx, cy);
     glyphs.set(m.ch, { sx: cx - pad, sy: cy - ascent - pad, adv: m.adv });
   });
   const getTex = renderer.rgbaTexture(`font:${key}`, cv, cv.width, cv.height);

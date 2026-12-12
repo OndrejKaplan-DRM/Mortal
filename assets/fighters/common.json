@@ -558,7 +558,7 @@
     {
       "input": "B,F,B+HP",
       "move": "deathBlow",
-      "name": "Death Blow (health ≤ 30 %, once)"
+      "name": "Death Blow (health below 30 %, once)"
     },
     {
       "input": "D,U+RUN",

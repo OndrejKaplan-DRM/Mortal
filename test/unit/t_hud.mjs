@@ -2,7 +2,7 @@
 // nový nápis nahradí starý, dlouhé jméno vítěze se vejde na 640 px. Uživatelské texty jsou anglicky.
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { CHARS } from '../../src/render/font.js';
+import { ALL_CHARS, CHARS } from '../../src/render/font.js';
 import { createHud } from '../../src/ui/hud.js';
 import { check, done, readJSON, ROOT } from './lib.mjs';
 
@@ -65,12 +65,22 @@ const walk = (dir) => {
 walk('src');
 check(bad.length === 0, `uživatelské texty v src/ jsou anglicky (${bad.slice(0, 4).join(', ')})`);
 // každý znak z textů kreslených bitmapovým písmem je v jeho atlasu (jinak se ukáže „?“)
-const set = new Set(CHARS);
+const set = new Set(ALL_CHARS);
 const missing = new Set();
 for (const rel of ['src/ui/menu.js', 'src/ui/screens.js', 'src/ui/hud.js', 'src/ui/fightscreen.js', 'src/dev/dev.js']) {
   const code = readFileSync(join(ROOT, rel), 'utf8').split('\n').map((l) => l.replace(/\/\/.*$/, '')).join('\n');
   for (const m of code.matchAll(/(['`])((?:(?!\1).)*)\1/g)) for (const ch of m[2]) if (!set.has(ch) && ch !== '\\') missing.add(ch);
 }
-for (const id of readJSON('assets/fighters/roster.json').fighters) for (const ch of readJSON(`assets/fighters/${id}/fighter.json`).name) if (!set.has(ch)) missing.add(ch);
+const roster = readJSON('assets/fighters/roster.json');
+for (const id of [...roster.fighters, ...(roster.bosses || [])]) {
+  const f = readJSON(`assets/fighters/${id}/fighter.json`);
+  for (const ch of [f.name, ...(f.commands || []).map((c) => c.name || '')].join('')) if (!set.has(ch)) missing.add(ch);
+}
+// názvy pohybů ze společných dat (seznam pohybů v pauze): dřív „≤“ v Death Blow kreslilo „?“
+for (const ch of (readJSON('assets/fighters/common.json').commands || []).map((c) => c.name || '').join('')) if (!set.has(ch)) missing.add(ch);
+for (const rel of ['src/ui/screens2.js', 'src/ui/mechfx.js', 'src/ui/training.js']) {
+  const code = readFileSync(join(ROOT, rel), 'utf8').split('\n').map((l) => l.replace(/\/\/.*$/, '')).join('\n');
+  for (const m of code.matchAll(/(['`])((?:(?!\1).)*)\1/g)) for (const ch of m[2]) if (!set.has(ch) && ch !== '\\') missing.add(ch);
+}
 check(missing.size === 0, `znaky z textů jsou v atlasu písma (${[...missing].join(' ')})`);
 done('t_hud');
