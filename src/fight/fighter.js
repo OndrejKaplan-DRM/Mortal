@@ -3,6 +3,7 @@
 
 import { BTN, DIR, RULES } from '../config.js';
 import { createHistory, matchCommand } from '../core/commands.js';
+import { initMech } from './mechanics.js';
 
 export class Fighter {
   constructor(data, side, { palette = 0 } = {}) {
@@ -12,7 +13,8 @@ export class Fighter {
     this.reset(side === 0 ? -110 : 110);
   }
 
-  reset(offsetX = 0, centerX = 800) {
+  /** Nové kolo: poloha, zdraví, stav; keepMatch = fury a jednorázové věci zápasu zůstanou (smrtící rána). */
+  reset(offsetX = 0, centerX = 800, keepMatch = false) {
     this.x = centerX + offsetX;
     this.y = 0;
     this.vx = 0;
@@ -38,6 +40,7 @@ export class Fighter {
     this.recent = []; // [jméno pohybu, snímek] pro penalizaci opakování
     this.input = 0;
     this.prevInput = 0;
+    this.bufPress = 0; // stisky během hitstopu
     this.hist = createHistory();
     this.invuln = 0;
     this.flash = 0;
@@ -46,7 +49,11 @@ export class Fighter {
     this.chainNext = null;
     this.ko = false;
     this.lastHitBy = null;
+    this.lastHitKind = null;
+    this.scale = 1; // Infantality: zmenšený
+    this.belowFloor = false;
     this.events = [];
+    initMech(this, keepMatch);
   }
 
   get def() { return this.data.def; }
@@ -106,9 +113,12 @@ export class Fighter {
     const b = this.input;
     const fwd = this.facing > 0 ? b & DIR.RIGHT : b & DIR.LEFT;
     const back = this.facing > 0 ? b & DIR.LEFT : b & DIR.RIGHT;
-    const pressed = b & ~this.prevInput;
+    const pressed = (b & ~this.prevInput) | (this.bufPress || 0);
+    const p = this.prevInput;
+    const pf = this.facing > 0 ? p & DIR.RIGHT : p & DIR.LEFT;
+    const pb = this.facing > 0 ? p & DIR.LEFT : p & DIR.RIGHT;
     return { fwd: !!fwd, back: !!back, up: !!(b & DIR.UP), down: !!(b & DIR.DOWN), held: b, pressed,
-      block: !!(b & BTN.BL), run: !!(b & BTN.RUN) };
+      block: !!(b & BTN.BL), run: !!(b & BTN.RUN), tapF: !!fwd && !pf, tapB: !!back && !pb };
   }
 
   /** První splněný příkaz ze seznamu bojovníka, který projde podmínkou ctx. */

@@ -7,7 +7,7 @@
       "author": "Kristína (Claude) – factory tools/fighters",
       "license": "CC-BY-4.0",
       "source": "own output",
-      "modified": "derived from MakeHuman hm08 and CMU mocap, Cycles render, quantized to 62 colors"
+      "modified": "derived from MakeHuman hm08 and CMU mocap, own costume kit (tools/fighters/costume.py), Cycles render, quantized to 124 colors"
     },
     {
       "path": "tools/fighters (data MPFB2)",
@@ -32,7 +32,7 @@
       "author": "Kristína (Claude) – factory tools/arenas",
       "license": "CC-BY-4.0",
       "source": "own output",
-      "modified": "cards rendered from 3D models (Cycles), HDRI crops, painted elements, quantized to 128 colors"
+      "modified": "cards rendered from 3D models (Cycles), HDRI crops, painted elements, quantized to 128 colors; 2026-12-11: 12 arenas rendered per depth band from 3D scenes (tools/arenas/scenes)"
     },
     {
       "path": "assets/beasts/*",
@@ -44,11 +44,11 @@
     },
     {
       "path": "tools/arenas (Poly Haven)",
-      "what": "Models, HDRIs and textures for arena cards: fir_tree_01, island_tree_02, fern_02, boulder_01, coastal_cliff_02, dead_tree_trunk, grass_medium_01, pine_tree_01, rock_face_01, rock_face_02, namaqualand_cliff_02, bull_head, gothic_statue, stone_fire_pit; HDRIs belfast_sunset_puresky, kloppenheim_02_puresky, the_sky_is_on_fire; textures brown_mud_leaves_01, cobblestone_floor_04, snow_02, castle_wall_slates, aerial_rocks_02, forest_leaves_02, burned_ground_01, cracked_red_ground, dark_rock",
+      "what": "HDRI skies, PBR textures and models for arena renders (3D scenes: list with URLs in tools/arenas/sources3d.json)",
       "author": "Poly Haven (polyhaven.com) and its authors",
       "license": "CC0-1.0",
       "source": "https://api.polyhaven.com (downloaded by tools/arenas/fetch_ph.py, list with URLs in cache/ph/sources.json)",
-      "modified": "side renders, relighting, snow and autumn by normals"
+      "modified": "side renders, relighting, snow and autumn by normals; 3D scenes by depth bands (tools/arenas/scene3d.py), fog, flames, glows"
     },
     {
       "path": "assets/sfx/**/*.ogg",
@@ -56,10 +56,10 @@
       "author": "OpenGameArt pack authors (see manifest), Kenney, Kristína (Claude)",
       "license": "CC0-1.0 / CC-BY-3.0 / CC-BY-4.0",
       "source": "https://opengameart.org (pack list in tools/sfx/packs.py)",
-      "modified": "converted to mono Ogg Opus, silence trimmed, peak normalized, split on silence"
+      "modified": "converted to mono Ogg Opus, silence trimmed, peak normalized, split on silence; ambience/gen_*: own synthesis (tools/sfx/ambgen.py)"
     },
     {
-      "path": "assets/sfx/announcer/tts_*",
+      "path": "assets/sfx/announcer_tts/*",
       "what": "Announcer (English lines)",
       "author": "Kristína (Claude) – synthesized with Kokoro-82M (hexgrad, Apache-2.0) via kokoro-onnx (MIT)",
       "license": "CC-BY-4.0",

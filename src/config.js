@@ -35,6 +35,30 @@ export const RULES = {
   closeRange: 58, // blízké útoky (koleno, hod)
 };
 
+// systémy z mechanics.js (parafráze MK a SF, 2026-12-11); časy ve snímcích, poškození jako násobky
+export const MECH = {
+  counterDmg: 1.2, punishDmg: 1.1, counterStun: 6, punishStun: 4, // COUNTER / PUNISH
+  enhancedDmg: 1.35, // zesílený speciál (BL + speciál, 1 díl fury)
+  bloodlustDmg: 1.15, bloodlustHp: 0.5, bloodlustTicks: 480, bloodlustWalk: 1.25, roarTicks: 30, // krvežíznivost
+  firstBloodDmg: 1.05, // první krev zápasu
+  boneBreakerDmg: 1.4, slowmoCrit: 40, slowmoKO: 48, // drtivý úder, zpomalení
+  armorDmg: 0.7, // pancíř (útok pokračuje, zásah méně bolí)
+  furyMax: 300, furySeg: 100, furyDeal: 0.25, furyTake: 0.35, furyBlock: 4, furyDeflect: 25, furyTaunt: 60, // fury (super měřák)
+  breakerCost: 200, // průlom komba
+  stunMax: 1000, stunPerDmg: 1.4, stunPerHit: 20, stunPerCombo: 12, stunDelay: 90, stunDecay: 6, dizzyTicks: 120, // omráčení
+  guardMax: 500, guardPerDmg: 1.2, guardPerHit: 15, guardDelay: 60, guardDecay: 4, guardCrushTicks: 40, // stráž
+  parryWindow: 5, parryCooldown: 20, deflectHitstop: 16, deflectStagger: 8, deflectRecover: 6, // odraz
+  techWindow: 8, techPushTicks: 14, techPushVx: 4, // vymanění z hodu
+  quickRiseLie: 4, // rychlé vstávání (držet BL / stisk při dopadu)
+  dashWindow: 12, dashVx: 6.5, dashTicks: 14, backdashVx: 6, backdashTicks: 18, backdashInvuln: 6, // úskoky
+  runDrain: 1.2, runRegen: 0.5, runMin: 5, stringRunCost: 8, // MK3 běh a řetězy
+  reversalWindow: 3, // speciál do 3 snímků po vzpamatování
+  wallBounceVx: 3, wallBounceDist: 34, groundBounceVy: 6.5, juggleGravity: 0.12, // odrazy, žonglování
+  sizzleChance: 0.05, // tajná hláška při háku
+  dangerHp: 0.2, heartbeatEvery: 50, // tep v nebezpečí
+  tauntTicks: 60, deathBlowHp: 0.3, // posměch, smrtící rána
+};
+
 export const LAYER = { BG: 0, FLOOR: 1, SHADOW: 2, FIGHTERS: 3, FX: 4, FG: 5, HUD: 6, DEV: 7 };
 
 export const BUTTONS = ['HP', 'LP', 'HK', 'LK', 'BL', 'RUN'];

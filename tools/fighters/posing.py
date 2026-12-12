@@ -70,7 +70,17 @@ def ground_shift(body, M, root_t, rest_sole):
 def layer_to_pose(body, deltas, rd, yaw, scale, lay, axes, base_ankles, chains):
     F, L, U = axes
     ax = {"fwd": F, "left": L, "up": U}
-    add = {b: al.rot_axis(ax[a], deg) for b, (a, deg) in lay.get("add", {}).items()}
+
+    def rot(spec):
+        """(osa, stupně) nebo seznam takových dvojic (skládají se v pořadí); osa je jméno nebo vektor."""
+        if isinstance(spec, list):
+            R = np.eye(3)
+            for s in spec:
+                R = rot(s) @ R
+            return R
+        a, deg = spec
+        return al.rot_axis(ax[a] if isinstance(a, str) else np.asarray(a, float), deg)
+    add = {b: rot(s) for b, s in lay.get("add", {}).items()}
     M, root_t = body.compose(deltas, rd, yaw, scale, add)
     dx, dz = lay.get("root", (0.0, 0.0))
     root_t = root_t + F * dx + U * dz
@@ -80,8 +90,12 @@ def layer_to_pose(body, deltas, rd, yaw, scale, lay, axes, base_ankles, chains):
             if only and side != only:
                 continue
             M = body.ik2(M, root_t, chain, base_ankles[side], F + U * 0.1, keep_end_world=True)
-    for name, target, pole in lay.get("ik", []):
-        M = body.ik2(M, root_t, chains[name], target, pole, keep_end_world=name.startswith("leg"))
+    for item in lay.get("ik", []):
+        name, target, pole = item[:3]
+        if callable(target):  # cíl vůči aktuální póze (po kořeni, naklonění a dřívějších IK)
+            target = target(body.fk(M, root_t)[0])
+        keep = item[3] if len(item) > 3 else name.startswith("leg")  # False: chodidlo se otáčí s nohou (piruetа)
+        M = body.ik2(M, root_t, chains[name], target, pole, keep_end_world=keep)
     return M, root_t
 
 

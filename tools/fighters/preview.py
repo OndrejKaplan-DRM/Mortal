@@ -66,11 +66,15 @@ def main():
     ap.add_argument("--sub", type=int, default=0)
     ap.add_argument("--out", default="/tmp/prev.png")
     ap.add_argument("--cell", type=int, default=150)
+    ap.add_argument("--defs", help="soubor .py s ANIMS na zkoušku (nepřepisuje movelib)")
     a = ap.parse_args()
     body = load_body(a.fighter)
     rest_sole = body.head_t["LeftFoot"][2] + body.ground_z
     F, L, U = al.face_frame(THETA)
     lib = {x["name"]: x for x in ANIMS}
+    if a.defs:
+        import runpy
+        lib.update({x["name"]: x for x in runpy.run_path(a.defs)["ANIMS"]})
     names = a.anims.split(",")
     n_max = max(lib[nm]["n"] for nm in names)
     cell, s = a.cell, a.cell / 2.4

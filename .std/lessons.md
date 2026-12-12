@@ -8,13 +8,11 @@
 - **Karty z 3D + přesvícení v numpy** stačí na náladu arény (noc, sníh, podzim, oheň) bez nového renderu;
   kompozice 7 s, render karet jednou. Rozsah: arény. Důkaz: tools/arenas, náhledy v DENIK.
 - **Podlaha z dírkové kamery**: f(y) = (y − 180)/156 je lineární v y, MK2 řádkový posun v stage.js je přesný.
-- **Poly Haven kloppenheim_02_puresky = noc s měsícem** (az 35,5°, el 17°), belfast_sunset = slunce az 35°
-  těsně nad obzorem, zakryté mraky (přidat vlastní kotouč).
+- **Poly Haven:** kloppenheim_02_puresky = noc s měsícem (az 35,5°, el 17°); modely nad ~120 MB (stromy) Blender v 2 GB nedá.
 - **Zvuky: Ogg Opus 40 kb/s** je asi o polovinu menší než Vorbis q2; Chromium/Electron dekóduje (test smoke).
 - **Zkracování jmen souborů nechat konec** (číslo varianty), jinak se soubory tiše přepíšou (42 kroků → 1).
   Důkaz: test/unit/t_sfx.mjs (jedinečná jména, soubor na disku = záznam v manifestu).
-- **Licence balíčku ověřit na stránce OGA** (pole License(s)); VoiceBosch = CC-BY-SA → do veřejného repa ne.
-- **kenney.nl je ze sandboxu zablokovaný (403)**, Kenneyho balíčky jsou zrcadlené na OpenGameArt.
+- **Licence balíčku ověřit na stránce OGA** (VoiceBosch = CC-BY-SA → ne); kenney.nl ze sandboxu 403, zrcadla na OGA.
 - **Electron bez GPU (Xvfb, CI)**: WebGL je na černé listině → `--use-angle=swiftshader
   --enable-unsafe-swiftshader`; pro hráče `ignore-gpu-blocklist`. Důkaz: CI windows 785e956 (42 fps SwiftShader).
 - **gh v sandboxu nemá platný token**; výsledky CI číst přes `git fetch origin ci-results`.
@@ -35,3 +33,8 @@
 - **Znaménko posunu animace hlídat testem**: pack počítal rychlost chůze se znaménkem (−42 px/s) a 2 dny nikdo
   neviděl, že walkF jde dozadu. Rozsah: továrna postav. Důkaz: t_data (směr chůze, klouzání ±15 %), 2026-12-11.
 - **Pohyb ladit na kostře, ne v Cycles**: posing.py + preview.py ukáže všechny sprity za 2 s; render 4 postav ~13 min.
+- **Frame data měřit simulací, ne odhadovat z dat**: smrtící rána a 3 údery Behemotha minuly soupeře, ačkoli
+  data vypadala správně. Rozsah: bojovníci, Forge. Důkaz: test/unit/t_framedata.mjs (177 kontrol), 2026-12-12.
+- **Předměty na nerovný tvar pokládat paprskem** (`K.drop`), ne vzorcem tvaru: šrot visel 0,15·s nad hromadou.
+  Rozsah: tools/arenas. Důkaz: scrapyard 2026-12-12 (náhled před/po).
+

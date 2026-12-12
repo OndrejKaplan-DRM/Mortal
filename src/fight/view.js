@@ -108,8 +108,9 @@ export function createFightView(renderer, fx, beasts = {}) {
     const [rx, ry, rw, rh] = fr.rect;
     const sx = f.x - cam.x;
     const sy = GROUND_Y - f.y;
-    const x = f.facing > 0 ? sx + fr.off[0] : sx - fr.off[0] - rw;
-    renderer.draw(page, { x, y: sy + fr.off[1], w: rw, h: rh, sx: rx, sy: ry, sw: rw, sh: rh, flipX: f.facing < 0, pal: paletteTex, row: f.paletteRow,
+    const k = f.scale || 1; // Infantality: zmenšení kolem kotvy (zem pod pánví)
+    const x = f.facing > 0 ? sx + fr.off[0] * k : sx - (fr.off[0] + rw) * k;
+    renderer.draw(page, { x, y: sy + fr.off[1] * k, w: rw * k, h: rh * k, sx: rx, sy: ry, sw: rw, sh: rh, flipX: f.facing < 0, pal: paletteTex, row: f.paletteRow,
       flash: f.flash > 0 ? 0.85 : 0, tint: f.tint || darkTint || null });
   }
 

@@ -7,7 +7,7 @@ import json
 import os
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "sfx")
-V = "announcer/tts_am_onyx_"
+V = "announcer_tts/am_onyx_"
 
 
 def seq(prefix, nums, fmt="{:02d}", ext=".ogg"):
@@ -15,6 +15,27 @@ def seq(prefix, nums, fmt="{:02d}", ext=".ogg"):
 
 
 EVENTS = {
+    # mechaniky 2026-12-11 (mechfx.js)
+    "magic_pop": {"files": ["synth/power_2.ogg"], "vol": 0.7, "pitch": [1.25, 1.35]},
+    "baby_cry": {"files": seq("creature/crea1_cute_", (2, 5, 8)), "vol": 0.8, "pitch": [1.3, 1.5]},
+    "jingle_truce": {"files": ["jingle/jingle_jingles_nes_jingles_nes05.ogg"], "vol": 0.7, "pitch": [1, 1]},
+    "heartbeat": {"files": ["synth/heartbeat.ogg"], "vol": 0.45, "pitch": [1, 1]},
+    "acid_splash": {"files": seq("gore/mud_mud_", (5, 9, 14)) + ["gore/squish_impactsplat03.ogg"], "vol": 0.9, "pitch": [0.7, 0.85]},
+    "deflect_clang": {"files": ["block/metal_metal_interaction1.ogg", "block/metal_metal_interaction2.ogg", "block/shield_impact_1.ogg"], "vol": 0.9},
+    "guard_crush": {"files": ["block/shield_impact_10.ogg", "synth/boom_1.ogg"], "vol": 0.9, "pitch": [0.8, 0.9]},
+    "bone_crack": {"files": seq("gore/bone_deep_break_", (1, 3, 5, 7), "{}") + ["gore/crack_multiple_cracks_1.ogg"], "vol": 1.0},
+    "escape": {"files": seq("swing/cloth_cloth_sounds_0", (1, 3, 5), "{}"), "vol": 0.8},
+    "armor_clank": {"files": ["block/metal_metal_interaction2.ogg", "block/shield_impact_4.ogg"], "vol": 0.85, "pitch": [0.7, 0.8]},
+    "breaker": {"files": ["synth/boom_3.ogg"], "vol": 0.9},
+    "death_blow": {"files": ["synth/power_1.ogg"], "vol": 0.9, "pitch": [0.7, 0.75]},
+    "bloodlust": {"files": seq("creature/growl_monster_1", (0, 1, 2), "{}"), "vol": 0.8, "pitch": [0.85, 0.95]},
+    "sizzle": {"files": ["ambience/fire_fire_1.ogg"], "vol": 0.6},
+    "dash": {"files": ["swing/whoosh_whoosh2_0.ogg"], "vol": 0.6},
+    "break_wood": {"files": ["misc/krpg_chop.ogg", "misc/krpg_creak2.ogg"], "vol": 1.0},
+    "break_stone": {"files": ["gore/crack_multiple_cracks_1.ogg", "gore/crack_multiple_cracks_2.ogg"], "vol": 1.0, "pitch": [0.7, 0.8]},
+    "break_iron": {"files": ["block/shield_impact_4.ogg", "block/shield_impact_5.ogg"], "vol": 1.0, "pitch": [0.6, 0.7]},
+    "break_crystal": {"files": seq("ui/kif_glass_00", (1, 3, 5), "{}"), "vol": 1.0, "pitch": [0.8, 0.9]},
+    "strike_fail": {"files": ["hit/qpunch_quboduppunch02.ogg"], "vol": 0.8, "pitch": [0.6, 0.7]},
     # údery (řazeno podle váhy: krátké a jasné = lehké, delší s basy = těžké)
     "punch_light": {"files": [f"hit/dwpunch_punch_{n}_0.ogg" for n in (1, 3, 5, 7, 8)] + seq("hit/inu_hit", (9, 10, 14)), "vol": 0.85},
     "punch_heavy": {"files": seq("hit/qpunch_quboduppunch", (2, 3, 4)) + [f"hit/dwpunch_punch_{n}_0.ogg" for n in (4, 6, 9)] + seq("hit/inu_hit", (22, 26, 28)), "vol": 1.0},
@@ -65,12 +86,12 @@ EVENTS = {
     "heartbeat": {"files": ["synth/heartbeat.ogg"], "vol": 0.8, "pitch": [1, 1]},
     # ambient arén: tichý podklad (smyčky přes dolní propust, šum vodopádu a větru až o 20 dB tišší než do
     # 2026-12-10) a občasné vzdálené zvuky (every = rozestup v s, pan = rozptyl stran, pitch = hlubší řev)
-    "amb_waterfall": {"files": ["ambience/stream_waterfall2.ogg"], "vol": 0.1, "bus": "ambient", "loop": True, "lowpass": 700},
-    "amb_forest": {"files": ["ambience/lamoot_amb_forest.ogg"], "vol": 0.13, "bus": "ambient", "loop": True, "lowpass": 6000},
-    "amb_wind": {"files": ["ambience/wind_strong_wind_blowing_0.ogg"], "vol": 0.1, "bus": "ambient", "loop": True,
+    "amb_waterfall": {"files": ["ambience/stream_waterfall2.ogg"], "vol": 0.07, "bus": "ambient", "loop": True, "lowpass": 700},
+    "amb_forest": {"files": ["ambience/lamoot_amb_forest.ogg"], "vol": 0.09, "bus": "ambient", "loop": True, "lowpass": 6000},
+    "amb_wind": {"files": ["ambience/wind_strong_wind_blowing_0.ogg"], "vol": 0.07, "bus": "ambient", "loop": True,
                  "lowpass": 900, "gust": 0.5},
-    "amb_fire": {"files": ["ambience/fireplace_fire.ogg"], "vol": 0.16, "bus": "ambient", "loop": True, "lowpass": 4000},
-    "amb_lava": {"files": ["ambience/stream_loudstream.ogg"], "vol": 0.22, "bus": "ambient", "loop": True, "lowpass": 260,
+    "amb_fire": {"files": ["ambience/fireplace_fire.ogg"], "vol": 0.11, "bus": "ambient", "loop": True, "lowpass": 4000},
+    "amb_lava": {"files": ["ambience/stream_loudstream.ogg"], "vol": 0.15, "bus": "ambient", "loop": True, "lowpass": 260,
                  "rate": 0.7},
     "amb_thunder": {"files": ["ambience/thunder_thunder_seq.ogg", "ambience/thunder_thunderclap_0.ogg"], "vol": 0.12,
                     "bus": "ambient", "every": [45, 80], "lowpass": 700, "pan": 0.6},
@@ -79,12 +100,55 @@ EVENTS = {
     "amb_growl": {"files": ["creature/crea2_roar_04.ogg", "creature/crea2_roar_05.ogg", "creature/crea2_roar_06.ogg",
                             "creature/crea1_roar_01.ogg", "creature/crea1_roar_03.ogg"], "vol": 0.11, "bus": "ambient",
                   "every": [14, 28], "lowpass": 1100, "pitch": [0.55, 0.7], "pan": 0.8},
+    # zvuky prostředí nových arén 2026-12-11 (tools/sfx/ambgen.py): tiché podklady + občasné vzdálené zvuky
+    "amb_chasm_wind": {"files": ["ambience/gen_wind_chasm_loop.ogg"], "vol": 0.12, "bus": "ambient", "loop": True, "lowpass": 2500, "gust": 0.4},
+    "amb_torch": {"files": ["ambience/fireplace_fire.ogg"], "vol": 0.07, "bus": "ambient", "loop": True, "lowpass": 3000},
+    "amb_far_cries": {"files": seq("ambience/gen_cry_", range(3), "{}"), "vol": 0.07, "bus": "ambient", "every": [18, 40], "lowpass": 1500, "pan": 0.7, "pitch": [0.85, 1.1]},
+    "amb_crows": {"files": seq("ambience/gen_crow_", range(3), "{}"), "vol": 0.08, "bus": "ambient", "every": [14, 30], "lowpass": 4000, "pan": 0.7, "pitch": [0.9, 1.1]},
+    "amb_acid": {"files": ["ambience/gen_acid_loop.ogg"], "vol": 0.13, "bus": "ambient", "loop": True, "lowpass": 2500},
+    "amb_drips": {"files": seq("ambience/gen_drip_", range(3), "{}"), "vol": 0.09, "bus": "ambient", "every": [5, 11], "lowpass": 6000, "pan": 0.7, "pitch": [0.8, 1.25]},
+    "amb_chains": {"files": seq("ambience/gen_chains_", range(3), "{}"), "vol": 0.07, "bus": "ambient", "every": [10, 22], "lowpass": 5000, "pan": 0.7},
+    "amb_hum": {"files": ["ambience/gen_hum_loop.ogg"], "vol": 0.05, "bus": "ambient", "loop": True, "lowpass": 600},
+    "amb_cathedral": {"files": ["ambience/gen_room_loop.ogg"], "vol": 0.11, "bus": "ambient", "loop": True, "lowpass": 1500},
+    "amb_choir": {"files": ["ambience/gen_choir_loop.ogg"], "vol": 0.06, "bus": "ambient", "loop": True, "lowpass": 4000},
+    "amb_bell": {"files": ["ambience/gen_bell_cathedral.ogg"], "vol": 0.09, "bus": "ambient", "every": [30, 55], "lowpass": 3000, "pan": 0.7},
+    "amb_candles": {"files": ["ambience/fireplace_fire.ogg"], "vol": 0.04, "bus": "ambient", "loop": True, "lowpass": 2000},
+    "amb_temple_wind": {"files": ["ambience/gen_wind_temple_loop.ogg"], "vol": 0.1, "bus": "ambient", "loop": True, "lowpass": 3000, "gust": 0.4},
+    "amb_temple_bell": {"files": ["ambience/gen_bell_temple.ogg"], "vol": 0.09, "bus": "ambient", "every": [25, 45], "lowpass": 2500, "pan": 0.7},
+    "amb_birds_dawn": {"files": seq("ambience/gen_bird_dawn_", range(3), "{}"), "vol": 0.07, "bus": "ambient", "every": [6, 14], "lowpass": 6000, "pan": 0.7, "pitch": [0.9, 1.15]},
+    "amb_jungle": {"files": ["ambience/lamoot_amb_forest.ogg"], "vol": 0.09, "bus": "ambient", "loop": True, "lowpass": 6000},
+    "amb_insects": {"files": ["ambience/gen_insects_loop.ogg"], "vol": 0.05, "bus": "ambient", "loop": True, "lowpass": 6000},
+    "amb_birds_jungle": {"files": seq("ambience/gen_bird_jungle_", range(3), "{}"), "vol": 0.08, "bus": "ambient", "every": [5, 12], "lowpass": 6000, "pan": 0.7, "pitch": [0.9, 1.1]},
+    "amb_river": {"files": ["ambience/gen_river_loop.ogg"], "vol": 0.07, "bus": "ambient", "loop": True, "lowpass": 2500},
+    "amb_mars_wind": {"files": ["ambience/gen_wind_mars_loop.ogg"], "vol": 0.11, "bus": "ambient", "loop": True, "lowpass": 3000, "gust": 0.5},
+    "amb_dust_gusts": {"files": seq("ambience/gen_gust_", range(3), "{}"), "vol": 0.07, "bus": "ambient", "every": [12, 26], "lowpass": 3000, "pan": 0.7},
+    "amb_radio": {"files": seq("ambience/gen_radio_", range(3), "{}"), "vol": 0.05, "bus": "ambient", "every": [20, 45], "lowpass": 4000, "pan": 0.7},
+    "amb_space_hum": {"files": ["ambience/gen_space_loop.ogg"], "vol": 0.09, "bus": "ambient", "loop": True, "lowpass": 800},
+    "amb_crackle": {"files": seq("ambience/gen_crackle_", range(3), "{}"), "vol": 0.06, "bus": "ambient", "every": [8, 18], "lowpass": 6000, "pan": 0.7},
+    "amb_venus_roar": {"files": ["ambience/gen_rumble_loop.ogg"], "vol": 0.15, "bus": "ambient", "loop": True, "lowpass": 400},
+    "amb_scrap_wind": {"files": ["ambience/gen_wind_scrap_loop.ogg"], "vol": 0.1, "bus": "ambient", "loop": True, "lowpass": 2500, "gust": 0.5},
+    "amb_metal_creak": {"files": seq("ambience/gen_creak_", range(3), "{}"), "vol": 0.07, "bus": "ambient", "every": [9, 20], "lowpass": 4000, "pan": 0.7, "pitch": [0.85, 1.15]},
+    "amb_dogs": {"files": seq("ambience/gen_bark_", range(3), "{}"), "vol": 0.05, "bus": "ambient", "every": [20, 45], "lowpass": 2500, "pan": 0.7},
+    "amb_waves": {"files": ["ambience/gen_waves_loop.ogg"], "vol": 0.13, "bus": "ambient", "loop": True, "lowpass": 3000},
+    "amb_gulls": {"files": seq("ambience/gen_gull_", range(3), "{}"), "vol": 0.07, "bus": "ambient", "every": [8, 18], "lowpass": 6000, "pan": 0.7, "pitch": [0.9, 1.1]},
+    "amb_ship_bell": {"files": ["ambience/gen_bell_ship.ogg"], "vol": 0.06, "bus": "ambient", "every": [25, 50], "lowpass": 5000, "pan": 0.7},
+    "amb_wood_creak": {"files": seq("ambience/gen_creak_", range(3), "{}"), "vol": 0.05, "bus": "ambient", "every": [10, 22], "lowpass": 4000, "pan": 0.7, "pitch": [1.3, 1.6]},
+    "amb_blizzard": {"files": ["ambience/gen_blizzard_loop.ogg"], "vol": 0.13, "bus": "ambient", "loop": True, "lowpass": 4000, "gust": 0.6},
+    "amb_wolves": {"files": seq("ambience/gen_howl_", range(3), "{}"), "vol": 0.06, "bus": "ambient", "every": [20, 40], "lowpass": 3000, "pan": 0.7, "pitch": [0.9, 1.1]},
+    "amb_ice_crack": {"files": seq("ambience/gen_ice_", range(3), "{}"), "vol": 0.07, "bus": "ambient", "every": [14, 30], "lowpass": 6000, "pan": 0.7},
+    "amb_desert_wind": {"files": ["ambience/gen_desert_loop.ogg"], "vol": 0.11, "bus": "ambient", "loop": True, "lowpass": 4000, "gust": 0.4},
+    "amb_sand_hiss": {"files": seq("ambience/gen_gust_", range(3), "{}"), "vol": 0.05, "bus": "ambient", "every": [10, 22], "lowpass": 6000, "pan": 0.7, "pitch": [1.2, 1.5]},
+    "amb_vultures": {"files": seq("ambience/gen_vulture_", range(3), "{}"), "vol": 0.06, "bus": "ambient", "every": [18, 35], "lowpass": 4000, "pan": 0.7},
 }
 ANNOUNCER = ["fight", "round1", "round2", "round3", "round4", "round5", "final_round", "finish_him", "finish_her",
              "fatality", "animality", "flawless", "wins", "vs", "draw", "double_ko", "name_attila", "name_dzich",
              "name_sarka", "attila_wins", "dzich_wins", "sarka_wins", "name_behemoth", "behemoth_wins", "realms", "p1_wins", "p2_wins",
              "excellent", "outstanding", "superb", "brutal",
-             "choose", "tournament", "ready", "begin", "game_over", "continue", "mortal", "time", "victory", "defeat"]
+             "choose", "tournament", "ready", "begin", "game_over", "continue", "mortal", "time", "victory", "defeat",
+             # mechaniky 2026-12-11
+             "overkill", "infantality", "truce", "mercy", "counter", "punish", "first_blood", "reversal", "deflect", "escape",
+             "guard_crush", "bone_breaker", "death_blow", "bloodlust", "sizzle", "prove", "dizzy", "challenger", "kombo",
+             "breaker", "arena_kill", "wood", "stone", "iron", "obsidian", "crystal", "congratulations", "endurance"]
 
 
 def main():

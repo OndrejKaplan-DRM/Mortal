@@ -136,11 +136,12 @@ export function createAudio(settings) {
         console.warn('Sound bank missing:', e.message);
       }
     },
-    /** Odemkne zvuk po prvním gestu (prohlížeč) a předem načte zvuky událostí. */
+    /** Odemkne zvuk po prvním gestu (prohlížeč) a předem načte zvuky událostí. Prostředí arén se načítá
+     *  až s arénou (ambient()), jinak by start s 24 arénami tahal megabajty zvuků, které nezazní. */
     async unlock() {
       const c = ensure();
       if (c && c.state === 'suspended') await c.resume();
-      const files = Object.values(bank.events).flatMap((e) => e.files || []);
+      const files = Object.values(bank.events).filter((e) => e.bus !== 'ambient').flatMap((e) => e.files || []);
       await Promise.all(files.map(load));
     },
     play(event, { vol = 1, pan = 0, rate = 1 } = {}) {

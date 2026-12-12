@@ -1,5 +1,5 @@
 // run.mjs — spouštěč testů: node test/run.mjs [unit|browser|all]. Jednotkové testy jsou test/unit/t_*.mjs,
-// prohlížečové test/browser/{smoke,arenas}.mjs (potřebují dist/ a Playwright). Každý test = samostatný proces.
+// prohlížečové test/browser/{smoke,arenas,forge}.mjs (potřebují dist/ a Playwright). Každý test = samostatný proces.
 import { spawnSync } from 'node:child_process';
 import { readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -11,7 +11,7 @@ const files = [];
 if (which === 'unit' || which === 'all') {
   for (const f of readdirSync(join(here, 'unit')).sort()) if (/^t_.*\.mjs$/.test(f)) files.push(join(here, 'unit', f));
 }
-if (which === 'browser' || which === 'all') files.push(join(here, 'browser', 'smoke.mjs'), join(here, 'browser', 'arenas.mjs'));
+if (which === 'browser' || which === 'all') files.push(join(here, 'browser', 'smoke.mjs'), join(here, 'browser', 'arenas.mjs'), join(here, 'browser', 'forge.mjs'));
 let failed = 0;
 for (const f of files) {
   const t0 = Date.now();

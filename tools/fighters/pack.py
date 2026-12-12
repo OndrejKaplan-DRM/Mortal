@@ -16,8 +16,10 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from movelib import ANIMS  # noqa: E402  (časování navržených animací)
 
-GROUPS = [("skin", (255, 0, 0), 22), ("hair", (0, 255, 0), 8), ("clothA", (0, 0, 255), 12),
-          ("clothB", (255, 255, 0), 9), ("leather", (255, 0, 255), 11)]
+# skupina materiálů: ID barva (čisté kanály) a počet barev palety (2026-12-11: 62 → 124 barev, kov a doplněk)
+GROUPS = [("skin", (255, 0, 0), 30), ("hair", (0, 255, 0), 18), ("clothA", (0, 0, 255), 16),
+          ("clothB", (255, 255, 0), 14), ("leather", (255, 0, 255), 18), ("metal", (0, 255, 255), 16),
+          ("accent", (255, 255, 255), 12)]
 BAYER = (np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) + 0.5) / 16.0 - 0.5
 PAGE = 2048
 DEFAULT_TICKS = 4  # procedurální pózy: 15 snímků/s
@@ -159,7 +161,7 @@ def main():
 
     # palety po skupinách (OKLab k-means na vzorku pixelů ze všech snímků)
     rng = np.random.default_rng(a.seed)
-    pal = np.zeros((64, 4), dtype=np.float64)
+    pal = np.zeros((1 + sum(k for _, _, k in GROUPS), 4), dtype=np.float64)
     ranges, centers, start = {}, {}, 1
     for gi, (g, _, k) in enumerate(GROUPS):
         samples = []

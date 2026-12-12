@@ -1,0 +1,303 @@
+[
+ {
+  "name": "goegap",
+  "kind": "hdri",
+  "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/goegap_2k.hdr",
+  "license": "CC0-1.0",
+  "author": "Poly Haven"
+ },
+ {
+  "name": "industrial_sunset_puresky",
+  "kind": "hdri",
+  "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/industrial_sunset_puresky_2k.hdr",
+  "license": "CC0-1.0",
+  "author": "Poly Haven"
+ },
+ {
+  "name": "kloppenheim_06_puresky",
+  "kind": "hdri",
+  "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/kloppenheim_06_puresky_2k.hdr",
+  "license": "CC0-1.0",
+  "author": "Poly Haven"
+ },
+ {
+  "name": "small_harbour_sunset",
+  "kind": "hdri",
+  "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/small_harbour_sunset_2k.hdr",
+  "license": "CC0-1.0",
+  "author": "Poly Haven"
+ },
+ {
+  "name": "Barrel_01",
+  "kind": "model",
+  "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/Barrel_01/Barrel_01_1k.gltf",
+  "license": "CC0-1.0",
+  "author": "Poly Haven"
+ },
+ {
+  "name": "Barrel_02",
+  "kind": "model",
+  "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/Barrel_02/Barrel_02_1k.gltf",
+  "license": "CC0-1.0",
+  "author": "Poly Haven"
+ },
+ {
+  "name": "Lantern_01",
+  "kind": "model",
+  "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/Lantern_01/Lantern_01_1k.gltf",
+  "license": "CC0-1.0",
+  "author": "Poly Haven"
+ },
+ {
+  "name": "barrel_stove",
+  "kind": "model",
+  "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/barrel_stove/barrel_stove_1k.gltf",
+  "license": "CC0-1.0",
+  "author": "Poly Haven"
+ },
+ {
+  "name": "covered_car",
+  "kind": "model",
+  "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/covered_car/covered_car_1k.gltf",
+  "license": "CC0-1.0",
+  "author": "Poly Haven"
+ },
+ {
+  "name": "dead_quiver_branch_01",
+  "kind": "model",
+  "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/dead_quiver_branch_01/dead_quiver_branch_01_1k.gltf",
+  "license": "CC0-1.0",
+  "author": "Poly Haven"
+ },
+ {
+  "name": "dutch_ship_large_01",
+  "kind": "model",
+  "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/dutch_ship_large_01/dutch_ship_large_01_1k.gltf",
+  "license": "CC0-1.0",
+  "author": "Poly Haven"
+ },
+ {
+  "name": "dutch_ship_large_02",
+  "kind": "model",
+  "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/dutch_ship_large_02/dutch_ship_large_02_1k.gltf",
+  "license": "CC0-1.0",
+  "author": "Poly Haven"
+ },
+ {
+  "name": "island_tree_01",
+  "kind": "model",
+  "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/island_tree_01/island_tree_01_1k.gltf",
+  "license": "CC0-1.0",
+  "author": "Poly Haven"
+ },
+ {
+  "name": "island_tree_03",
+  "kind": "model",
+  "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/island_tree_03/island_tree_03_1k.gltf",
+  "license": "CC0-1.0",
+  "author": "Poly Haven"
+ },
+ {
+  "name": "marble_bust_01",
+  "kind": "model",
+  "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/marble_bust_01/marble_bust_01_1k.gltf",
+  "license": "CC0-1.0",
+  "author": "Poly Haven"
+ },
+ {
+  "name": "modular_chainlink_fence",
+  "kind": "model",
+  "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/modular_chainlink_fence/modular_chainlink_fence_1k.gltf",
+  "license": "CC0-1.0",
+  "author": "Poly Haven"
+ },
+ {
+  "name": "old_tyre",
+  "kind": "model",
+  "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/old_tyre/old_tyre_1k.gltf",
+  "license": "CC0-1.0",
+  "author": "Poly Haven"
+ },
+ {
+  "name": "propane_tank",
+  "kind": "model",
+  "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/propane_tank/propane_tank_1k.gltf",
+  "license": "CC0-1.0",
+  "author": "Poly Haven"
+ },
+ {
+  "name": "rusted_wheel_rim_01",
+  "kind": "model",
+  "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/rusted_wheel_rim_01/rusted_wheel_rim_01_1k.gltf",
+  "license": "CC0-1.0",
+  "author": "Poly Haven"
+ },
+ {
+  "name": "rusted_wheel_rim_02",
+  "kind": "model",
+  "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/rusted_wheel_rim_02/rusted_wheel_rim_02_1k.gltf",
+  "license": "CC0-1.0",
+  "author": "Poly Haven"
+ },
+ {
+  "name": "ship_pinnace",
+  "kind": "model",
+  "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/ship_pinnace/ship_pinnace_1k.gltf",
+  "license": "CC0-1.0",
+  "author": "Poly Haven"
+ },
+ {
+  "name": "trashbag",
+  "kind": "model",
+  "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/trashbag/trashbag_1k.gltf",
+  "license": "CC0-1.0",
+  "author": "Poly Haven"
+ },
+ {
+  "name": "wooden_barrels_01",
+  "kind": "model",
+  "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wooden_barrels_01/wooden_barrels_01_1k.gltf",
+  "license": "CC0-1.0",
+  "author": "Poly Haven"
+ },
+ {
+  "name": "wooden_crate_01",
+  "kind": "model",
+  "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wooden_crate_01/wooden_crate_01_1k.gltf",
+  "license": "CC0-1.0",
+  "author": "Poly Haven"
+ },
+ {
+  "name": "wooden_crate_02",
+  "kind": "model",
+  "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wooden_crate_02/wooden_crate_02_1k.gltf",
+  "license": "CC0-1.0",
+  "author": "Poly Haven"
+ },
+ {
+  "name": "aerial_rocks_02",
+  "kind": "texture",
+  "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_rocks_02/aerial_rocks_02_nor_gl_1k.jpg",
+  "license": "CC0-1.0",
+  "author": "Poly Haven"
+ },
+ {
+  "name": "aerial_sand",
+  "kind": "texture",
+  "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_sand/aerial_sand_diff_1k.jpg",
+  "license": "CC0-1.0",
+  "author": "Poly Haven"
+ },
+ {
+  "name": "bark_brown_02",
+  "kind": "texture",
+  "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_brown_02/bark_brown_02_diff_1k.jpg",
+  "license": "CC0-1.0",
+  "author": "Poly Haven"
+ },
+ {
+  "name": "brown_mud_leaves_01",
+  "kind": "texture",
+  "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_mud_leaves_01/brown_mud_leaves_01_nor_gl_1k.jpg",
+  "license": "CC0-1.0",
+  "author": "Poly Haven"
+ },
+ {
+  "name": "brown_planks_09",
+  "kind": "texture",
+  "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_planks_09/brown_planks_09_diff_1k.jpg",
+  "license": "CC0-1.0",
+  "author": "Poly Haven"
+ },
+ {
+  "name": "burned_ground_01",
+  "kind": "texture",
+  "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/burned_ground_01/burned_ground_01_nor_gl_1k.jpg",
+  "license": "CC0-1.0",
+  "author": "Poly Haven"
+ },
+ {
+  "name": "castle_brick_01",
+  "kind": "texture",
+  "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/castle_brick_01/castle_brick_01_diff_1k.jpg",
+  "license": "CC0-1.0",
+  "author": "Poly Haven"
+ },
+ {
+  "name": "castle_wall_slates",
+  "kind": "texture",
+  "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/castle_wall_slates/castle_wall_slates_nor_gl_1k.jpg",
+  "license": "CC0-1.0",
+  "author": "Poly Haven"
+ },
+ {
+  "name": "clay_roof_tiles_02",
+  "kind": "texture",
+  "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clay_roof_tiles_02/clay_roof_tiles_02_diff_1k.jpg",
+  "license": "CC0-1.0",
+  "author": "Poly Haven"
+ },
+ {
+  "name": "cobblestone_floor_04",
+  "kind": "texture",
+  "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cobblestone_floor_04/cobblestone_floor_04_nor_gl_1k.jpg",
+  "license": "CC0-1.0",
+  "author": "Poly Haven"
+ },
+ {
+  "name": "corrugated_iron",
+  "kind": "texture",
+  "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/corrugated_iron/corrugated_iron_diff_1k.jpg",
+  "license": "CC0-1.0",
+  "author": "Poly Haven"
+ },
+ {
+  "name": "cracked_red_ground",
+  "kind": "texture",
+  "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cracked_red_ground/cracked_red_ground_nor_gl_1k.jpg",
+  "license": "CC0-1.0",
+  "author": "Poly Haven"
+ },
+ {
+  "name": "dark_wooden_planks",
+  "kind": "texture",
+  "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dark_wooden_planks/dark_wooden_planks_diff_1k.jpg",
+  "license": "CC0-1.0",
+  "author": "Poly Haven"
+ },
+ {
+  "name": "floor_tiles_06",
+  "kind": "texture",
+  "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/floor_tiles_06/floor_tiles_06_diff_1k.jpg",
+  "license": "CC0-1.0",
+  "author": "Poly Haven"
+ },
+ {
+  "name": "green_metal_rust",
+  "kind": "texture",
+  "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/green_metal_rust/green_metal_rust_diff_1k.jpg",
+  "license": "CC0-1.0",
+  "author": "Poly Haven"
+ },
+ {
+  "name": "marble_01",
+  "kind": "texture",
+  "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/marble_01/marble_01_diff_1k.jpg",
+  "license": "CC0-1.0",
+  "author": "Poly Haven"
+ },
+ {
+  "name": "metal_grate_rusty",
+  "kind": "texture",
+  "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_grate_rusty/metal_grate_rusty_diff_1k.jpg",
+  "license": "CC0-1.0",
+  "author": "Poly Haven"
+ },
+ {
+  "name": "snow_02",
+  "kind": "texture",
+  "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/snow_02/snow_02_nor_gl_1k.jpg",
+  "license": "CC0-1.0",
+  "author": "Poly Haven"
+ }
+]

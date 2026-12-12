@@ -5,11 +5,15 @@ import { createRng } from '../core/rng.js';
 import { applyProjectileHit, clampToView, resolveHits, separate, throwable, updateFacing } from './combat.js';
 import { Fighter } from './fighter.js';
 import { FINISHERS } from './finishers.js';
+import * as mech from './mechanics.js';
 import { createProjectiles } from './projectiles.js';
 import { enter, STATES, update } from './states.js';
 
-export function createGame({ fighters, palettes = [0, 0], seed = 1, fxApi, rounds = RULES.roundsToWin, timer = true }) {
+export function createGame({ fighters, palettes = [0, 0], seed = 1, fxApi, rounds = RULES.roundsToWin, timer = true, mods = {},
+  arenaKill = null, endurance = [] }) {
   const f = [new Fighter(fighters[0], 0, { palette: palettes[0] }), new Fighter(fighters[1], 1, { palette: palettes[1] })];
+  if (mods.halfHealth?.[0]) f[0].maxHp = RULES.health / 2;
+  if (mods.halfHealth?.[1]) f[1].maxHp = RULES.health / 2;
   const projectiles = createProjectiles();
   const events = [];
   const g = {
@@ -34,6 +38,13 @@ export function createGame({ fighters, palettes = [0, 0], seed = 1, fxApi, round
     winner: null,
     roundWinner: null,
     flawless: false,
+    firstBlood: false, // první krev zápasu (hláška, malý bonus)
+    slowmo: 0, // zpomalení (drtivý úder, KO): simulace běží každý druhý krok
+    mods, // runové kódy z obrazovky VS
+    arenaKill, // aréna s propastí / kyselinou ('chasm' | 'acid')
+    enduranceQueue: endurance.slice(), // vytrvalostní kolo: další soupeři do stejného kola
+    winKinds: [[], []], // druh výhry každého kola (medailony)
+    mercyUsed: false,
     other: (x) => (x === f[0] ? f[1] : f[0]),
     dist: (x) => Math.abs(f[0].x - f[1].x) - 0,
     throwable,
@@ -59,11 +70,27 @@ export function createGame({ fighters, palettes = [0, 0], seed = 1, fxApi, round
       g.script = fn(g, att, def);
       events.push({ type: 'finisher', side: att.side, move: move.name, kind: move.finisherKind || 'fatality' });
     },
+    /** Mercy: vítěz ve FINISH daruje poraženému trochu zdraví, zápas pokračuje (jednou za zápas). */
+    mercy(att) {
+      if (!g.finish || g.mercyUsed) return;
+      const def = g.other(att);
+      g.mercyUsed = true;
+      g.wins[g.finish.winner]--;
+      g.finish = null;
+      g.phase = 'fight';
+      g.phaseT = 0;
+      def.hp = Math.round(RULES.health * 0.15);
+      def.ko = false;
+      def.st.reviveDizzy = false;
+      enter(def, g, 'stand');
+      events.push({ type: 'mech', kind: 'mercy', side: att.side });
+    },
   };
 
   function startRound() {
-    f[0].reset(-110, STAGE_W / 2);
-    f[1].reset(110, STAGE_W / 2);
+    f[0].reset(-110, STAGE_W / 2, g.round > 1);
+    f[1].reset(110, STAGE_W / 2, g.round > 1);
+    for (const x of f) if (x.maxHp) x.hp = x.maxHp;
     f[0].hidden = f[1].hidden = false;
     projectiles.clear();
     g.cam.x = (STAGE_W - VIEW_W) / 2;
@@ -85,8 +112,29 @@ export function createGame({ fighters, palettes = [0, 0], seed = 1, fxApi, round
     g.phaseT = 0;
     g.canAct = false;
     if (winnerSide !== null) g.wins[winnerSide]++;
-    g.flawless = winnerSide !== null && f[winnerSide].hp >= RULES.health;
+    g.flawless = winnerSide !== null && f[winnerSide].hp >= (f[winnerSide].maxHp || RULES.health);
+    if (winnerSide !== null) g.winKinds[winnerSide].push(winKind(winnerSide, reason));
     events.push({ type: 'ko', winner: winnerSide, reason });
+  }
+
+  /** Druh výhry kola pro medailon (SF): flawless, speciál, blok (chip), čas, hod, obyčejná. */
+  function winKind(w, reason) {
+    if (g.flawless) return 'flawless';
+    if (reason === 'time') return 'time';
+    return f[1 - w].lastHitKind || 'normal';
+  }
+
+  /** Vytrvalostní kolo: poražený soupeř uvolní místo dalšímu ze fronty, zdraví hráče zůstává. */
+  function nextEndurance() {
+    const data = g.enduranceQueue.shift();
+    const old = f[1];
+    const nf = new Fighter(data, 1, { palette: old.palette });
+    nf.x = Math.min(STAGE_W - 60, old.x + 180);
+    nf.facing = -1;
+    f[1] = nf;
+    g.fighters[1] = nf;
+    enter(nf, g, 'intro');
+    events.push({ type: 'mech', kind: 'endurance', side: 1, name: data.def.name });
   }
 
   function camera() {
@@ -98,9 +146,11 @@ export function createGame({ fighters, palettes = [0, 0], seed = 1, fxApi, round
   function stepFighter(x, bits) {
     x.events.length = 0;
     x.feed(bits);
-    if (x.hitstop > 0) { x.hitstop--; return; }
+    // během zástavy zásahu (hitstop) se stisky schovají a uplatní v prvním snímku po ní (řetězy, zrušení)
+    if (x.hitstop > 0) { x.hitstop--; x.bufPress |= bits & ~x.prevInput; return; }
     if (x.flash > 0) x.flash--;
     update(x, g);
+    x.bufPress = 0;
   }
 
   function phaseLogic() {
@@ -111,9 +161,21 @@ export function createGame({ fighters, palettes = [0, 0], seed = 1, fxApi, round
     } else if (g.phase === 'fight') {
       if (g.timerOn && g.timer > 0) g.timer--;
       const dead = f.map((x) => x.hp <= 0);
+      if (dead[1] && !dead[0] && g.enduranceQueue.length && !STATES[f[1].state].air) { nextEndurance(); return; }
       if (dead[0] || dead[1]) {
         const w = dead[0] && dead[1] ? null : dead[0] ? 1 : 0;
         const matchPoint = w !== null && g.wins[w] + 1 >= rounds;
+        const loser0 = w !== null ? f[1 - w] : null;
+        if (matchPoint && loser0 && loser0.combo.hits >= 4 && loser0.lastHitBy && loser0.lastHitKind !== 'chip') {
+          // Overkill: dlouhé kombo ukončené smrtelným zásahem → bez FINISH rovnou roztrhání
+          g.wins[w]++;
+          g.roundWinner = w;
+          g.flawless = f[w].hp >= (f[w].maxHp || RULES.health);
+          g.winKinds[w].push('overkill');
+          g.finish = { winner: w, loser: 1 - w };
+          g.startFinisher(f[w], { name: 'overkill', script: 'overkill', finisherKind: 'overkill' });
+          return;
+        }
         if (matchPoint) { // poslední kolo: poražený vrávorá (FINISH HIM/HER)
           const loser = f[1 - w];
           loser.hp = 0;
@@ -179,6 +241,8 @@ export function createGame({ fighters, palettes = [0, 0], seed = 1, fxApi, round
   g.step = function step(inputs) {
     events.length = 0;
     g.tick++;
+    // zpomalení: simulace postoupí jen každý druhý krok (kamera a zvuk běží dál)
+    if (g.slowmo > 0 && g.slowmo-- % 2 === 1) { camera(); return events; }
     const allow = g.phase === 'fight' || g.phase === 'finish';
     g.canAct = allow;
     stepFighter(f[0], allow ? inputs[0] : 0);
@@ -189,6 +253,7 @@ export function createGame({ fighters, palettes = [0, 0], seed = 1, fxApi, round
       projectiles.update(g);
       clampToView(g);
       updateFacing(g);
+      mech.tick(g);
     }
     phaseLogic();
     camera();

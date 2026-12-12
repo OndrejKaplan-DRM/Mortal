@@ -4,6 +4,7 @@ import { createMenu } from '../ui/menu.js';
 import { cycleDummy } from '../ui/fightscreen.js';
 import { openSoundBrowser } from './soundbrowser.js';
 import { openSpriteEditor } from './spriteed.js';
+import { openForge } from './forge.js';
 
 export function createReplay() {
   let frames = [];
@@ -35,12 +36,14 @@ export function createDevTools(app) {
   on('dev.dummy', () => { cycleDummy(app); note(`dummy: ${app.fight?.dummy}`); });
   on('dev.sprites', () => openSpriteEditor(app));
   on('dev.sounds', () => openSoundBrowser(app));
+  on('dev.forge', () => { app.forge = openForge(app); });
 
   const screen = {
     enter() {
       app.menu = createMenu([
         { label: 'Training (dummy, F7 cycles behaviour)', action: () => app.go('vs', { p1: app.roster[0], p2: app.roster[1 % app.roster.length], mode: 'training' }) },
         { label: 'AI vs AI (demo)', action: () => app.go('fight', { p1: app.roster[0], p2: app.roster[1 % app.roster.length], mode: 'demo' }) },
+        { label: 'Forge: moves, arenas, mechanics, factory (F1)', action: () => { app.forge = openForge(app); } },
         { label: 'Sprite editor (F8)', action: () => openSpriteEditor(app) },
         { label: 'Sound browser (F9)', action: () => openSoundBrowser(app) },
         { label: 'Hitboxes in fight (F2)', values: () => [{ value: true, label: 'on' }, { value: false, label: 'off' }], get: () => app.dev.boxes, set: (v) => { app.dev.boxes = v; } },
@@ -52,7 +55,7 @@ export function createDevTools(app) {
     draw() {
       app.renderer.rect(0, 0, 640, 360, [0.04, 0.05, 0.07], 1);
       app.menu.draw(app.fonts, app.renderer);
-      app.fonts.small.draw('F2 boxes · F3 slow · F4 step · F6 inspector · F7 dummy · F8 sprites · F9 sounds · F10 panel', 320, 330, { align: 'center', color: [0.7, 0.8, 0.9] });
+      app.fonts.small.draw('F1 forge · F2 boxes · F3 slow · F4 step · F6 inspector · F7 dummy · F8 sprites · F9 sounds · F10 panel', 320, 330, { align: 'center', color: [0.7, 0.8, 0.9] });
     },
   };
 

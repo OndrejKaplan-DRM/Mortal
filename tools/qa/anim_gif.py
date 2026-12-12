@@ -81,13 +81,16 @@ def main():
     W, H = 300, 260
     frames, durations = [], []
     for name in a.anims.split(","):
-        tb = timeline(before[0], name, False, stats_old)
+        tb = timeline(before[0], name, False, stats_old) if name in before[0]["anims"] else None  # nový pohyb: vlevo nic
         ta = timeline(after[0], name, True, stats_new)
-        n = max(len(tb), len(ta)) + 20  # krátká pauza na konci
+        n = max(len(tb or []), len(ta)) + 20  # krátká pauza na konci
         for t in range(0, n, 2):
             img = Image.new("RGB", (W * 2, H), (34, 36, 44))
             dr = ImageDraw.Draw(img)
             for col, (doc, pages), tl, label in ((0, before, tb, "PŘED"), (1, after, ta, "PO")):
+                if tl is None:
+                    dr.text((col * W + 8, 6), f"{label}  {name}: nový pohyb", fill=(160, 160, 170), font=font)
+                    continue
                 fid, x = tl[min(t, len(tl) - 1)]
                 sp, off = sprite(doc, pages, fid)
                 start = 60 if name != "walkB" else 230

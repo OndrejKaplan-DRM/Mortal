@@ -116,3 +116,29 @@ spritů (4/5), menu a velikost arén.
 **Slepé uličky:** breakdance (CMU 85_12, 85_14) jako podmet vypadá jako sezení na zemi; boxer v CMU 14 nemá
 čitelný hák (detekované „háky“ byly direkty); výskok s natažením (14_08, 13_10) má malý odraz bez nápřahu.
 
+
+## 2026-12-11/12 – redesign postav, 12 arén, 52 mechanik, Forge (Kristína)
+
+**Ondřej (2026-12-11 02:35):** otočka s kopem (b), chůze (a), další kolo pohybů (d) všechno, prostředí (b)+(c);
+„pokračuj mnohem, mnohem dál; hloubkový redesign postav“, 12 dalších arén (seznam témat), vlastní interní editor
+na generování spritů, povrchů, kulis, pohybů, předmětů, animací, útoků, efektů; aspoň 40 technik a principů
+z MK a SF jako parafráze, do hloubky a otestované. 2026-12-11 08:24 a 2026-12-12 17:50: „pokračuj“.
+
+**Vzniklo:**
+- Postavy: sada kostýmů `costume.py` (skořepina z kůže, kožešina částicemi, pásy po povrchu se cvočky, třásně,
+  nárameníky s hroty, okovy a řetězy, vlasy z trubic), materiály s hrboly, 124 barev ve 7 skupinách, sRGB barvy,
+  kontrastnější světla, `lookdev.py` (náhled kostýmu z více úhlů). Nové klíčované pohyby: zásahy (vysoko, do těla,
+  v podřepu), blok a zásah do bloku, vyhození a pád, hod, vítězství, úvod, posměch, omráčení, úklona, odraz.
+- 12 arén ze 3D scén po pásech hloubky (`scene3d.py` + `kit_geo.py`, `kit_mat.py`, `polyhaven.py`), pohyb po renderu
+  (`motion.py`: mlha s `pulse`, `sway`, třpyt hvězd, dýchání záře). Líné načítání arén (VS obrazovka, v GPU ≤ 3).
+- 52 mechanik z MK a SF (`docs/MECHANIKY.md`), `mechanics.js` + `states2.js`, konstanty `MECH`, události `mechfx.js`.
+- Forge (F1): Moves (frame data simulací, úprava zásahů, export), Arena (náhled kódem hry), Mechanics, Factory
+  (`tools/forge/forge.py`, `server.mjs`, `npm run forge`); `docs/FRAMEDATA.md` (`npm run frames`), `docs/FORGE.md`.
+- Zvuky prostředí syntézou (`ambgen.py`, 63), tišší staré smyčky, prostředí se nenačítá při startu, 27 hlášek.
+- Testy: `t_mech` 56, `t_mech2` 20, `t_framedata` 177, `test/browser/forge.mjs`, arény s pamětí GPU.
+
+**Chyby nalezené měřením frame dat:** smrtící rána minula stojícího soupeře (zásah jen na vrcholu háku);
+Behemothovy údery LP2, HP, HP2 přelétly 15–45 px nad Dzichovou hlavou → IK pěsti na 1,58 m + `hitMod` (delší dosah).
+
+**Slepé uličky:** předklon trupu jako jediná oprava úderů obra (pěst níž jen o 10–25 px); modely stromů Poly Haven
+914 a 465 MB (pád Blenderu); řetězy přes Skin; skály `rock_face` (visely); sudá tloušťka Solidify (jehly).

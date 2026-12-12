@@ -56,6 +56,13 @@ for (const id of readJSON('assets/arenas/index.json').arenas) {
   }
   check(amb.some((n) => bank.events[n]?.every), `${id}: aspoň jeden občasný vzdálený zvuk (není jen šum)`);
 }
-const bytes = [...new Set(Object.values(bank.events).flatMap((e) => e.files))].reduce((a, f) => a + statSync(join(ROOT, 'assets/sfx', f)).size, 0);
+const size = (files) => [...new Set(files)].reduce((a, f) => a + statSync(join(ROOT, 'assets/sfx', f)).size, 0);
+// při startu se načtou jen zvuky událostí; prostředí až s arénou (audio.js unlock/ambient)
+const bytes = size(Object.values(bank.events).filter((e) => e.bus !== 'ambient').flatMap((e) => e.files));
 check(bytes < 2.5e6, `banka se načítá rychle (${(bytes / 1e6).toFixed(2)} MB < 2,5 MB)`);
+for (const id of readJSON('assets/arenas/index.json').arenas) {
+  const amb = (readJSON(`assets/arenas/${id}/arena.json`).ambient || []).flatMap((n) => bank.events[n]?.files || []);
+  const kb = size(amb) / 1e3;
+  check(kb < 1200, `${id}: prostředí se načte rychle (${kb.toFixed(0)} kB < 1200 kB)`);
+}
 done('zvuky');

@@ -1,5 +1,5 @@
 {
-  "_doc": "Společné pohyby všech bojovníků (MK1/MK2). Snímky zásahů: 'peak' = vrchol úderu dané končetiny, [od, do] indexy snímků animace. Časy ve snímcích 60 Hz.",
+  "_doc": "Společné pohyby všech bojovníků (MK1/MK2). Snímky zásahů: 'peak' = vrchol úderu dané končetiny, [od, do] indexy snímků animace. Časy ve snímcích 60 Hz. Mechaniky 2026-12-11: chains (dial-a-kombo), cancel (zrušení do speciálu), deathBlow, airThrow, taunt, truce, infantality, mercy, stageKill – viz docs/MECHANIKY.md.",
   "stats": {
     "walkF": 1.35,
     "walkB": 1.15,
@@ -34,6 +34,10 @@
         4,
         3,
         3
+      ],
+      "cancel": [
+        6,
+        26
       ]
     },
     "LP2": {
@@ -62,6 +66,13 @@
         4,
         3,
         3
+      ],
+      "chains": {
+        "HK": "HK"
+      },
+      "cancel": [
+        6,
+        26
       ]
     },
     "HP": {
@@ -91,6 +102,10 @@
         5,
         4,
         4
+      ],
+      "cancel": [
+        6,
+        26
       ]
     },
     "HP2": {
@@ -120,6 +135,13 @@
         5,
         4,
         4
+      ],
+      "chains": {
+        "LK": "LK"
+      },
+      "cancel": [
+        6,
+        26
       ]
     },
     "LK": {
@@ -143,6 +165,13 @@
           "sfx": "kick_light",
           "blood": 3
         }
+      ],
+      "chains": {
+        "HK": "HK"
+      },
+      "cancel": [
+        6,
+        26
       ]
     },
     "HK": {
@@ -273,6 +302,10 @@
           "sfx": "punch_light",
           "blood": 2
         }
+      ],
+      "cancel": [
+        6,
+        26
       ]
     },
     "crouchKick": {
@@ -394,7 +427,143 @@
           "blood": 5
         }
       ]
+    },
+    "deathBlow": {
+      "anim": "uppercut",
+      "kind": "special",
+      "deathBlow": true,
+      "invuln": [
+        0,
+        10
+      ],
+      "whiff": 24,
+      "ticks": [
+        3,
+        3,
+        3,
+        2,
+        2,
+        3,
+        4,
+        8,
+        12
+      ],
+      "hits": [
+        {
+          "f": [
+            "peak-2",
+            "peak"
+          ],
+          "box": "handR",
+          "grow": [
+            4,
+            44,
+            28,
+            12
+          ],
+          "dmg": 260,
+          "height": "mid",
+          "knock": "launch",
+          "launch": [
+            3.0,
+            12.5
+          ],
+          "hitstop": 20,
+          "sfx": "uppercut",
+          "blood": 16,
+          "shake": 10,
+          "chip": 20
+        }
+      ]
+    },
+    "airThrow": {
+      "anim": "jumpPunch",
+      "air": true,
+      "hits": [
+        {
+          "dmg": 120,
+          "height": "throw"
+        }
+      ]
+    },
+    "taunt": {
+      "anim": "taunt",
+      "kind": "taunt"
+    },
+    "truce": {
+      "anim": "bow",
+      "kind": "finisher",
+      "script": "truce",
+      "finisherKind": "truce"
+    },
+    "infantality": {
+      "anim": "dizzy",
+      "kind": "finisher",
+      "script": "infantality",
+      "finisherKind": "infantality"
+    },
+    "mercy": {
+      "anim": "taunt",
+      "kind": "mercy"
+    },
+    "stageKill": {
+      "anim": "uppercut",
+      "kind": "finisher",
+      "script": "stageKill",
+      "finisherKind": "stage",
+      "arenaKill": true
     }
   },
-  "commands": []
+  "commands": [
+    {
+      "input": "D,F,D+LP",
+      "move": "stageKill",
+      "finish": true,
+      "range": [
+        0,
+        140
+      ],
+      "name": "Arena Kill (The Chasm, Acid Vat)"
+    },
+    {
+      "input": "D,D,D+LK",
+      "move": "infantality",
+      "finish": true,
+      "range": [
+        60,
+        420
+      ],
+      "name": "Infantality"
+    },
+    {
+      "input": "D,D,U+RUN",
+      "move": "truce",
+      "finish": true,
+      "range": [
+        0,
+        420
+      ],
+      "name": "Truce"
+    },
+    {
+      "input": "D,D,D+RUN",
+      "move": "mercy",
+      "finish": true,
+      "range": [
+        160,
+        640
+      ],
+      "name": "Mercy (far)"
+    },
+    {
+      "input": "B,F,B+HP",
+      "move": "deathBlow",
+      "name": "Death Blow (health ≤ 30 %, once)"
+    },
+    {
+      "input": "D,U+RUN",
+      "move": "taunt",
+      "name": "Taunt (+Fury)"
+    }
+  ]
 }

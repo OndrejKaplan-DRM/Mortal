@@ -11,7 +11,9 @@
     "test:unit": "node test/run.mjs unit",
     "test:browser": "node test/run.mjs browser",
     "shell": "cd shell && npm start",
-    "shell:smoke": "cd shell && npm run smoke"
+    "shell:smoke": "cd shell && npm run smoke",
+    "forge": "node tools/build.mjs && node tools/forge/server.mjs",
+    "frames": "node tools/forge/framedata.mjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2"

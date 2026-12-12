@@ -13,7 +13,7 @@ const ids = readJSON('assets/arenas/index.json').arenas;
 check(ids.length >= 2, 'aspoň 2 arény');
 for (const id of ids) {
   const a = readJSON(`assets/arenas/${id}/arena.json`);
-  check(a.layers.length >= 3 && a.layers.length <= 10, `${id}: 3–10 vrstev (${a.layers.length})`);
+  check(a.layers.length >= 3 && a.layers.length <= 12, `${id}: 3–12 vrstev (${a.layers.length}); volání kreslení hlídá test/browser/arenas.mjs`);
   check(typeof a.name === 'string' && a.name.length > 0, `${id}: jméno`);
   let moving = 0;
   for (const L of a.layers) {

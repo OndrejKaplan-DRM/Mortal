@@ -12,7 +12,7 @@ import { createRng } from '../core/rng.js';
 const STRIPS = 12;
 const TAU = Math.PI * 2;
 
-function particleTextures() {
+export function particleTextures() {
   const S = 16;
   const cv = new OffscreenCanvas(S * 7, S);
   const g = cv.getContext('2d');
@@ -52,15 +52,21 @@ function particleTextures() {
 
 export async function loadStage(renderer, base, id, fetchJSON, loadImage) {
   const def = await fetchJSON(`${base}/arenas/${id}/arena.json`);
-  const layers = [];
-  for (const [i, L] of def.layers.entries()) {
-    const img = await loadImage(`${base}/arenas/${id}/${L.img}`);
-    const tex = renderer.rgbaTexture(`arena:${id}:${i}`, img, img.width, img.height, { repeat: !!L.repeat });
-    layers.push({ ...L, tex, w: img.width, h: img.height });
-  }
+  const imgs = await Promise.all(def.layers.map((L) => loadImage(`${base}/arenas/${id}/${L.img}`)));
+  const keys = [];
+  const layers = def.layers.map((L, i) => {
+    const img = imgs[i];
+    keys.push(`arena:${id}:${i}`);
+    return { ...L, tex: renderer.rgbaTexture(keys[i], img, img.width, img.height, { repeat: !!L.repeat }), w: img.width, h: img.height };
+  });
   const pcv = particleTextures();
-  const ptex = renderer.rgbaTexture(`arena:${id}:particles`, pcv, pcv.width, pcv.height);
-  return createStage(renderer, def, layers, ptex);
+  keys.push(`arena:${id}:particles`);
+  const ptex = renderer.rgbaTexture(keys[keys.length - 1], pcv, pcv.width, pcv.height);
+  const stage = createStage(renderer, def, layers, ptex);
+  stage.id = id;
+  stage.texels = imgs.reduce((s, im) => s + im.width * im.height, 0);
+  stage.dispose = () => { for (const k of keys) renderer.release(k); }; // aréna se uvolní z GPU, když už není potřeba
+  return stage;
 }
 
 export function createStage(renderer, def, layers, ptex) {
@@ -72,7 +78,8 @@ export function createStage(renderer, def, layers, ptex) {
     for (let i = 0; i < P.count; i++) {
       parts.push({ kind: P.kind, d: P.depth[0] + rng.next() * (P.depth[1] - P.depth[0]), x: rng.next() * (VIEW_W + STAGE_W), y: rng.next() * VIEW_H,
         v: P.speed ? P.speed[0] + rng.next() * (P.speed[1] - P.speed[0]) : 0.6 + rng.next() * 0.8, ph: rng.next() * TAU, rot: rng.next() * TAU,
-        type: P.kind === 'snow' ? rng.int(0, 2) : P.kind === 'ember' ? 6 : 3 + rng.int(0, 2), wind: P.wind || [0, 0] });
+        type: P.kind === 'snow' ? rng.int(0, 2) : P.kind === 'ember' ? 6 : 3 + rng.int(0, 2), wind: P.wind || [0, 0],
+        tint: P.color ? [P.color[0], P.color[1], P.color[2], 0.8] : null }); // barva jisker (kyselina, písek, prach)
     }
   }
 
@@ -155,7 +162,8 @@ export function createStage(renderer, def, layers, ptex) {
       const ember = p.kind === 'ember';
       const s = snow ? 0.28 + p.d * 0.32 : ember ? 0.22 + p.d * 0.25 : 0.5 + p.d * 0.6; // vločky menší, vzdálené průsvitnější
       const alpha = snow ? 0.45 + 0.4 * Math.min(1, p.d) : ember ? 0.35 + 0.65 * Math.abs(Math.sin(t * 0.09 + p.ph * 3)) : 1;
-      renderer.draw(tex, { x, y: p.y, sx: p.type * 16, sy: 0, sw: 16, sh: 16, w: 16 * s, h: 16 * s, angle: snow || ember ? 0 : p.rot, alpha });
+      renderer.draw(tex, { x, y: p.y, sx: p.type * 16, sy: 0, sw: 16, sh: 16, w: 16 * s, h: 16 * s, angle: snow || ember ? 0 : p.rot, alpha,
+        tint: p.tint || undefined });
     }
   }
 

@@ -4,6 +4,37 @@ Formát podle Keep a Changelog, verze podle SemVer (MAJOR rozbije uložené hry 
 
 ## [Nevydáno]
 
+### Přidáno (sešna 2026-12-11/12)
+- **12 nových arén** ze 3D scén po pásech hloubky (`tools/arenas/scene3d.py`, recepty `tools/arenas/scenes/`):
+  The Chasm (most nad propastí, smrt v aréně), Acid Vat (kyselina, smrt v aréně), Ash Cathedral (gotický chrám),
+  Silent Temple, Emerald Jungle, Red Plains (Mars), Sunward Rim (Merkur), Venus Furnace, Scrapyard, Old Harbor,
+  Frozen Taiga (Sibiř), Dune Sea (Sahara). Pohyb po renderu (`tools/arenas/motion.py`): dýchající mlha, kmitání
+  vegetace, třpyt hvězd, polární záře. Arény se načítají až pro zápas (VS obrazovka), v paměti GPU nejvýš 3.
+- **Hloubkový redesign postav**: sada kostýmů `tools/fighters/costume.py` (kožešina částicemi, pásy po povrchu,
+  cvočky, třásně, nárameníky, okovy, řetězy, vlasy z trubic), materiály s hrboly a drsností, 124 barev palety
+  v 7 skupinách (kůže, vlasy, látka A/B, kůže, kov, doplněk), barvy kostýmů v sRGB, kontrastnější světla.
+- **Nové pohyby** (klíčované v `movelib.py`): zásahy vysoko, do těla, v podřepu, hod, vítězství, úvod, posměch,
+  omráčení, blok a zásah do bloku, vyhození a pád, úklona, odraz; otočka s kopem jako nízká MK2 otočka po zemi.
+  Behemoth se do úderů předklání (jinak by pěst přeletěla nad hlavou běžného soupeře).
+- **52 mechanik z MK a SF (parafráze)**, seznam a testy v `docs/MECHANIKY.md`: counter, punish, deflect, únik z hodu,
+  úskoky, běh, fury a zesílené speciály, breaker, bloodlust, omráčení, rozbití krytu, pancíř, odrazy od zdi a země,
+  smrtící rána, dial-a-kombo, reversal, drtivý úder, první krev, hod ve vzduchu, posměch, Overkill, Mercy,
+  Infantality, Truce, smrt v aréně, medailony, vytrvalostní kolo, Prove Your Strength, runové kódy, Continue,
+  Challenger, stínový soupeř, trénink s frame daty.
+- **Forge** – interní dílna (dev režim, F1; `docs/FORGE.md`): frame data změřená simulací s úpravou zásahů živě
+  a exportem, náhled arény kódem hry (vrstvy, kamera, částice, zvuky, paměť), konstanty mechanik živě, spouštění
+  továren (`tools/forge/forge.py`, `npm run forge`). `docs/FRAMEDATA.md` z `npm run frames`.
+- Zvuky prostředí syntézou (`tools/sfx/ambgen.py`, 63 zvuků): vítr, vánice, vlny, řeka, hmyz, ptáci, racci, vrány,
+  vlci, psi, zvony, sbor, kapky, řetězy, bublání, hučení, praskání ledu a kovu; tiché smyčky + občasné zvuky.
+- 27 nových hlášek hlasatele (Overkill, Mercy, Truce, Infantality, Bone Breaker, First Blood, …) a 20 zvuků mechanik.
+- Testy: `t_mech` (56), `t_mech2` (20), `t_framedata` (každý pohyb zasáhne, nízké jde vykrýt v podřepu, výhoda
+  na blok v mezích), `test/browser/forge.mjs`, prohlížečový test arén s pamětí GPU.
+
+### Opraveno (sešna 2026-12-11/12)
+- Smrtící rána minula stojícího soupeře (zásah jen na vrcholu háku) – odhalilo měření frame dat.
+- Behemothovy údery LP2, HP a HP2 přelétly nad hlavou běžného soupeře.
+- Prostředí: starší smyčky o 30 % tišší; zvuky prostředí se nenačítají při startu (start rychlejší).
+
 ### Přidáno
 - Dzich: nový bojovník (vesnický buran se zdůrazněnými slovanskými rysy, pivním břichem, dlouhými mastnými vlasy
   a knírem): Jug Toss (džbán jako střela, při zásahu střepy), Headbutt Rush, Fatality Skull Crusher, Animality medvěd.

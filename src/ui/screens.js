@@ -1,32 +1,12 @@
 // screens.js — obrazovky mimo boj: titul, hlavní menu, výběr bojovníka, mapa turnaje, VS, nastavení, výsledek.
 
+import { decodeRunes, runeInput, RUNES, SCREENS2 } from './screens2.js';
+import { drawBackdrop, pickArena, portrait, wrap } from './uikit.js';
 import { LEVELS } from '../fight/ai.js';
 import { createMenu } from './menu.js';
 
-function drawBackdrop(app, t, dim = 0.55) {
-  const st = app.stages[app.arenaIds[0]];
-  if (st) {
-    const cam = { x: 480 + Math.sin(t * 0.002) * 420 };
-    st.update();
-    st.drawBack(cam);
-    st.drawFront(cam);
-  }
-  app.renderer.rect(0, 0, 640, 360, [0.02, 0.01, 0.01], dim);
-}
-
-function portrait(app, id, x, y, { scale = 1, palette = 0, flip = false, dim = false, maxH = Infinity } = {}) {
-  const d = app.fighters[id];
-  const anim = d.sprites.anims.stance;
-  const fr = d.sprites.frames[anim.frames[0]];
-  const [rx, ry, rw, rh] = fr.rect;
-  scale = Math.min(scale, maxH / rh); // obr (boss) se zmenší, aby se vešel
-  const page = d.pages[fr.page]();
-  const off = flip ? -fr.off[0] - rw : fr.off[0];
-  app.renderer.draw(page, { x: x + off * scale, y: y + fr.off[1] * scale, w: rw * scale, h: rh * scale, sx: rx, sy: ry, sw: rw, sh: rh,
-    flipX: flip, pal: app.paletteTex(), row: app.paletteRow(id, palette), tint: dim ? [0, 0, 0, 0.55] : null, noShake: true });
-}
-
 export const SCREENS = {
+  ...SCREENS2,
   title: {
     enter(app) { app.t = 0; app.playMusic('title'); },
     update(app) { app.t++; if (app.ui.ok || app.ui.start) app.go('main'); },
@@ -132,7 +112,7 @@ export const SCREENS = {
       if (app.lad.t > 30 && (app.ui.ok || app.lad.t > 240)) {
         const { p1, ladder, step } = app.lad;
         const op = ladder[step];
-        app.go('vs', { p1, p2: op.id, mode: 'arcade', palettes: [0, op.palette], level: op.level, ladder, step, arena: op.arena });
+        app.go('vs', { p1, p2: op.id, mode: 'arcade', palettes: [0, op.palette], level: op.level, ladder, step, arena: op.arena, endurance: op.endurance });
       }
       if (app.ui.back) app.go('main');
     },
@@ -154,10 +134,19 @@ export const SCREENS = {
   },
 
   vs: {
-    enter(app, arg) { app.vsArg = arg; app.t = 0; app.say('vs'); },
+    enter(app, arg) {
+      app.vsArg = arg; app.t = 0; app.say('vs'); app.runes = [0, 0, 0, 0, 0, 0]; app.runeEnd = 150; app.prevRunes = app.inputs;
+      app.vsReady = false;
+      app.getStage(pickArena(app, arg)).then(() => { if (app.vsArg === arg) app.vsReady = true; }); // aréna se načte během VS
+    },
     update(app) {
       if (++app.t === 48 && app.fighters[app.vsArg.p2]?.def.boss) { app.say(`name_${app.vsArg.p2}`); app.sfx('behemoth_roar'); }
-      if (app.t > 110 || (app.t > 20 && app.ui.ok)) app.go('fight', app.vsArg);
+      // runové kódy: LP / HP / LK točí runy (zbytek obrazovky se prodlouží), Start přeskočí
+      if (runeInput(app, app.runes)) { app.runeEnd = Math.max(app.runeEnd, app.t + 70); app.sfx('ui_move'); }
+      if (app.vsReady && (app.t > app.runeEnd || (app.t > 20 && app.ui.start))) {
+        const code = decodeRunes(app.runes);
+        app.go('fight', code ? { ...app.vsArg, mods: { ...(app.vsArg.mods || {}), ...code.mods }, runeName: code.name } : app.vsArg);
+      }
     },
     draw(app) {
       app.renderer.rect(0, 0, 640, 360, [0.05, 0.01, 0.01], 1);
@@ -165,6 +154,14 @@ export const SCREENS = {
       portrait(app, a.p1, 170, 300, { scale: 1.3, palette: (a.palettes || [0, 0])[0], maxH: 262 });
       portrait(app, a.p2, 470, 300, { scale: 1.3, palette: (a.palettes || [0, a.p1 === a.p2 ? 1 : 0])[1], flip: true, maxH: 262 });
       app.fonts.logo.draw('VS', 320, 120, { align: 'center', color: [0.9, 0.12, 0.08] });
+      // runy pod jmény (parafráze Kombat Kodes)
+      app.runes.forEach((r, k) => {
+        const x = (k < 3 ? 140 : 440) + (k % 3) * 30;
+        app.renderer.rect(x - 11, 330, 24, 24, [0.15, 0.04, 0.03], 1);
+        app.fonts.menu.draw(RUNES[r], x + 1, 332, { align: 'center', color: [1, 0.75, 0.3] });
+      });
+      const code = decodeRunes(app.runes);
+      if (code) app.fonts.small.draw(code.name, 320, 300, { align: 'center', color: [0.4, 1, 0.5] });
       for (const [id, x] of [[a.p1, 170], [a.p2, 470]]) {
         const nm = app.fighters[id].def.name;
         app.fonts.menu.draw(nm, x, 316, { align: 'center', color: [1, 0.9, 0.6], scale: Math.min(1, 280 / Math.max(1, app.fonts.menu.measure(nm))) });
@@ -177,8 +174,15 @@ export const SCREENS = {
     update(app) {
       const r = app.res;
       if (++r.t < 40 || !(app.ui.ok || r.t > 400)) return;
-      if (r.mode === 'arcade' && r.won && r.step + 1 < r.ladder.length) app.go('ladder', { p1: r.p1, ladder: r.ladder, step: r.step + 1 });
-      else if (r.mode === 'arcade' && !r.won) app.go('main');
+      if (r.mode === 'arcade' && r.won && r.shadeNext) {
+        app.go('challenger', { vs: { p1: r.p1, p2: r.shadeNext, mode: 'arcade', palettes: [0, 2], shade: true, ladder: r.ladder, step: r.step } });
+      } else if (r.mode === 'arcade' && r.won && r.step + 1 < r.ladder.length) {
+        const next = { screen: 'ladder', arg: { p1: r.p1, ladder: r.ladder, step: r.step + 1 } };
+        // Prove Your Strength po každém druhém zápase (materiál podle pořadí)
+        if (r.step % 2 === 1 && !r.shade) app.go('prove', { p1: r.p1, level: Math.floor(r.step / 2), next });
+        else app.go(next.screen, next.arg);
+      } else if (r.mode === 'arcade' && r.won) app.go('ending', { p1: r.p1, score: app.score });
+      else if (r.mode === 'arcade' && !r.won) app.go('continue', { retry: { p1: r.p1, p2: r.p2, mode: 'arcade', palettes: r.palettes, level: r.level, ladder: r.ladder, step: r.step, arena: r.arena } });
       else app.go('main');
     },
     draw(app) {
@@ -191,17 +195,3 @@ export const SCREENS = {
   },
 };
 
-function wrap(app, text, x, y, width) {
-  const words = text.split(' ');
-  let line = '';
-  let yy = y;
-  for (const w of words) {
-    const t = line ? `${line} ${w}` : w;
-    if (app.fonts.small.measure(t) > width) {
-      app.fonts.small.draw(line, x, yy, { align: 'center', color: [0.85, 0.8, 0.72] });
-      line = w;
-      yy += 14;
-    } else line = t;
-  }
-  if (line) app.fonts.small.draw(line, x, yy, { align: 'center', color: [0.85, 0.8, 0.72] });
-}

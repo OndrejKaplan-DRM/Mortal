@@ -62,11 +62,23 @@ export function compileMove(name, def, sprites) {
 }
 
 /** Sloučí společné pohyby se speciálními pohyby bojovníka (bojovník má přednost). */
+function mergeMove(c, f) {
+  const m = { ...c, ...f };
+  if (f?.hitMod) {
+    m.hits = (m.hits || []).map((h) => ({ ...h, ...f.hitMod }));
+    delete m.hitMod;
+  }
+  return m;
+}
+
 export function mergeDefs(common, fighter) {
   return {
     ...common, ...fighter,
     stats: { ...common.stats, ...fighter.stats },
-    moves: { ...common.moves, ...fighter.moves },
+    // pohyby po položkách: bojovník může jen doplnit vlastnost společného pohybu (např. pancíř Behemotha)
+    // hitMod = úprava všech zásahů společného pohybu (delší dosah obra) bez přepsání celého pole hits
+    moves: Object.fromEntries([...new Set([...Object.keys(common.moves || {}), ...Object.keys(fighter.moves || {})])]
+      .map((k) => [k, mergeMove((common.moves || {})[k], (fighter.moves || {})[k])])),
     commands: [...(fighter.commands || []), ...(common.commands || [])],
   };
 }
@@ -89,8 +101,13 @@ export async function loadFighter(renderer, base, id, common, fetchJSON, fetchBl
     }
     moves[name] = compileMove(name, m, sprites);
   }
-  const commands = def.commands
+  return { id, def, sprites, pages, cpuPages, moves, commands: prepareCommands(def, moves), palettes: sprites.palettes };
+}
+
+/** Příkazy bojovníka s rozpoznanými vstupy; delší posloupnost má přednost (B,F,B+HP se nesmí přečíst jako B,F+HP). */
+export function prepareCommands(def, moves) {
+  return def.commands
     .filter((c) => moves[c.move])
-    .map((c) => ({ ...c, parsed: parseCommand(c.input) }));
-  return { id, def, sprites, pages, cpuPages, moves, commands, palettes: sprites.palettes };
+    .map((c) => ({ ...c, parsed: parseCommand(c.input) }))
+    .sort((a, b) => b.parsed.steps.length - a.parsed.steps.length);
 }

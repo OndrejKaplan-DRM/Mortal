@@ -1,7 +1,7 @@
 // spriteed.js — vnořený editor spritů: animace, snímky, cibulová slupka, palety, úprava boxů a časování, export JSON.
 // Klávesy v okně: ←/→ snímek, mezerník přehrát, šipky + Alt posun boxu (Shift ×5), Ctrl+šipky velikost, +/− délka snímku.
 
-import { ensureCss, h } from './dom.js';
+import { ensureCss, h, panelKeys } from './dom.js';
 
 const COLORS = { hurt: '#5a96ff', hit: '#ff4a3a', push: '#4fe07a' };
 
@@ -34,7 +34,7 @@ export function openSpriteEditor(app) {
     h('div', { style: { display: 'flex' } }, cv, h('div', { style: { width: '220px' } }, info, boxList)));
   document.body.append(panel);
   panel.focus();
-  panel.addEventListener('keydown', onKey);
+  panelKeys(panel, { '*': (e) => (KEYS[e.key] ? KEYS[e.key](e) : false) }); // KEYS níž (čte se až při stisku)
   let timer = setInterval(() => { if (playing) { next(1); } }, 1000 / 15);
 
   function data() { return app.fighters[fid]; }
@@ -111,24 +111,25 @@ export function openSpriteEditor(app) {
     draw();
   }
 
-  function onKey(e) {
+  /** Šipka s Alt posune box, s Ctrl změní jeho velikost (Shift = po 5 px); bez modifikátoru listuje snímky. */
+  function arrow(dir, e) {
     const b = boxRef();
+    if (!b || !(e.altKey || e.ctrlKey)) return false;
     const step = e.shiftKey ? 5 : 1;
-    const dir = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
-    if (dir && b && (e.altKey || e.ctrlKey)) {
-      e.preventDefault();
-      if (e.altKey) { b[0] += dir[0] * step; b[2] += dir[0] * step; b[1] += dir[1] * step; b[3] += dir[1] * step; } else { b[2] += dir[0] * step; b[3] += dir[1] * step; }
-      draw();
-      return;
-    }
-    if (e.key === 'ArrowRight') { next(1); e.preventDefault(); }
-    if (e.key === 'ArrowLeft') { next(-1); e.preventDefault(); }
-    if (e.key === ' ') { playing = !playing; e.preventDefault(); }
-    if (e.key === '+') { anim().ticks[k]++; draw(); }
-    if (e.key === '-') { anim().ticks[k] = Math.max(1, anim().ticks[k] - 1); draw(); }
-    if (e.key === 'Escape') close();
-    e.stopPropagation();
+    if (e.altKey) { b[0] += dir[0] * step; b[2] += dir[0] * step; b[1] += dir[1] * step; b[3] += dir[1] * step; } else { b[2] += dir[0] * step; b[3] += dir[1] * step; }
+    draw();
+    return true;
   }
+  const KEYS = {
+    ArrowRight: (e) => { if (!arrow([1, 0], e)) next(1); },
+    ArrowLeft: (e) => { if (!arrow([-1, 0], e)) next(-1); },
+    ArrowUp: (e) => arrow([0, 1], e),
+    ArrowDown: (e) => arrow([0, -1], e),
+    ' ': () => { playing = !playing; },
+    '+': () => { anim().ticks[k]++; draw(); },
+    '-': () => { anim().ticks[k] = Math.max(1, anim().ticks[k] - 1); draw(); },
+    Escape: () => close(),
+  };
 
   function save() {
     const blob = new Blob([JSON.stringify(data().sprites)], { type: 'application/json' });

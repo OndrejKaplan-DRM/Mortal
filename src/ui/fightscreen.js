@@ -4,25 +4,43 @@ import { createAI } from '../fight/ai.js';
 import { createGame } from '../fight/game.js';
 import { STATES } from '../fight/states.js';
 import { createMenu } from './menu.js';
+import { mechEvent } from './mechfx.js';
+import { createTraining } from './training.js';
+import { pickArena } from './uikit.js';
 
 const VOICE_HURT = { m: 'hurt_m', f: 'hurt_f' };
+
+/** Stín (tajný vyzyvatel): stejný bojovník, temná paleta, rychlejší, jméno Shade. */
+function shadeOf(d) {
+  const stats = { ...d.def.stats };
+  for (const k of ['walkF', 'walkB', 'run']) if (stats[k]) stats[k] *= 1.2;
+  return { ...d, def: { ...d.def, name: 'Shade', stats, shade: true } };
+}
 
 export const FIGHT = {
   enter(app, arg) {
     const a = arg;
     const d1 = app.fighters[a.p1];
-    const d2 = app.fighters[a.p2];
+    const d2 = a.shade || a.mods?.shade ? shadeOf(app.fighters[a.p2]) : app.fighters[a.p2];
     const pal = a.palettes || [0, a.p1 === a.p2 ? 1 : 0];
-    const arena = a.arena || app.arenaIds[(a.step ?? app.rngMenu.int(0, 9)) % app.arenaIds.length];
-    app.stage = app.stages[arena];
+    const arena = pickArena(app, a);
+    app.stage = app.stages[arena] || app.stages[app.arenaIds[0]]; // nenačtená aréna (přímý skok z dev menu) → první
+    if (!app.stages[arena]) app.getStage(arena);
     app.fx.reset(app.matchSeed);
     app.fx.setLevel(app.settings.get('game.blood'));
     app.hud.reset();
-    const g = createGame({ fighters: [d1, d2], palettes: pal, seed: app.matchSeed++, fxApi: app.fx, timer: a.mode !== 'training' && app.settings.get('game.timer') });
+    const mods = { ...(a.mods || {}) };
+    const g = createGame({ fighters: [d1, d2], palettes: pal, seed: app.matchSeed++, fxApi: app.fx, timer: a.mode !== 'training' && app.settings.get('game.timer'),
+      mods, arenaKill: app.stage.def.kill || null, endurance: (a.endurance || []).map((id) => app.fighters[id]).filter(Boolean) });
+    if (mods.noBlood) app.fx.setLevel(0);
+    if (mods.sizzle) g.sizzleAlways = true;
+    g.blockUsed = [false, false];
+    if (a.runeName) app.hud.banner(a.runeName, { color: [0.4, 1, 0.5], t: 70, big: false });
     g.fighters[0].paletteRow = app.paletteRow(a.p1, pal[0]);
     g.fighters[1].paletteRow = app.paletteRow(a.p2, pal[1]);
     const level = a.level ?? app.settings.get('game.difficulty');
-    app.fight = { arg: a, g, ai: [a.mode === 'demo' ? createAI(level) : null, a.mode === 'versus' ? null : createAI(level)], paused: false, dummy: a.mode === 'training' ? 'stand' : null, record: [] };
+    app.fight = { arg: a, g, ai: [a.mode === 'demo' ? createAI(level) : null, a.mode === 'versus' ? null : createAI(level)], paused: false, dummy: a.mode === 'training' ? 'stand' : null, record: [],
+      training: a.mode === 'training' ? createTraining() : null };
     app.playMusic(app.stage.def.music || 'fight');
     app.ambient(app.stage.def.ambient || []);
     app.exposeGame(g);
@@ -40,6 +58,9 @@ export const FIGHT = {
     if (F.ai[1]) bits[1] = F.dummy && F.dummy !== 'ai' ? dummyBits(F, g) : F.ai[1].think(g.fighters[1], g);
     if (app.replay?.playing) { const r = app.replay.next(); if (r) { bits[0] = r[0]; bits[1] = r[1]; } }
     app.replay?.record(bits);
+    if (g.mods.dark) g.darkness = Math.max(g.darkness, g.tick % 240 < 6 ? 0.1 : 0.85); // Dark Kombat: tma s blesky
+    for (const p of [0, 1]) if (bits[p] & 16) g.blockUsed[p] = true; // BL (pro tajného vyzyvatele)
+    F.training?.record(bits[0], g.fighters[0]);
     const events = g.step(bits);
     if (F.dummy && g.fighters[1].hp < 1000 && STATES[g.fighters[1].state].ctrl) g.fighters[1].hp = Math.min(1000, g.fighters[1].hp + 6);
     if (F.dummy && g.fighters[0].hp < 1000 && STATES[g.fighters[0].state].ctrl) g.fighters[0].hp = Math.min(1000, g.fighters[0].hp + 6);
@@ -50,7 +71,10 @@ export const FIGHT = {
     if (g.phase === 'over') {
       const a = F.arg;
       const won = g.winner === 0;
-      app.go('results', { ...a, won, winnerName: g.winner === null ? 'NOBODY' : g.fighters[g.winner].def.name });
+      // tajný vyzyvatel: flawless bez bloku v aréně se stínem přes měsíc (shadeArena) → stínový souboj
+      const shadeNext = won && a.mode === 'arcade' && !a.shade && g.flawless && !g.blockUsed[0] && app.stage.def.shadeArena
+        ? app.roster[(app.roster.indexOf(a.p2) + 1) % app.roster.length] : null;
+      app.go('results', { ...a, won, flawless: g.flawless, shadeNext, winnerName: g.winner === null ? 'NOBODY' : g.fighters[g.winner].def.name });
     }
   },
 
@@ -60,6 +84,7 @@ export const FIGHT = {
     app.fightView.draw(g, app.stage, app.paletteTex(), app.dev);
     app.hud.draw(g);
     if (F.dummy) app.fonts.small.draw(`TRAINING · dummy: ${F.dummy} (F7)`, 320, 340, { align: 'center', color: [0.9, 0.85, 0.6] });
+    F.training?.draw(app);
     if (app.dev.inspect) drawInspector(app, g);
     if (F.paused) {
       app.renderer.rect(0, 0, 640, 360, [0, 0, 0], 0.6);
@@ -114,7 +139,7 @@ function handleEvents(app, g, events) {
         app.sfx(e.hit.sfx || 'punch_light', e.point.x);
         if (e.def.hp > 0 || g.phase !== 'fight') app.sfx(VOICE_HURT[e.def.def.gender] || 'hurt_m', e.point.x);
         if (e.hit.shake) app.renderer.fx.shake = Math.max(app.renderer.fx.shake, e.hit.shake);
-        hud.combo(e.att.side, e.def.combo.hits);
+        hud.combo(e.att.side, e.def.combo.hits, e.def.combo.dmg);
         break;
       }
       case 'block': fx.spark(e.point.x, e.point.y); app.sfx('block', e.point.x); break;
@@ -144,6 +169,7 @@ function handleEvents(app, g, events) {
       case 'flash': app.renderer.fx.flash = e.a; app.renderer.fx.flashColor = e.color || [1, 1, 1]; break;
       case 'shake': app.renderer.fx.shake = Math.max(app.renderer.fx.shake, e.s); break;
       case 'sfx': app.sfx(e.name); break;
+      case 'mech': mechEvent(app, g, e); break;
       default: break;
     }
   }
@@ -158,12 +184,15 @@ function sayLine(app, g, e) {
     finish_her: ['FINISH HER!', 'finish_her', [1, 0.2, 0.1]],
     fatality: ['FATALITY', 'fatality', [0.9, 0.05, 0.05]],
     animality: ['ANIMALITY', 'animality', [0.9, 0.5, 0.05]],
+    overkill: ['OVERKILL', 'overkill', [1, 0.15, 0.08]],
+    infantality: ['INFANTALITY', 'infantality', [1, 0.7, 0.85]],
+    truce: ['TRUCE', 'truce', [0.5, 1, 0.6]],
     flawless: ['FLAWLESS VICTORY', 'flawless', [1, 0.85, 0.2]],
     wins: [`${name} WINS`, 'wins', [1, 0.85, 0.2]],
   };
   const l = lines[e.line];
   if (!l) return;
-  hud.banner(l[0], { color: l[2], t: e.line === 'fatality' || e.line === 'animality' ? 160 : 90 });
+  hud.banner(l[0], { color: l[2], t: ['fatality', 'animality', 'overkill', 'infantality', 'truce'].includes(e.line) ? 160 : 90 });
   if (e.line === 'finish_him' || e.line === 'finish_her') app.sfx('finish_drone');
   // vítěz jménem („<jméno> wins“), když má hlasatel hlášku; jinak obecné „wins“
   const id = e.side !== undefined ? g.fighters[e.side].data.id : null;

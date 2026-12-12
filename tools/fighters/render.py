@@ -43,16 +43,17 @@ def setup_scene(scale):
     cam.rotation_euler = (math.radians(90), 0, 0)
     cam.data.clip_end = 40
     sc.camera = cam
-    for name, d, energy, color in [("key", (0.42, 0.78, -0.52), 4.0, (1.0, 0.96, 0.9)),
-                                   ("fill", (-0.75, 0.55, -0.25), 0.55, (0.8, 0.88, 1.0)),
-                                   ("rim", (-0.55, -0.70, -0.45), 3.0, (1.0, 0.94, 0.85))]:
+    # 2026-12-11: kontrastnější světlo (méně šedého okolí, tvrdší klíč, silnější obrys) – barvy nevyblednou do pastelu
+    for name, d, energy, color in [("key", (0.42, 0.78, -0.52), 4.4, (1.0, 0.95, 0.88)),
+                                   ("fill", (-0.75, 0.55, -0.25), 0.8, (0.78, 0.86, 1.0)),
+                                   ("rim", (-0.55, -0.70, -0.45), 3.6, (1.0, 0.93, 0.82))]:
         light = bpy.data.objects.new(name, bpy.data.lights.new(name, "SUN"))
         sc.collection.objects.link(light)
         light.rotation_euler = Vector(d).normalized().to_track_quat("-Z", "Y").to_euler()
-        light.data.energy, light.data.color, light.data.angle = energy, color, math.radians(8)
+        light.data.energy, light.data.color, light.data.angle = energy, color, math.radians(5)
     sc.world = bpy.data.worlds.new("w")
     sc.world.use_nodes = True
-    sc.world.node_tree.nodes["Background"].inputs[0].default_value = (0.16, 0.16, 0.18, 1)
+    sc.world.node_tree.nodes["Background"].inputs[0].default_value = (0.075, 0.075, 0.085, 1)
     sc.render.resolution_x, sc.render.resolution_y = W * scale, H * scale
     sc.render.film_transparent = True
     sc.view_settings.view_transform = "Standard"
@@ -78,6 +79,7 @@ def main():
     ap.add_argument("--scale", type=int, default=2)
     ap.add_argument("--no-id", action="store_true")
     ap.add_argument("--body-only", action="store_true", help="jen postavit a uložit body.json pro preview.py")
+    ap.add_argument("--resume", action="store_true", help="přeskočit pohyby, které už jsou v meta.json i s obrázky (přerušený běh)")
     a = ap.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:])
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -99,10 +101,19 @@ def main():
     meta = {"fighter": spec["id"], "ppm": PPM, "canvas": [W, H], "anchor": [AX, AY], "scale": a.scale,
             "height_m": float(info["joints"]["Head"][1][2]), "anims": []}
     meta_path = os.path.join(out, "meta.json")
-    if wanted and os.path.exists(meta_path):
+    done = set()
+    if (wanted or a.resume) and os.path.exists(meta_path):
         with open(meta_path) as fh:
             old = json.load(fh)
-        meta["anims"] = [x for x in old["anims"] if x["name"] not in wanted]
+        if a.resume:  # hotové pohyby: záznam v meta.json a všechny obrázky na disku
+            def complete(x):
+                return all(os.path.exists(os.path.join(out, f"{x['name']}_{k}{sfx}.png")) for k in range(len(x["frames"]))
+                           for sfx in ("", "" if a.no_id else "_id"))
+            keep = [x for x in old["anims"] if complete(x) and (not wanted or x["name"] not in wanted)]
+            done = {x["name"] for x in keep}
+            meta["anims"] = keep
+        else:
+            meta["anims"] = [x for x in old["anims"] if x["name"] not in wanted]
     print(f"[{spec['id']}] stavba {time.time() - t_start:.1f} s, výška {meta['height_m']:.3f} m", flush=True)
 
     with open(os.path.join(out, "body.json"), "w") as fh:  # pro rychlý náhled bez Blenderu (preview.py)
@@ -112,8 +123,9 @@ def main():
     if a.body_only:
         print("body.json", out)
         return
-    for anim in ANIMS + spec.get("anims", []):
-        if wanted and anim["name"] not in wanted:
+    own = {x["name"]: x for x in spec.get("anims", [])}  # vlastní pohyb postavy nahradí společný stejného jména
+    for anim in [own.pop(x["name"], x) for x in ANIMS] + list(own.values()):
+        if wanted and anim["name"] not in wanted or anim["name"] in done:
             continue
         plan = posing.Plan(anim, body, (F, L, U), THETA, SOUTHPAW, CHAINS, rest_sole)
         frames = []

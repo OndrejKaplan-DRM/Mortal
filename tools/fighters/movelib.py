@@ -64,6 +64,16 @@ def hit_proc(kind):
     return f
 
 
+def al_rot(axis, deg):
+    """Rotace kolem osy (pro osy těla po otočení)."""
+    import numpy as np
+    a = np.asarray(axis, float)
+    a = a / np.linalg.norm(a)
+    t = math.radians(deg)
+    K = np.array([[0, -a[2], a[1]], [a[2], 0, -a[0]], [-a[1], a[0], 0]])
+    return np.eye(3) + math.sin(t) * K + (1 - math.cos(t)) * K @ K
+
+
 def track(keys, u):
     """Hladká dráha přes klíčové hodnoty [(u, (a, b, c)), ...]: Catmull-Rom mezi klíči (oblouky místo zlomů)."""
     us = [k[0] for k in keys]
@@ -126,6 +136,31 @@ def sweep_keyed(u, ctx):
     handR = restR + (back - restR) * k
     return dict(root=(0.0, dz), add={"Hips": ("up", yaw), "LowerBack": ("left", lean), "Spine1": ("fwd", roll)},
                 plant=True, plant_only="L", ik=[("legR", foot, U + F * 0.3), ("armL", handL, -U + F * 0.4), ("armR", handR, -U - F)])
+
+
+# otočka s vysokým kopem (MK2): na místě, celá otočka po směru hodin, opora na přední noze (piruetа na špičce),
+# zadní noha jde zezadu vzhůru do strany a patou zasáhne hlavu ve chvíli, kdy je postava bokem (−270°)
+SPIN_YAW = [(0.0, (0,)), (0.12, (-30,)), (0.25, (-105,)), (0.38, (-175,)), (0.5, (-232,)), (0.62, (-272,)),
+            (0.72, (-302,)), (0.84, (-336,)), (1.0, (-360,))]
+SPIN_FOOT = [(0.0, (-0.25, -0.12, 0.0)), (0.12, (-0.30, -0.16, 0.03)), (0.25, (-0.34, -0.44, 0.36)),
+             (0.38, (-0.14, -0.74, 0.88)), (0.5, (0.0, -0.88, 1.30)), (0.62, (0.04, -0.94, 1.52)),
+             (0.72, (0.08, -0.84, 1.32)), (0.84, (0.04, -0.44, 0.46)), (1.0, (-0.25, -0.12, 0.0))]
+SPIN_BODY = [(0.0, (0.0, 0, 0)), (0.12, (-0.05, 0, 3)), (0.38, (-0.02, -16, 2)), (0.62, (0.02, -34, 0)),
+             (0.84, (0.0, -10, 0)), (1.0, (0.0, 0, 0))]  # (pánev m, náklon pánve: − = pravý bok nahoru, trup od kopu; předklon °)
+
+
+def spin_kick(u, ctx):
+    F, L, U = ctx["F"], ctx["L"], ctx["U"]
+    psi = track(SPIN_YAW, u)[0]
+    dz, roll, lean = track(SPIN_BODY, u)
+    Fb, Lb = al_rot(U, psi) @ F, al_rot(U, psi) @ L  # osy těla po otočení
+    floor = ctx["hips"] - U * ctx["hips"][2]
+    fx, fl, fz = track(SPIN_FOOT, u)
+    foot = floor + Fb * fx + Lb * fl + U * (fz + 0.09)
+    support = ctx["cur"]["LeftFoot"]
+    return dict(root=(0.0, dz), add={"Hips": [("up", psi), (Fb, roll)], "LowerBack": ("left", lean),
+                                     "Neck": [("up", -0.25 * (psi - track(SPIN_YAW, min(1.0, u + 0.1))[0]))]},
+                ik=[("legR", foot, U * 0.6 + Fb * 0.4, False), ("legL", support, Fb + U * 0.1, False)])
 
 
 def raise_hips(dz):
@@ -264,8 +299,8 @@ ANIMS = [
     dict(name="LK", n=7, mode="ground", src=dict(clip="135/135_04", peak=("kick", "R", 377)), face="limb:RightFoot", mirror=False),
     dict(name="HK", n=8, mode="ground", src=dict(clip="135/135_11", peak=("kick", "R", 349)), face="limb:RightFoot"),
     # otočka s vysokým kopem: točený kop z akrobata (CMU 88_06), výskok zmenšený, dopad na ruce vynechaný → přechod do střehu
-    dict(name="roundhouse", n=11, mode="ground", src=dict(clip="088/88_06", frames=[41, 49, 55, 59, 63, 67, 71, 77], face_at=67),
-         face="limb:RightFoot", airborne=True, blend_in=1, blend_out=2, ticks=[3, 4, 3, 3, 3, 3, 4, 5, 5, 5, 6]),
+    # Ondřej 2026-12-11: (b) nízká otočka na zemi jako v MK2, ne výskok (tornádo 88_06 zůstává pro speciály)
+    dict(name="roundhouse", n=10, mode="ground", src=GUARD, face="feet", proc=spin_kick, ticks=[3, 3, 2, 2, 2, 3, 4, 4, 5, 6]),
     dict(name="uppercut", n=9, mode="ground", src=dict(clip="118/118_01", frames=[366, 380, 390, 396, 402, 408, 414], face_at=402),
          face="hips", proc=uppercut_arm, airborne=True, lift=0.35, blend_out=2),
     # podmet: nízké máchnutí nataženou nohou z breakdance (CMU 85_14), z podřepu a zpět do střehu
@@ -322,3 +357,164 @@ ANIMS += [
     dict(name="intro", n=8, mode="ground", src=GUARD, face="feet", proc=intro_proc),
     dict(name="taunt", n=8, mode="ground", src=GUARD, face="feet", proc=taunt_proc),
 ]
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Klíčované pohyby kola 2026-12-11 (Ondřej: „zásahy, pády, hod, vítězství, úvod – všechno“): klíče přes track(),
+# ruce IK vůči aktuální póze (cíl = funkce hlav kostí po posunu a naklonění těla), nohy na zemi, nájezd a dojezd.
+
+def _arms(F, L, U, r, l, pole_r=None, pole_l=None):
+    """IK obou paží: r, l = (vpřed, vlevo, nahoru) od ramene; vrací položky ik."""
+    def tgt(sh, off):
+        return lambda h: h[sh] + F * off[0] + L * off[1] + U * off[2]
+    return [("armR", tgt("RightArm", r), pole_r if pole_r is not None else -U - L * 0.4),
+            ("armL", tgt("LeftArm", l), pole_l if pole_l is not None else -U + L * 0.4)]
+
+
+def keyed(body_keys, arm_keys=None, plant=True, extra=None):
+    """Pohyb z klíčů: body_keys [(u, (dx, dz, otočení, předklon, úklon, hlava))], arm_keys [(u, (r3, l3))]."""
+    def f(u, ctx):
+        F, L, U = ctx["F"], ctx["L"], ctx["U"]
+        dx, dz, yaw, lean, roll, neck = track(body_keys, u)
+        lay = dict(root=(dx, dz), plant=plant,
+                   add={"Hips": ("up", yaw), "LowerBack": [("left", lean), ("fwd", roll)], "Neck": ("left", neck)})
+        if arm_keys:
+            v = track([(k, tuple(r) + tuple(l)) for k, (r, l) in arm_keys], u)
+            lay["ik"] = _arms(F, L, U, v[:3], v[3:])
+        if extra:
+            lay = extra(u, ctx, lay)
+        return lay
+    return f
+
+
+GUARD_ARMS = ((0.30, 0.08, -0.08), (0.34, -0.06, -0.02))  # pěsti před bradou (pravá vzadu, levá vpředu)
+# zásah do hlavy: v prvním spritu nejvíc (hlava a trup vzad, ruce rozhozené), pak rychlý návrat
+HIT_HIGH = keyed([(0.0, (-0.07, -0.02, 6, -16, 4, -30)), (0.34, (-0.05, -0.02, 4, -10, 3, -18)),
+                  (0.67, (-0.02, -0.01, 2, -4, 1, -7)), (1.0, (0.0, 0.0, 0, 0, 0, -2))],
+                 [(0.0, ((0.10, -0.32, 0.02), (0.16, 0.34, 0.06))), (0.5, ((0.22, -0.12, -0.05), (0.26, 0.10, 0.0))),
+                  (1.0, GUARD_ARMS)])
+# zásah do břicha: předklon, hlava dolů, ruce k břichu
+HIT_MID = keyed([(0.0, (-0.08, -0.07, -4, 26, -3, 18)), (0.34, (-0.06, -0.05, -3, 18, -2, 12)),
+                 (0.67, (-0.03, -0.02, -1, 8, -1, 5)), (1.0, (0.0, 0.0, 0, 1, 0, 0))],
+                [(0.0, ((0.20, 0.10, -0.42), (0.20, -0.12, -0.40))), (0.5, ((0.24, 0.06, -0.24), (0.26, -0.08, -0.22))),
+                 (1.0, GUARD_ARMS)])
+# hod přes rameno: chycení, přitažení, zvednutí nad hlavu, přehození dozadu, dojezd
+THROW = keyed([(0.0, (0.0, 0.0, 0, 0, 0, 0)), (0.15, (0.09, -0.04, 6, 10, 0, 4)), (0.32, (0.05, -0.12, 10, 4, 0, 2)),
+               (0.5, (0.0, -0.06, 2, -18, 0, -16)), (0.66, (-0.03, -0.05, -14, -28, 0, -20)),
+               (0.82, (-0.02, -0.04, -8, -10, 0, -6)), (1.0, (0.0, 0.0, 0, 0, 0, 0))],
+              [(0.0, GUARD_ARMS), (0.15, ((0.52, 0.10, 0.02), (0.52, -0.10, 0.04))),
+               (0.32, ((0.26, 0.12, -0.04), (0.28, -0.10, -0.02))), (0.5, ((0.16, 0.06, 0.48), (0.16, -0.06, 0.50))),
+               (0.66, ((-0.18, 0.04, 0.42), (-0.16, -0.04, 0.44))), (0.82, ((-0.26, -0.10, -0.20), (-0.24, 0.10, -0.18))),
+               (1.0, GUARD_ARMS)])
+# vítězství: pravá pěst vítězně nahoru, levá v bok, hruď ven, hlava vzhůru, malé pumpnutí
+VICTORY = keyed([(0.0, (0.0, 0.0, 0, 0, 0, 0)), (0.3, (0.0, 0.04, -12, -8, 2, -14)), (0.5, (0.0, 0.03, -14, -10, 2, -16)),
+                 (0.65, (0.0, 0.05, -14, -10, 2, -18)), (0.8, (0.0, 0.03, -14, -10, 2, -16)), (1.0, (0.0, 0.04, -14, -10, 2, -17))],
+                [(0.0, GUARD_ARMS), (0.3, ((0.10, -0.10, 0.62), (0.0, 0.16, -0.42))), (0.5, ((0.06, -0.10, 0.66), (0.0, 0.16, -0.42))),
+                 (0.65, ((0.10, -0.10, 0.58), (0.0, 0.16, -0.42))), (0.8, ((0.06, -0.10, 0.66), (0.0, 0.16, -0.42))),
+                 (1.0, ((0.08, -0.10, 0.64), (0.0, 0.16, -0.42)))], plant=True)
+# úvod: ruce dole, křupnutí krkem doleva a doprava, pak pomalu střeh
+INTRO = keyed([(0.0, (0.0, 0.02, 0, -2, 0, 0)), (0.2, (0.0, 0.02, 0, -2, 14, 0)), (0.4, (0.0, 0.02, 0, -2, -14, 0)),
+               (0.6, (0.0, 0.01, 0, 0, 0, 4)), (1.0, (0.0, 0.0, 0, 0, 0, 0))],
+              [(0.0, ((0.08, -0.08, -0.55), (0.08, 0.08, -0.55))), (0.5, ((0.10, -0.06, -0.50), (0.10, 0.06, -0.50))),
+               (0.75, ((0.22, 0.04, -0.20), (0.24, -0.02, -0.15))), (1.0, GUARD_ARMS)], plant=True,
+              extra=lambda u, c, lay: dict(lay, add=dict(lay["add"], Neck=[("left", track(
+                  [(0.0, (0,)), (0.6, (4,)), (1.0, (0,))], u)[0]), ("fwd", track([(0.0, (0,)), (0.2, (22,)), (0.4, (-22,)),
+                                                                                    (0.55, (0,)), (1.0, (0,))], u)[0])])))
+# posměch: přední ruka dlaní nahoru, dvakrát „pojď sem“
+TAUNT = keyed([(0.0, (0.0, 0.0, 0, 0, 0, 0)), (0.2, (0.02, 0.0, 10, -4, 0, -6)), (1.0, (0.02, 0.0, 10, -4, 0, -6))],
+              [(0.0, GUARD_ARMS), (0.2, ((0.20, 0.10, -0.10), (0.55, -0.04, -0.08))), (0.35, ((0.20, 0.10, -0.10), (0.32, -0.02, 0.0))),
+               (0.5, ((0.20, 0.10, -0.10), (0.55, -0.04, -0.08))), (0.65, ((0.20, 0.10, -0.10), (0.32, -0.02, 0.0))),
+               (0.8, ((0.20, 0.10, -0.10), (0.50, -0.04, -0.06))), (1.0, GUARD_ARMS)])
+# závrať: kroužení trupu, hlava padá, ruce volně dolů (smyčka)
+DIZZY = keyed([(0.0, (0.0, -0.04, 0, 8, 10, 14)), (0.25, (0.02, -0.05, 6, 12, 0, 20)), (0.5, (0.0, -0.04, 0, 8, -10, 12)),
+               (0.75, (-0.02, -0.03, -6, 4, 0, 6)), (1.0, (0.0, -0.04, 0, 8, 10, 14))],
+              [(0.0, ((0.12, -0.08, -0.50), (0.10, 0.10, -0.52))), (0.5, ((0.08, -0.12, -0.52), (0.14, 0.06, -0.50))),
+               (1.0, ((0.12, -0.08, -0.50), (0.10, 0.10, -0.52)))])
+# blok zasažený: střeh s rukama před obličejem, odstrčení vzad
+BLOCK_HIT = keyed([(0.0, (-0.05, -0.02, 0, -6, 0, 4)), (1.0, (-0.01, 0.0, 0, -1, 0, 1))],
+                  [(0.0, ((0.24, 0.06, 0.10), (0.22, -0.06, 0.12))), (1.0, ((0.26, 0.06, 0.08), (0.25, -0.06, 0.10)))])
+
+# blok: předloktí zvednutá před obličejem, brada dolů, lehký podřep (nohy ze střehu – žádný skok při přepnutí);
+# (mocap obranného střehu CMU 76_04 stojí na rovných nohou a jinak natočený → přepnutí do bloku by skákalo)
+BLOCK = keyed([(0.0, (0.0, 0.0, 0, 0, 0, 0)), (0.5, (-0.01, -0.04, 6, 6, 0, 10)), (1.0, (-0.01, -0.05, 8, 8, 0, 12))],
+              [(0.0, GUARD_ARMS), (0.5, ((0.20, 0.14, 0.12), (0.20, -0.10, 0.16))), (1.0, ((0.18, 0.16, 0.16), (0.18, -0.12, 0.20)))])
+CROUCH_BLOCK = keyed([(0.0, (0.0, -0.36, 0, 14, 0, 6)), (1.0, (-0.01, -0.38, 8, 18, 0, 12))],
+                     [(0.0, ((0.24, 0.08, -0.04), (0.26, -0.06, 0.0))), (1.0, ((0.18, 0.16, 0.14), (0.18, -0.12, 0.18)))])
+
+# nové klíčované pohyby nahrazují staré procedury (ANIMS výše je drží podle jména)
+_NEW = {"throw": THROW, "hitHigh": HIT_HIGH, "hitMid": HIT_MID, "dizzy": DIZZY, "victory": VICTORY, "blockHit": BLOCK_HIT,
+        "intro": INTRO, "taunt": TAUNT}
+for _a in ANIMS:
+    if _a["name"] in _NEW:
+        _a["proc"] = _NEW[_a["name"]]
+    if _a["name"] == "block":
+        _a["proc"] = BLOCK
+    if _a["name"] == "crouchBlock":
+        _a["proc"] = CROUCH_BLOCK
+
+
+# pády: tělo se přetáčí kolem pánve, končetiny míří v osách těla (po přetočení), poslední sprite leží na zádech
+# ve výšce pánve nad zemí (navazuje na ležící snímky knockdown bez skoku)
+LIE_HIPS = 0.14  # výška pánve vleže na zádech (m)
+
+
+def tumble(pitch_keys, arm_keys, leg_keys, neck_keys, arch_keys=None, drop_from=0.6):
+    """Pád ve vzduchu: pitch = rotace kolem osy vlevo (+ vpřed, − vzad); ruce a nohy (vpřed, vlevo, nahoru) v osách těla."""
+    def f(u, ctx):
+        F, L, U = ctx["F"], ctx["L"], ctx["U"]
+        p = track(pitch_keys, u)[0]
+        R = al_rot(L, p)
+        Fb, Ub = R @ F, R @ U
+        # pánev klesá z výšky stoje do výšky vleže až v druhé půlce pádu
+        drop = ease(max(0.0, (u - drop_from) / (1.0 - drop_from))) if drop_from < 1 else 0.0
+        dz = -(ctx["hips"][2] - LIE_HIPS) * drop
+        a = track(arm_keys, u)
+        g = track(leg_keys, u)
+
+        def tgt(j, o):
+            return lambda h: h[j] + Fb * o[0] + L * o[1] + Ub * o[2]
+        lay = dict(root=(0.0, dz), plant=False,
+                   add={"Hips": ("left", p), "LowerBack": ("left", track(arch_keys, u)[0] if arch_keys else 0.0),
+                        "Neck": ("left", track(neck_keys, u)[0])},
+                   ik=[("armR", tgt("RightArm", a[0:3]), -Ub - L * 0.3), ("armL", tgt("LeftArm", a[3:6]), -Ub + L * 0.3),
+                       ("legR", tgt("RightUpLeg", g[0:3]), Fb + Ub * 0.2, False), ("legL", tgt("LeftUpLeg", g[3:6]), Fb + Ub * 0.2, False)])
+        return lay
+    return f
+
+
+# spodní hák / vymrštění: hlava trhne vzad, tělo se prohne a přetočí na záda, ruce rozhozené nad hlavu, nohy pokrčené
+LAUNCHED = tumble([(0.0, (-12,)), (0.2, (-38,)), (0.4, (-62,)), (0.6, (-80,)), (0.8, (-88,)), (1.0, (-90,))],
+                  [(0.0, (-0.05, -0.30, 0.42, -0.02, 0.30, 0.44)), (0.4, (-0.18, -0.36, 0.40, -0.12, 0.38, 0.30)),
+                   (0.8, (0.05, -0.42, 0.20, 0.10, 0.40, 0.28)), (1.0, (0.0, -0.40, 0.10, 0.06, 0.40, 0.12))],
+                  [(0.0, (0.10, -0.06, -0.80, 0.02, 0.10, -0.84)), (0.4, (0.32, -0.10, -0.66, 0.12, 0.12, -0.78)),
+                   (0.8, (0.40, -0.12, -0.62, 0.30, 0.14, -0.70)), (1.0, (0.26, -0.14, -0.80, 0.16, 0.16, -0.84))],
+                  [(0.0, (-34,)), (0.4, (-22,)), (1.0, (-6,))], arch_keys=[(0.0, (-18,)), (0.5, (-12,)), (1.0, (0,))])
+# hozený: přemet vpřed přes útočníka (270°), dopad na záda hlavou k útočníkovi
+THROWN = tumble([(0.0, (12,)), (0.2, (48,)), (0.4, (120,)), (0.6, (190,)), (0.8, (248,)), (1.0, (270,))],
+                [(0.0, (0.30, -0.12, 0.10, 0.32, 0.12, 0.12)), (0.4, (0.10, -0.40, 0.30, 0.14, 0.40, 0.26)),
+                 (0.8, (0.0, -0.42, 0.24, 0.06, 0.42, 0.18)), (1.0, (0.0, -0.40, 0.10, 0.06, 0.40, 0.12))],
+                [(0.0, (0.04, -0.08, -0.86, 0.0, 0.10, -0.86)), (0.4, (0.30, -0.14, -0.60, 0.10, 0.16, -0.70)),
+                 (0.8, (0.36, -0.16, -0.64, 0.22, 0.16, -0.74)), (1.0, (0.26, -0.14, -0.80, 0.16, 0.16, -0.84))],
+                [(0.0, (10,)), (0.4, (-20,)), (1.0, (-6,))], drop_from=0.55)
+# zásah v podřepu: trup a hlava odskočí vzad, ruce se rozhodí, pak zpět do podřepu
+HIT_CROUCH = keyed([(0.0, (-0.06, -0.38, 4, -10, 3, -26)), (0.5, (-0.04, -0.37, 3, 2, 2, -12)), (1.0, (0.0, -0.36, 0, 14, 0, 4))],
+                   [(0.0, ((0.08, -0.30, -0.02), (0.14, 0.30, 0.02))), (0.5, ((0.20, -0.10, -0.06), (0.22, 0.08, -0.02))),
+                    (1.0, ((0.24, 0.08, -0.04), (0.26, -0.06, 0.0)))])
+for _a in ANIMS:
+    if _a["name"] in ("launched", "thrown", "hitCrouch"):
+        _a["proc"] = {"launched": LAUNCHED, "thrown": THROWN, "hitCrouch": HIT_CROUCH}[_a["name"]]
+        if _a["name"] != "hitCrouch":
+            _a.update(src=GUARD, face="feet", flip=False, n=6)  # stejné natočení ke kameře jako postoj (bez cuknutí)
+
+# úklona (Truce / Mercy): ruce k sobě před tělem, předklon v pase, výdrž, narovnání
+BOW = keyed([(0.0, (0.0, 0.0, 0, 0, 0, 0)), (0.25, (0.0, 0.02, -10, 6, 0, 4)), (0.5, (0.0, 0.01, -12, 42, 0, 18)),
+             (0.75, (0.0, 0.01, -12, 42, 0, 18)), (1.0, (0.0, 0.02, -10, 4, 0, 2))],
+            [(0.0, GUARD_ARMS), (0.25, ((0.22, -0.18, -0.12), (0.22, 0.18, -0.12))), (0.5, ((0.30, -0.20, -0.30), (0.30, 0.20, -0.30))),
+             (0.75, ((0.30, -0.20, -0.30), (0.30, 0.20, -0.30))), (1.0, ((0.20, -0.17, -0.12), (0.20, 0.17, -0.12)))])
+# odraz (Deflect, paráda): přední předloktí smete úder stranou, zadní ruka kryje bradu
+DEFLECT = keyed([(0.0, (0.0, 0.0, 0, 0, 0, 0)), (0.35, (0.03, -0.02, 18, 4, 0, 6)), (0.6, (0.04, -0.03, 26, 6, 0, 6)),
+                 (1.0, (0.0, 0.0, 0, 0, 0, 0))],
+                [(0.0, GUARD_ARMS), (0.35, ((0.28, 0.06, -0.04), (0.42, 0.02, 0.10))), (0.6, ((0.28, 0.08, -0.04), (0.40, -0.26, 0.06))),
+                 (1.0, GUARD_ARMS)])
+ANIMS.append(dict(name="bow", n=8, mode="ground", src=GUARD, face="feet", proc=BOW, ticks=[4, 4, 5, 6, 8, 8, 6, 5]))
+ANIMS.append(dict(name="deflect", n=5, mode="ground", src=GUARD, face="feet", proc=DEFLECT, ticks=[2, 2, 3, 4, 5]))

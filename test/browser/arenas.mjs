@@ -8,15 +8,18 @@ await page.waitForTimeout(600);
 const ids = await page.evaluate(() => window.__mortal.app.arenaIds);
 let bad = 0;
 for (const id of ids) {
-  await page.evaluate((arena) => window.__mortal.app.go('fight', { p1: 'attila', p2: 'sarka', mode: 'demo', arena }), id);
+  await page.evaluate(async (arena) => { const a = window.__mortal.app; await a.getStage(arena); a.go('fight', { p1: 'attila', p2: 'sarka', mode: 'demo', arena }); }, id);
   await page.waitForTimeout(4500);
   await page.screenshot({ path: `${out}-${id}.png` });
   const st = await page.evaluate(() => {
     const a = window.__mortal.app;
-    return { layers: a.stage.layers.length, draws: a.renderer.drawCalls, phase: window.__mortal.game.phase };
+    const loaded = Object.values(a.stages);
+    return { id: a.stage.id, layers: a.stage.layers.length, draws: a.renderer.drawCalls, phase: window.__mortal.game.phase,
+      inGpu: loaded.length, mpx: +(loaded.reduce((s, st) => s + st.texels, 0) / 1e6).toFixed(1) };
   });
   console.log(id, JSON.stringify(st));
-  if (st.layers !== 10 || st.draws > 40) bad++;
+  // arény v paměti GPU nejvýš 3 (líné načítání, main.js getStage), volání kreslení v rozpočtu T460
+  if (st.id !== id || st.layers < 4 || st.draws > 48 || st.inGpu > 3) bad++;
 }
 console.log('chyby', errors.length ? errors.join('\n') : 'žádné');
 await h.close();

@@ -1,6 +1,7 @@
 // combat.js — zásahy (obě strany najednou), blok, poškození s penalizacemi, tlačení těl, natočení, hranice pole.
 
-import { EDGE_MARGIN, PHYS, RULES, STAGE_W, VIEW_W } from '../config.js';
+import { EDGE_MARGIN, MECH, PHYS, RULES, STAGE_W, VIEW_W } from '../config.js';
+import * as mech from './mechanics.js';
 import { enter, STATES } from './states.js';
 
 export const overlap = (a, b) => a && b && a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
@@ -77,15 +78,20 @@ function applyHit(g, { att, def, hit, point }) {
   att.connected = true;
   const m = att.move;
   if (hit.height === 'throw') {
-    def.hp -= Math.max(RULES.minDamage, Math.round(hit.dmg * repeatScale(att, m.name, g.tick)));
+    const tdmg = Math.max(RULES.minDamage, Math.round(hit.dmg * repeatScale(att, m.name, g.tick)));
     att.recent.push([m.name, g.tick]);
-    enter(def, g, 'thrown', { by: att });
+    def.lastHitKind = 'throw';
+    enter(def, g, 'thrown', { by: att, dmg: tdmg });
     g.fx('throw', { att, def, point });
     return;
   }
+  const c = mech.classify(g, att, def, hit);
+  if (c.deflect) { mech.deflect(g, att, def, point); return; }
   if (canBlock(def, hit)) {
     const chip = hit.chip ?? Math.max(3, Math.round(hit.dmg * 0.06));
-    def.hp -= chip;
+    def.hp = Math.max(g.mods?.chipKills ? 0 : 1, def.hp - chip); // MK: blok nezabije
+    def.lastHitKind = 'chip';
+    if (mech.afterBlock(g, att, def, hit)) return; // rozbitý kryt
     def.vx = att.facing * (hit.push ?? 4) * 0.9;
     if (Math.abs(def.x - g.wall(def)) < 4) att.vx -= att.facing * 3; // u stěny odskočí útočník
     enter(def, g, 'blockstun', { stun: hit.blockstun ?? 12, crouch: isCrouching(def) });
@@ -95,9 +101,20 @@ function applyHit(g, { att, def, hit, point }) {
   }
   const airborne = isAirborne(def) || def.state === 'launched';
   if (airborne && def.state === 'launched' && def.juggle >= RULES.juggleMax) return; // limit žonglování
-  const scale = RULES.comboScale[Math.min(def.combo.hits, RULES.comboScale.length - 1)] * repeatScale(att, m.name, g.tick) * bossScale(att, def);
+  c.boneBreaker = mech.boneBreaker(att, m, c);
+  const scale = RULES.comboScale[Math.min(def.combo.hits, RULES.comboScale.length - 1)] * repeatScale(att, m.name, g.tick) * bossScale(att, def)
+    * mech.damageScale(g, att, def, hit, c);
   const dmg = Math.max(RULES.minDamage, Math.round(hit.dmg * scale));
   def.hp = Math.max(0, def.hp - dmg);
+  def.lastHitKind = m.kind === 'special' ? 'special' : 'normal';
+  if (c.armor && def.hp > 0) { // pancíř: zásah bolí, ale útok pokračuje
+    def.mech.armorUsed++;
+    def.flash = 4;
+    att.hitstop = def.hitstop = 6;
+    mech.afterHit(g, att, def, hit, c, dmg);
+    g.events.push({ type: 'mech', kind: 'armor', side: def.side, point });
+    return;
+  }
   def.combo.hits++;
   def.combo.dmg += dmg;
   att.recent.push([m.name, g.tick]);
@@ -106,16 +123,23 @@ function applyHit(g, { att, def, hit, point }) {
   def.flash = 3;
   const dir = att.facing;
   const lethal = def.hp <= 0;
+  const boost = c.counter ? 1.15 : 1;
   if (hit.knock === 'launch' || (airborne && hit.knock !== 'down') || lethal && hit.knock !== 'sweep') {
     const [lvx, lvy] = hit.launch || [2.6, lethal ? 8 : 6];
     if (def.state === 'launched') def.juggle++;
-    enter(def, g, 'launched', { vx: dir * lvx, vy: airborne ? Math.max(4, lvy * 0.6) : lvy });
+    enter(def, g, 'launched', { vx: dir * lvx * boost, vy: (airborne ? Math.max(4, lvy * 0.6) : lvy) * boost });
+    if (hit.groundBounce || (att.mech?.enhanced && m.kind === 'special')) def.st.groundBounce = true;
   } else if (hit.knock === 'sweep' || hit.knock === 'down') {
     enter(def, g, 'knockdown', { vx: dir * (hit.push ?? 3) });
   } else {
     def.vx = dir * (hit.push ?? 5);
-    enter(def, g, 'hitstun', { stun: hit.hitstun ?? 16, crouch: isCrouching(def), height: hit.height });
+    const extra = c.counter ? MECH.counterStun : c.punish ? MECH.punishStun : 0;
+    enter(def, g, 'hitstun', { stun: (hit.hitstun ?? 16) + extra, crouch: isCrouching(def), height: hit.height });
   }
+  mech.afterHit(g, att, def, hit, c, dmg);
+  if (m.deathBlow) { g.slowmo = Math.max(g.slowmo, MECH.slowmoCrit); g.events.push({ type: 'mech', kind: 'deathBlowHit', side: att.side, point }); }
+  if (att.mech && att.mech.string >= 3) g.events.push({ type: 'mech', kind: 'string', side: att.side, n: att.mech.string });
+  if (lethal) g.slowmo = Math.max(g.slowmo, MECH.slowmoKO);
   g.fx('hit', { att, def, point, hit, dmg });
 }
 
@@ -183,15 +207,19 @@ export function applyProjectileHit(g, p, def) {
   const att = p.owner;
   const point = { x: p.x, y: p.y };
   if (canBlock(def, hit)) {
-    def.hp -= hit.chip ?? Math.max(3, Math.round(hit.dmg * 0.08));
+    def.hp = Math.max(g.mods?.chipKills ? 0 : 1, def.hp - (hit.chip ?? Math.max(3, Math.round(hit.dmg * 0.08))));
+    if (mech.afterBlock(g, att, def, hit)) return;
     def.vx = p.dir * 3;
     enter(def, g, 'blockstun', { stun: hit.blockstun ?? 14, crouch: isCrouching(def) });
     g.fx('block', { att, def, point, hit });
     return;
   }
-  const scale = RULES.comboScale[Math.min(def.combo.hits, RULES.comboScale.length - 1)] * bossScale(att, def);
+  const c = { enhanced: !!att.mech?.enhanced };
+  const scale = RULES.comboScale[Math.min(def.combo.hits, RULES.comboScale.length - 1)] * bossScale(att, def) * mech.damageScale(g, att, def, hit, c);
   const dmg = Math.max(RULES.minDamage, Math.round(hit.dmg * scale));
   def.hp = Math.max(0, def.hp - dmg);
+  def.lastHitKind = 'special';
+  mech.afterHit(g, att, def, hit, c, dmg);
   def.combo.hits++;
   def.hitstop = hit.hitstop ?? 8;
   def.flash = 3;

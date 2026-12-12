@@ -11,8 +11,8 @@ pět tlačítek, krev, Fatality. Přenosný program pro Windows, který se spust
 | Cíl | v0.1 (tato sešna) | Cíl projektu |
 |---|---|---|
 | Bojovníci | 3 hratelní (Bigot Attila Devast, Dzich, Vesna) + boss Behemoth, každý ≥ 256 spritů | 16 |
-| Arény | 3 (The Weeping Falls s vodopádem, Frost Citadel se sněhem, Behemoth's Lair s lávou) | 20 |
-| Vrstvy kulis | až 10, pohyblivé části | 10 |
+| Arény | 15 (3 z karet: Weeping Falls, Frost Citadel, Behemoth's Lair; 12 ze 3D scén, 2026-12-11) | 20 |
+| Vrstvy kulis | až 12, aspoň 3 pohyblivé | 12 |
 | Zvuky | dataset ≥ 512 s licencemi | + hudba ze Suno od Ondřeje |
 | Výkon | 60 fps na Lenovo T460 (HD 520) | totéž |
 
@@ -118,6 +118,8 @@ Každý stav: `enter`, `update`, `exit`, příznaky (`ctrl`, `air`, `crouch`, `i
 | Kombo | zrušení normálů do speciálů, žonglování: max 3 zásahy ve vzduchu |
 | Penalizace | chybný úder +10–20 snímků zotavení; škálování komba 100/85/72/61/52…, min 40 %; opakovaný stejný úder do 2 s −15 % za opakování; blok ubírá chip |
 | Finish | po rozhodujícím kole „FINISH HIM/HER“, 5 s na Fatality/Animality ve správné vzdálenosti |
+| Mechaniky z MK a SF | 52 parafrází (counter, deflect, fury, breaker, omráčení, odrazy, smrtící rána, Overkill, Mercy, …): `docs/MECHANIKY.md`, konstanty `MECH` v `src/config.js` |
+| Frame data | změřená simulací: `docs/FRAMEDATA.md` (`npm run frames`), živě Forge › Moves |
 
 ### 4.4 Ovládání (přemapovatelné, výchozí)
 
@@ -175,6 +177,30 @@ Výroba: 3D modely CC0 (Poly Haven) se vyrenderují jako karty (RGBA, normála, 
 v numpy a náladu (soumrak, noc, sníh, podzim, oheň) dělá z normál bez nového renderu. Vrstvy jsou paletová PNG
 (128 barev, Bayer).
 
+**3D scény po pásech hloubky (2026-12-11, `tools/arenas/scene3d.py`).** Scéna v Blenderu se vyrenderuje po pásech:
+předmět patří do pásu s faktorem f a stojí ve vzdálenosti Z0/f − Z0 za rovinou bojovníků (Z0 = 6,28 m), takže pás
+sedí na paralaxu i na podlahu. Ostatní pásy jsou pro kameru skryté, ale vrhají stíny a svítí. Mlha a hvězdy po pásech,
+plameny a záře jako animované části, modely Poly Haven CC0 (seznam `tools/arenas/sources3d.json`). Pohyb po renderu
+(`tools/arenas/motion.py`, recept `META["motion"]`): dýchající mlha (nové vrstvy s `pulse`), kmitání vegetace, třpyt
+hvězd, dýchání polární záře a koróny. Smrt v aréně: `kill: chasm | acid` (The Chasm, Acid Vat).
+
+| Aréna | Předobraz (parafráze) | Smrt v aréně | Částice |
+|---|---|---|---|
+| The Chasm | most nad propastí (MK1 The Pit) | propast | jiskry |
+| Acid Vat | kyselinová lázeň (MK2 Dead Pool) | kyselina | zelené bubliny |
+| Ash Cathedral | gotický chrám | — | popel |
+| Silent Temple | tichý chrám v horách | — | listí |
+| Emerald Jungle | prales s idolem a řekou | — | pyl |
+| Red Plains | povrch Marsu se stanicí | — | prach |
+| Sunward Rim | povrch Merkuru proti Slunci | — | prach, třpyt hvězd |
+| Venus Furnace | povrch Venuše, láva | — | jiskry |
+| Scrapyard | skládka s jeřábem | — | jiskry |
+| Old Harbor | přístav za soumraku | — | prach |
+| Frozen Taiga | sibiřská tajga, polární záře | — | sníh |
+| Dune Sea | Sahara se sochou | — | písek |
+
+Paměť GPU: aréna 1,7–3,2 Mpx (7–13 MB); načítá se až pro zápas na VS obrazovce, v paměti nejvýš 3 (`main.js` getStage).
+
 Behemoth's Lair (`behemoths-lair`, doupě bosse): ústí jeskyně se stalaktity, za ním hořící nebe (HDRI
 the_sky_is_on_fire) a sopky se stružkami lávy, lávové jezero (flow + záře), kamenný trůn s býčí hlavou mezi
 dvěma gotickými sochami, kmitající řetězy, podlaha z ohořelé a popraskané země s lávovými žilami, dvě ohniště
@@ -218,7 +244,8 @@ Plátno 270×150 px na snímek, kotva pod plecí; build hlásí přesah okraje (
 | Inspektor | F6 | stav, snímek pohybu, vstupní buffer, zdraví, škálování komba |
 | AI za hráče 2 / trénink | F7 | figurína: stát, blokovat, skákat, opakovat |
 | Editor spritů | F8 | animace, snímky, cibulová slupka, úprava boxů a časování, export JSON |
-| Prohlížeč zvuků | F9 | 1356 zvuků, kategorie, přehrání, licence |
+| Prohlížeč zvuků | F9 | zvuky, kategorie, přehrání, licence |
+| **Forge** | F1 | frame data ze simulace a úprava zásahů, náhled arény, konstanty mechanik, spouštění továren (`docs/FORGE.md`) |
 | Záznam vstupů | Ctrl+R / Ctrl+P | deterministický záznam a přehrání (i pro testy) |
 | `window.__mortal` | — | háček pro testy: stav, vstupy, krokování |
 
@@ -227,7 +254,7 @@ Plátno 270×150 px na snímek, kotva pod plecí; build hlásí přesah okraje (
 | Metrika | Rozpočet |
 |---|---|
 | Kreslení | ≤ 40 volání na snímek (dávkování spritů po atlasu) |
-| Textury | ≤ 96 MB (2 bojovníci × atlasy, aréna 10 vrstev) |
+| Textury | ≤ 96 MB (2 bojovníci × atlasy, aréna ≤ 13 MB, v paměti nejvýš 3 arény) |
 | Simulace | ≤ 2 ms na krok |
 | Snímek p95 | ≤ 16,7 ms (60 fps) |
 | Start | ≤ 3 s do menu |

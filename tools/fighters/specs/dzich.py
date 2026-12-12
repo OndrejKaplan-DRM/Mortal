@@ -72,31 +72,38 @@ SPEC = {
     "name": "Dzich",
     "body": {"gender": 1.0, "age": 0.56, "muscle": 0.55, "weight": 0.86, "height": 0.5, "proportions": 0.7,
              "race": {"caucasian": 1.0}, "extra": FACE + BODY},
+    # redesign 2026-12-11: ovčí kožich naruby (rouno ven), rudý tkaný pás s třásněmi, režné kalhoty, vlněné onuce
+    # křížem převázané řemínky krpců, železný kruh na paži, kožené náramky, tesák na řemínku
+    "srgb": True,
     "materials": {
-        "skin": {"color": (0.76, 0.53, 0.43), "rough": 0.5, "group": "skin", "sss": 0.12, "noise": 0.22},
-        "nose": {"color": (0.80, 0.40, 0.34), "rough": 0.45, "group": "skin", "sss": 0.12},
-        "stubble": {"color": (0.45, 0.33, 0.25), "rough": 0.75, "group": "skin", "noise": 0.6},
-        "lips": {"color": (0.62, 0.36, 0.32), "rough": 0.4, "group": "skin", "sss": 0.1},
-        "hair": {"color": (0.13, 0.095, 0.058), "rough": 0.24, "group": "hair", "noise": 0.3, "coat": 0.55},
-        "eyes": {"color": (0.05, 0.05, 0.06), "rough": 0.3, "group": "hair"},
-        "shirt": {"color": (0.52, 0.47, 0.36), "rough": 0.95, "group": "clothA", "noise": 0.85},
-        "trousers": {"color": (0.21, 0.18, 0.15), "rough": 0.95, "group": "clothB", "noise": 0.45},
-        "leather": {"color": (0.11, 0.07, 0.045), "rough": 0.62, "group": "leather", "noise": 0.4},
-        "rope": {"color": (0.46, 0.38, 0.24), "rough": 0.9, "group": "leather", "noise": 0.5},
+        "skin": {"color": (0.86, 0.66, 0.56), "rough": 0.5, "group": "skin", "sss": 0.12, "noise": 0.2, "coat": 0.1, "bump": 0.05, "scale": 90},
+        "nose": {"color": (0.86, 0.50, 0.44), "rough": 0.45, "group": "skin", "sss": 0.12},
+        "stubble": {"color": (0.55, 0.42, 0.33), "rough": 0.75, "group": "skin", "noise": 0.6},
+        "lips": {"color": (0.74, 0.48, 0.44), "rough": 0.4, "group": "skin", "sss": 0.1},
+        "hair": {"color": (0.22, 0.16, 0.11), "rough": 0.24, "group": "hair", "noise": 0.3, "coat": 0.55},
+        "eyes": {"color": (0.10, 0.10, 0.11), "rough": 0.3, "group": "hair"},
+        "shirt": {"color": (0.50, 0.45, 0.37), "rough": 0.95, "group": "clothA", "noise": 0.6, "bump": 0.3, "scale": 140},
+        "trousers": {"color": (0.46, 0.43, 0.38), "rough": 0.95, "group": "clothB", "noise": 0.35, "bump": 0.3, "scale": 140},
+        "wraps": {"color": (0.34, 0.31, 0.27), "rough": 0.95, "group": "clothB", "noise": 0.4, "bump": 0.5, "scale": 90},
+        "leather": {"color": (0.30, 0.20, 0.13), "rough": 0.62, "group": "leather", "noise": 0.4, "bump": 0.25, "scale": 60},
+        "fleece": {"color": (0.74, 0.68, 0.56), "rough": 0.95, "group": "hair", "noise": 0.55, "bump": 1.0, "scale": 150},
+        "sash": {"color": (0.62, 0.10, 0.08), "rough": 0.9, "group": "accent", "noise": 0.3, "bump": 0.4, "scale": 120},
+        "iron": {"color": (0.45, 0.44, 0.43), "rough": 0.45, "group": "metal", "metal": 1.0, "rough_var": 0.2, "bump": 0.2, "scale": 30},
+        "bone": {"color": (0.90, 0.86, 0.74), "rough": 0.5, "group": "accent"},
     },
     "regions": [
         {"mat": "trousers", "where": lambda c: trousers(c, top=-0.03)},
         {"mat": "shirt", "where": shirt},
-        {"mat": "leather", "where": boots},
-        {"mat": "rope", "where": rope},
+        {"mat": "wraps", "where": boots},
+        {"mat": "sash", "where": lambda c: rope(c, 0.04)},
         {"mat": "stubble", "where": lambda c: beard(c, top=-0.045, bottom=-0.15) & ~lips(c)},
         {"mat": "hair", "where": lambda c: brows(c) | scalp(c, 0.04, back=-0.02) | face_band(c, -0.05, -0.063, 0.028)},
         {"mat": "lips", "where": lambda c: lips(c) & ~face_band(c, -0.05, -0.063, 0.028)},
         {"mat": "nose", "where": nose_tip},
     ],
-    "puff": {"trousers": 0.026, "shirt": 0.014, "leather": 0.012, "rope": 0.016, "hair": 0.012, "stubble": 0.0015},
+    "puff": {"trousers": 0.03, "shirt": 0.014, "wraps": 0.012, "sash": 0.02, "hair": 0.012, "stubble": 0.0015},
     "hair_mat": "hair",
-    "smooth": {"leather": (0.05, 0.16)},  # boty bez prstů: průměr v kouli 5 cm do výšky 16 cm
+    "smooth": {"wraps": (0.05, 0.16)},  # boty bez prstů: průměr v kouli 5 cm do výšky 16 cm
 }
 
 
@@ -142,7 +149,46 @@ def _hair(arm, info, mats):
              name=f"dzich_moustache{s}")
 
 
-SPEC["extras"] = [_hair]
+def _costume(arm, info, mats):
+    from costume import Kit, fbm
+    k = Kit(arm, info, mats)
+    P, J, dom = k.P, k.J, k.dom
+    x, y, z = P.T
+    sp1, neck, sh = J["Spine1"][0], J["Neck"][0], J["LeftArm"][0]
+    w = J["LowerBack"][0][2] + 0.03
+    rnd = np.array([fbm(p, 7.0, 2, seed=9) for p in P])
+    # kožich: trup a ramena, vpředu rozevřený přes břicho, bez rukávů (vesta), roztřepený spodní okraj
+    torso = np.isin(dom, ["Spine", "Spine1", "LowerBack", "Neck", "LeftShoulder", "RightShoulder"]) | \
+        (np.isin(dom, ["LeftArm", "RightArm"]) & (np.abs(x) < sh[0] + 0.03))
+    front_open = (y < sp1[1] - 0.02) & (np.abs(x) < 0.075 + 0.025 * (z - w) / 0.4)
+    vest = torso & (z > w + 0.07 + 0.03 * rnd) & (z < neck[2] + 0.02) & ~front_open
+    v = k.shell("dzich_vest", vest, "fleece", offset=0.02, thick=0.012, shag=(0.03, 9.0))
+    k.fur(v, (0.80, 0.74, 0.62), count=3500, length=0.035, seed=8, rough=0.45, clump=0.6)
+    # rudý pás s třásněmi na levém boku
+    sash_pts = [k.surface((0.16, yy, w - 0.03), 0.03)[0] for yy in (-0.07, -0.02)]
+    k.strips("dzich_sash_ends", sash_pts, [0.30, 0.26], 0.07, "sash", flare=0.12, center=k.j("Hips"), bone_top="Hips",
+             jag=0.15, taper=0.1)
+    # onuce (vlněná ovinka) a křížem řemínky krpců
+    for side, sg in (("Left", 1), ("Right", -1)):
+        shin = k.band([side + "Leg"], 0.34, 1.02)
+        foot = np.isin(dom, [side + "Foot", side + "ToeBase"])
+        k.shell(f"dzich_wrap{sg}", shin, "wraps", offset=0.014, thick=0.006)
+        k.shell(f"dzich_shoe{sg}", foot, "leather", offset=0.012, thick=0.008)
+        for ph in (0.0, math.pi):
+            k.strap(f"dzich_lace{sg}{int(ph)}", k.spiral(side + "Leg", 0.38, 0.97, 2.2, phase=ph), 0.012, 0.004, "leather",
+                    lift=0.022)
+        c, d, r = k.limb_ring(side + "ForeArm", 0.86, 0.006)
+        k.shell(f"dzich_cuff{sg}", k.band([side + "ForeArm"], 0.74, 0.97), "leather", offset=0.01, thick=0.008)
+    # železný kruh na pravé paži, tesák na řemínku
+    c, d, r = k.limb_ring("RightArm", 0.42, 0.012)
+    k.ring("dzich_armlet", c, d, r, 0.011, "iron", squash=0.7)
+    fang0, fn = k.surface((0.0, neck[1] - 0.2, neck[2] - 0.12), 0.012)
+    k.spikes("dzich_fang", [fang0], [(0.0, -0.3, -1.0)], 0.06, 0.011, "bone")
+    k.strap("dzich_cord", [(0.07, 0.03, neck[2] - 0.01), (0.05, -0.08, neck[2] - 0.06), fang0 + np.array([0, 0, 0.01]),
+                           (-0.05, -0.08, neck[2] - 0.06), (-0.07, 0.03, neck[2] - 0.01)], 0.006, 0.004, "leather", n=4)
+
+
+SPEC["extras"] = [_hair, _costume]
 
 from movelib import GUARD  # noqa: E402
 from specs.attila import charge, roar  # noqa: E402

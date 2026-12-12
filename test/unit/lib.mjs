@@ -2,8 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { compileMove, mergeDefs } from '../../src/fight/data.js';
-import { parseCommand } from '../../src/core/commands.js';
+import { compileMove, mergeDefs, prepareCommands } from '../../src/fight/data.js';
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const readJSON = (rel) => JSON.parse(readFileSync(join(ROOT, rel), 'utf8'));
@@ -15,8 +14,7 @@ export function loadHeadless(id) {
   const sprites = readJSON(`assets/fighters/${id}/sprites.json`);
   const moves = {};
   for (const [name, m] of Object.entries(def.moves)) if (sprites.anims[m.anim]) moves[name] = compileMove(name, m, sprites);
-  const commands = def.commands.filter((c) => moves[c.move]).map((c) => ({ ...c, parsed: parseCommand(c.input) }));
-  return { id, def, sprites, pages: [], cpuPages: [], moves, commands, palettes: sprites.palettes };
+  return { id, def, sprites, pages: [], cpuPages: [], moves, commands: prepareCommands(def, moves), palettes: sprites.palettes };
 }
 
 let fails = 0;

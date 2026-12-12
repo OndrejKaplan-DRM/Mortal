@@ -1,6 +1,200 @@
 {
  "about": "Událost hry -> varianty souborů (náhodně, s rozptylem výšky). Vyrábí tools/sfx/bank.py.",
  "events": {
+  "magic_pop": {
+   "files": [
+    "synth/power_2.ogg"
+   ],
+   "vol": 0.7,
+   "pitch": [
+    1.25,
+    1.35
+   ]
+  },
+  "baby_cry": {
+   "files": [
+    "creature/crea1_cute_02.ogg",
+    "creature/crea1_cute_05.ogg",
+    "creature/crea1_cute_08.ogg"
+   ],
+   "vol": 0.8,
+   "pitch": [
+    1.3,
+    1.5
+   ]
+  },
+  "jingle_truce": {
+   "files": [
+    "jingle/jingle_jingles_nes_jingles_nes05.ogg"
+   ],
+   "vol": 0.7,
+   "pitch": [
+    1,
+    1
+   ]
+  },
+  "heartbeat": {
+   "files": [
+    "synth/heartbeat.ogg"
+   ],
+   "vol": 0.8,
+   "pitch": [
+    1,
+    1
+   ]
+  },
+  "acid_splash": {
+   "files": [
+    "gore/mud_mud_05.ogg",
+    "gore/mud_mud_09.ogg",
+    "gore/mud_mud_14.ogg",
+    "gore/squish_impactsplat03.ogg"
+   ],
+   "vol": 0.9,
+   "pitch": [
+    0.7,
+    0.85
+   ]
+  },
+  "deflect_clang": {
+   "files": [
+    "block/metal_metal_interaction1.ogg",
+    "block/metal_metal_interaction2.ogg",
+    "block/shield_impact_1.ogg"
+   ],
+   "vol": 0.9
+  },
+  "guard_crush": {
+   "files": [
+    "block/shield_impact_10.ogg",
+    "synth/boom_1.ogg"
+   ],
+   "vol": 0.9,
+   "pitch": [
+    0.8,
+    0.9
+   ]
+  },
+  "bone_crack": {
+   "files": [
+    "gore/bone_deep_break_1.ogg",
+    "gore/bone_deep_break_3.ogg",
+    "gore/bone_deep_break_5.ogg",
+    "gore/bone_deep_break_7.ogg",
+    "gore/crack_multiple_cracks_1.ogg"
+   ],
+   "vol": 1.0
+  },
+  "escape": {
+   "files": [
+    "swing/cloth_cloth_sounds_01.ogg",
+    "swing/cloth_cloth_sounds_03.ogg",
+    "swing/cloth_cloth_sounds_05.ogg"
+   ],
+   "vol": 0.8
+  },
+  "armor_clank": {
+   "files": [
+    "block/metal_metal_interaction2.ogg",
+    "block/shield_impact_4.ogg"
+   ],
+   "vol": 0.85,
+   "pitch": [
+    0.7,
+    0.8
+   ]
+  },
+  "breaker": {
+   "files": [
+    "synth/boom_3.ogg"
+   ],
+   "vol": 0.9
+  },
+  "death_blow": {
+   "files": [
+    "synth/power_1.ogg"
+   ],
+   "vol": 0.9,
+   "pitch": [
+    0.7,
+    0.75
+   ]
+  },
+  "bloodlust": {
+   "files": [
+    "creature/growl_monster_10.ogg",
+    "creature/growl_monster_11.ogg",
+    "creature/growl_monster_12.ogg"
+   ],
+   "vol": 0.8,
+   "pitch": [
+    0.85,
+    0.95
+   ]
+  },
+  "sizzle": {
+   "files": [
+    "ambience/fire_fire_1.ogg"
+   ],
+   "vol": 0.6
+  },
+  "dash": {
+   "files": [
+    "swing/whoosh_whoosh2_0.ogg"
+   ],
+   "vol": 0.6
+  },
+  "break_wood": {
+   "files": [
+    "misc/krpg_chop.ogg",
+    "misc/krpg_creak2.ogg"
+   ],
+   "vol": 1.0
+  },
+  "break_stone": {
+   "files": [
+    "gore/crack_multiple_cracks_1.ogg",
+    "gore/crack_multiple_cracks_2.ogg"
+   ],
+   "vol": 1.0,
+   "pitch": [
+    0.7,
+    0.8
+   ]
+  },
+  "break_iron": {
+   "files": [
+    "block/shield_impact_4.ogg",
+    "block/shield_impact_5.ogg"
+   ],
+   "vol": 1.0,
+   "pitch": [
+    0.6,
+    0.7
+   ]
+  },
+  "break_crystal": {
+   "files": [
+    "ui/kif_glass_001.ogg",
+    "ui/kif_glass_003.ogg",
+    "ui/kif_glass_005.ogg"
+   ],
+   "vol": 1.0,
+   "pitch": [
+    0.8,
+    0.9
+   ]
+  },
+  "strike_fail": {
+   "files": [
+    "hit/qpunch_quboduppunch02.ogg"
+   ],
+   "vol": 0.8,
+   "pitch": [
+    0.6,
+    0.7
+   ]
+  },
   "punch_light": {
    "files": [
     "hit/dwpunch_punch_1_0.ogg",
@@ -420,21 +614,11 @@
     1
    ]
   },
-  "heartbeat": {
-   "files": [
-    "synth/heartbeat.ogg"
-   ],
-   "vol": 0.8,
-   "pitch": [
-    1,
-    1
-   ]
-  },
   "amb_waterfall": {
    "files": [
     "ambience/stream_waterfall2.ogg"
    ],
-   "vol": 0.1,
+   "vol": 0.07,
    "bus": "ambient",
    "loop": true,
    "lowpass": 700
@@ -443,7 +627,7 @@
    "files": [
     "ambience/lamoot_amb_forest.ogg"
    ],
-   "vol": 0.13,
+   "vol": 0.09,
    "bus": "ambient",
    "loop": true,
    "lowpass": 6000
@@ -452,7 +636,7 @@
    "files": [
     "ambience/wind_strong_wind_blowing_0.ogg"
    ],
-   "vol": 0.1,
+   "vol": 0.07,
    "bus": "ambient",
    "loop": true,
    "lowpass": 900,
@@ -462,7 +646,7 @@
    "files": [
     "ambience/fireplace_fire.ogg"
    ],
-   "vol": 0.16,
+   "vol": 0.11,
    "bus": "ambient",
    "loop": true,
    "lowpass": 4000
@@ -471,7 +655,7 @@
    "files": [
     "ambience/stream_loudstream.ogg"
    ],
-   "vol": 0.22,
+   "vol": 0.15,
    "bus": "ambient",
    "loop": true,
    "lowpass": 260,
@@ -527,9 +711,511 @@
    ],
    "pan": 0.8
   },
+  "amb_chasm_wind": {
+   "files": [
+    "ambience/gen_wind_chasm_loop.ogg"
+   ],
+   "vol": 0.12,
+   "bus": "ambient",
+   "loop": true,
+   "lowpass": 2500,
+   "gust": 0.4
+  },
+  "amb_torch": {
+   "files": [
+    "ambience/fireplace_fire.ogg"
+   ],
+   "vol": 0.07,
+   "bus": "ambient",
+   "loop": true,
+   "lowpass": 3000
+  },
+  "amb_far_cries": {
+   "files": [
+    "ambience/gen_cry_0.ogg",
+    "ambience/gen_cry_1.ogg",
+    "ambience/gen_cry_2.ogg"
+   ],
+   "vol": 0.07,
+   "bus": "ambient",
+   "every": [
+    18,
+    40
+   ],
+   "lowpass": 1500,
+   "pan": 0.7,
+   "pitch": [
+    0.85,
+    1.1
+   ]
+  },
+  "amb_crows": {
+   "files": [
+    "ambience/gen_crow_0.ogg",
+    "ambience/gen_crow_1.ogg",
+    "ambience/gen_crow_2.ogg"
+   ],
+   "vol": 0.08,
+   "bus": "ambient",
+   "every": [
+    14,
+    30
+   ],
+   "lowpass": 4000,
+   "pan": 0.7,
+   "pitch": [
+    0.9,
+    1.1
+   ]
+  },
+  "amb_acid": {
+   "files": [
+    "ambience/gen_acid_loop.ogg"
+   ],
+   "vol": 0.13,
+   "bus": "ambient",
+   "loop": true,
+   "lowpass": 2500
+  },
+  "amb_drips": {
+   "files": [
+    "ambience/gen_drip_0.ogg",
+    "ambience/gen_drip_1.ogg",
+    "ambience/gen_drip_2.ogg"
+   ],
+   "vol": 0.09,
+   "bus": "ambient",
+   "every": [
+    5,
+    11
+   ],
+   "lowpass": 6000,
+   "pan": 0.7,
+   "pitch": [
+    0.8,
+    1.25
+   ]
+  },
+  "amb_chains": {
+   "files": [
+    "ambience/gen_chains_0.ogg",
+    "ambience/gen_chains_1.ogg",
+    "ambience/gen_chains_2.ogg"
+   ],
+   "vol": 0.07,
+   "bus": "ambient",
+   "every": [
+    10,
+    22
+   ],
+   "lowpass": 5000,
+   "pan": 0.7
+  },
+  "amb_hum": {
+   "files": [
+    "ambience/gen_hum_loop.ogg"
+   ],
+   "vol": 0.05,
+   "bus": "ambient",
+   "loop": true,
+   "lowpass": 600
+  },
+  "amb_cathedral": {
+   "files": [
+    "ambience/gen_room_loop.ogg"
+   ],
+   "vol": 0.11,
+   "bus": "ambient",
+   "loop": true,
+   "lowpass": 1500
+  },
+  "amb_choir": {
+   "files": [
+    "ambience/gen_choir_loop.ogg"
+   ],
+   "vol": 0.06,
+   "bus": "ambient",
+   "loop": true,
+   "lowpass": 4000
+  },
+  "amb_bell": {
+   "files": [
+    "ambience/gen_bell_cathedral.ogg"
+   ],
+   "vol": 0.09,
+   "bus": "ambient",
+   "every": [
+    30,
+    55
+   ],
+   "lowpass": 3000,
+   "pan": 0.7
+  },
+  "amb_candles": {
+   "files": [
+    "ambience/fireplace_fire.ogg"
+   ],
+   "vol": 0.04,
+   "bus": "ambient",
+   "loop": true,
+   "lowpass": 2000
+  },
+  "amb_temple_wind": {
+   "files": [
+    "ambience/gen_wind_temple_loop.ogg"
+   ],
+   "vol": 0.1,
+   "bus": "ambient",
+   "loop": true,
+   "lowpass": 3000,
+   "gust": 0.4
+  },
+  "amb_temple_bell": {
+   "files": [
+    "ambience/gen_bell_temple.ogg"
+   ],
+   "vol": 0.09,
+   "bus": "ambient",
+   "every": [
+    25,
+    45
+   ],
+   "lowpass": 2500,
+   "pan": 0.7
+  },
+  "amb_birds_dawn": {
+   "files": [
+    "ambience/gen_bird_dawn_0.ogg",
+    "ambience/gen_bird_dawn_1.ogg",
+    "ambience/gen_bird_dawn_2.ogg"
+   ],
+   "vol": 0.07,
+   "bus": "ambient",
+   "every": [
+    6,
+    14
+   ],
+   "lowpass": 6000,
+   "pan": 0.7,
+   "pitch": [
+    0.9,
+    1.15
+   ]
+  },
+  "amb_jungle": {
+   "files": [
+    "ambience/lamoot_amb_forest.ogg"
+   ],
+   "vol": 0.09,
+   "bus": "ambient",
+   "loop": true,
+   "lowpass": 6000
+  },
+  "amb_insects": {
+   "files": [
+    "ambience/gen_insects_loop.ogg"
+   ],
+   "vol": 0.05,
+   "bus": "ambient",
+   "loop": true,
+   "lowpass": 6000
+  },
+  "amb_birds_jungle": {
+   "files": [
+    "ambience/gen_bird_jungle_0.ogg",
+    "ambience/gen_bird_jungle_1.ogg",
+    "ambience/gen_bird_jungle_2.ogg"
+   ],
+   "vol": 0.08,
+   "bus": "ambient",
+   "every": [
+    5,
+    12
+   ],
+   "lowpass": 6000,
+   "pan": 0.7,
+   "pitch": [
+    0.9,
+    1.1
+   ]
+  },
+  "amb_river": {
+   "files": [
+    "ambience/gen_river_loop.ogg"
+   ],
+   "vol": 0.07,
+   "bus": "ambient",
+   "loop": true,
+   "lowpass": 2500
+  },
+  "amb_mars_wind": {
+   "files": [
+    "ambience/gen_wind_mars_loop.ogg"
+   ],
+   "vol": 0.11,
+   "bus": "ambient",
+   "loop": true,
+   "lowpass": 3000,
+   "gust": 0.5
+  },
+  "amb_dust_gusts": {
+   "files": [
+    "ambience/gen_gust_0.ogg",
+    "ambience/gen_gust_1.ogg",
+    "ambience/gen_gust_2.ogg"
+   ],
+   "vol": 0.07,
+   "bus": "ambient",
+   "every": [
+    12,
+    26
+   ],
+   "lowpass": 3000,
+   "pan": 0.7
+  },
+  "amb_radio": {
+   "files": [
+    "ambience/gen_radio_0.ogg",
+    "ambience/gen_radio_1.ogg",
+    "ambience/gen_radio_2.ogg"
+   ],
+   "vol": 0.05,
+   "bus": "ambient",
+   "every": [
+    20,
+    45
+   ],
+   "lowpass": 4000,
+   "pan": 0.7
+  },
+  "amb_space_hum": {
+   "files": [
+    "ambience/gen_space_loop.ogg"
+   ],
+   "vol": 0.09,
+   "bus": "ambient",
+   "loop": true,
+   "lowpass": 800
+  },
+  "amb_crackle": {
+   "files": [
+    "ambience/gen_crackle_0.ogg",
+    "ambience/gen_crackle_1.ogg",
+    "ambience/gen_crackle_2.ogg"
+   ],
+   "vol": 0.06,
+   "bus": "ambient",
+   "every": [
+    8,
+    18
+   ],
+   "lowpass": 6000,
+   "pan": 0.7
+  },
+  "amb_venus_roar": {
+   "files": [
+    "ambience/gen_rumble_loop.ogg"
+   ],
+   "vol": 0.15,
+   "bus": "ambient",
+   "loop": true,
+   "lowpass": 400
+  },
+  "amb_scrap_wind": {
+   "files": [
+    "ambience/gen_wind_scrap_loop.ogg"
+   ],
+   "vol": 0.1,
+   "bus": "ambient",
+   "loop": true,
+   "lowpass": 2500,
+   "gust": 0.5
+  },
+  "amb_metal_creak": {
+   "files": [
+    "ambience/gen_creak_0.ogg",
+    "ambience/gen_creak_1.ogg",
+    "ambience/gen_creak_2.ogg"
+   ],
+   "vol": 0.07,
+   "bus": "ambient",
+   "every": [
+    9,
+    20
+   ],
+   "lowpass": 4000,
+   "pan": 0.7,
+   "pitch": [
+    0.85,
+    1.15
+   ]
+  },
+  "amb_dogs": {
+   "files": [
+    "ambience/gen_bark_0.ogg",
+    "ambience/gen_bark_1.ogg",
+    "ambience/gen_bark_2.ogg"
+   ],
+   "vol": 0.05,
+   "bus": "ambient",
+   "every": [
+    20,
+    45
+   ],
+   "lowpass": 2500,
+   "pan": 0.7
+  },
+  "amb_waves": {
+   "files": [
+    "ambience/gen_waves_loop.ogg"
+   ],
+   "vol": 0.13,
+   "bus": "ambient",
+   "loop": true,
+   "lowpass": 3000
+  },
+  "amb_gulls": {
+   "files": [
+    "ambience/gen_gull_0.ogg",
+    "ambience/gen_gull_1.ogg",
+    "ambience/gen_gull_2.ogg"
+   ],
+   "vol": 0.07,
+   "bus": "ambient",
+   "every": [
+    8,
+    18
+   ],
+   "lowpass": 6000,
+   "pan": 0.7,
+   "pitch": [
+    0.9,
+    1.1
+   ]
+  },
+  "amb_ship_bell": {
+   "files": [
+    "ambience/gen_bell_ship.ogg"
+   ],
+   "vol": 0.06,
+   "bus": "ambient",
+   "every": [
+    25,
+    50
+   ],
+   "lowpass": 5000,
+   "pan": 0.7
+  },
+  "amb_wood_creak": {
+   "files": [
+    "ambience/gen_creak_0.ogg",
+    "ambience/gen_creak_1.ogg",
+    "ambience/gen_creak_2.ogg"
+   ],
+   "vol": 0.05,
+   "bus": "ambient",
+   "every": [
+    10,
+    22
+   ],
+   "lowpass": 4000,
+   "pan": 0.7,
+   "pitch": [
+    1.3,
+    1.6
+   ]
+  },
+  "amb_blizzard": {
+   "files": [
+    "ambience/gen_blizzard_loop.ogg"
+   ],
+   "vol": 0.13,
+   "bus": "ambient",
+   "loop": true,
+   "lowpass": 4000,
+   "gust": 0.6
+  },
+  "amb_wolves": {
+   "files": [
+    "ambience/gen_howl_0.ogg",
+    "ambience/gen_howl_1.ogg",
+    "ambience/gen_howl_2.ogg"
+   ],
+   "vol": 0.06,
+   "bus": "ambient",
+   "every": [
+    20,
+    40
+   ],
+   "lowpass": 3000,
+   "pan": 0.7,
+   "pitch": [
+    0.9,
+    1.1
+   ]
+  },
+  "amb_ice_crack": {
+   "files": [
+    "ambience/gen_ice_0.ogg",
+    "ambience/gen_ice_1.ogg",
+    "ambience/gen_ice_2.ogg"
+   ],
+   "vol": 0.07,
+   "bus": "ambient",
+   "every": [
+    14,
+    30
+   ],
+   "lowpass": 6000,
+   "pan": 0.7
+  },
+  "amb_desert_wind": {
+   "files": [
+    "ambience/gen_desert_loop.ogg"
+   ],
+   "vol": 0.11,
+   "bus": "ambient",
+   "loop": true,
+   "lowpass": 4000,
+   "gust": 0.4
+  },
+  "amb_sand_hiss": {
+   "files": [
+    "ambience/gen_gust_0.ogg",
+    "ambience/gen_gust_1.ogg",
+    "ambience/gen_gust_2.ogg"
+   ],
+   "vol": 0.05,
+   "bus": "ambient",
+   "every": [
+    10,
+    22
+   ],
+   "lowpass": 6000,
+   "pan": 0.7,
+   "pitch": [
+    1.2,
+    1.5
+   ]
+  },
+  "amb_vultures": {
+   "files": [
+    "ambience/gen_vulture_0.ogg",
+    "ambience/gen_vulture_1.ogg",
+    "ambience/gen_vulture_2.ogg"
+   ],
+   "vol": 0.06,
+   "bus": "ambient",
+   "every": [
+    18,
+    35
+   ],
+   "lowpass": 4000,
+   "pan": 0.7
+  },
   "ann_fight": {
    "files": [
-    "announcer/tts_am_onyx_fight.ogg"
+    "announcer_tts/am_onyx_fight.ogg"
    ],
    "vol": 1.0,
    "bus": "voice",
@@ -540,7 +1226,7 @@
   },
   "ann_round1": {
    "files": [
-    "announcer/tts_am_onyx_round1.ogg"
+    "announcer_tts/am_onyx_round1.ogg"
    ],
    "vol": 1.0,
    "bus": "voice",
@@ -551,7 +1237,7 @@
   },
   "ann_round2": {
    "files": [
-    "announcer/tts_am_onyx_round2.ogg"
+    "announcer_tts/am_onyx_round2.ogg"
    ],
    "vol": 1.0,
    "bus": "voice",
@@ -562,7 +1248,7 @@
   },
   "ann_round3": {
    "files": [
-    "announcer/tts_am_onyx_round3.ogg"
+    "announcer_tts/am_onyx_round3.ogg"
    ],
    "vol": 1.0,
    "bus": "voice",
@@ -573,7 +1259,7 @@
   },
   "ann_round4": {
    "files": [
-    "announcer/tts_am_onyx_round4.ogg"
+    "announcer_tts/am_onyx_round4.ogg"
    ],
    "vol": 1.0,
    "bus": "voice",
@@ -584,7 +1270,7 @@
   },
   "ann_round5": {
    "files": [
-    "announcer/tts_am_onyx_round5.ogg"
+    "announcer_tts/am_onyx_round5.ogg"
    ],
    "vol": 1.0,
    "bus": "voice",
@@ -595,7 +1281,7 @@
   },
   "ann_final_round": {
    "files": [
-    "announcer/tts_am_onyx_final_round.ogg"
+    "announcer_tts/am_onyx_final_round.ogg"
    ],
    "vol": 1.0,
    "bus": "voice",
@@ -606,7 +1292,7 @@
   },
   "ann_finish_him": {
    "files": [
-    "announcer/tts_am_onyx_finish_him.ogg"
+    "announcer_tts/am_onyx_finish_him.ogg"
    ],
    "vol": 1.0,
    "bus": "voice",
@@ -617,7 +1303,7 @@
   },
   "ann_finish_her": {
    "files": [
-    "announcer/tts_am_onyx_finish_her.ogg"
+    "announcer_tts/am_onyx_finish_her.ogg"
    ],
    "vol": 1.0,
    "bus": "voice",
@@ -628,7 +1314,7 @@
   },
   "ann_fatality": {
    "files": [
-    "announcer/tts_am_onyx_fatality.ogg"
+    "announcer_tts/am_onyx_fatality.ogg"
    ],
    "vol": 1.0,
    "bus": "voice",
@@ -639,7 +1325,7 @@
   },
   "ann_animality": {
    "files": [
-    "announcer/tts_am_onyx_animality.ogg"
+    "announcer_tts/am_onyx_animality.ogg"
    ],
    "vol": 1.0,
    "bus": "voice",
@@ -650,7 +1336,7 @@
   },
   "ann_flawless": {
    "files": [
-    "announcer/tts_am_onyx_flawless.ogg"
+    "announcer_tts/am_onyx_flawless.ogg"
    ],
    "vol": 1.0,
    "bus": "voice",
@@ -661,7 +1347,7 @@
   },
   "ann_wins": {
    "files": [
-    "announcer/tts_am_onyx_wins.ogg"
+    "announcer_tts/am_onyx_wins.ogg"
    ],
    "vol": 1.0,
    "bus": "voice",
@@ -672,7 +1358,7 @@
   },
   "ann_vs": {
    "files": [
-    "announcer/tts_am_onyx_vs.ogg"
+    "announcer_tts/am_onyx_vs.ogg"
    ],
    "vol": 1.0,
    "bus": "voice",
@@ -683,7 +1369,7 @@
   },
   "ann_draw": {
    "files": [
-    "announcer/tts_am_onyx_draw.ogg"
+    "announcer_tts/am_onyx_draw.ogg"
    ],
    "vol": 1.0,
    "bus": "voice",
@@ -694,7 +1380,7 @@
   },
   "ann_double_ko": {
    "files": [
-    "announcer/tts_am_onyx_double_ko.ogg"
+    "announcer_tts/am_onyx_double_ko.ogg"
    ],
    "vol": 1.0,
    "bus": "voice",
@@ -705,7 +1391,7 @@
   },
   "ann_name_attila": {
    "files": [
-    "announcer/tts_am_onyx_name_attila.ogg"
+    "announcer_tts/am_onyx_name_attila.ogg"
    ],
    "vol": 1.0,
    "bus": "voice",
@@ -716,7 +1402,7 @@
   },
   "ann_name_dzich": {
    "files": [
-    "announcer/tts_am_onyx_name_dzich.ogg"
+    "announcer_tts/am_onyx_name_dzich.ogg"
    ],
    "vol": 1.0,
    "bus": "voice",
@@ -727,7 +1413,7 @@
   },
   "ann_name_sarka": {
    "files": [
-    "announcer/tts_am_onyx_name_sarka.ogg"
+    "announcer_tts/am_onyx_name_sarka.ogg"
    ],
    "vol": 1.0,
    "bus": "voice",
@@ -738,7 +1424,7 @@
   },
   "ann_attila_wins": {
    "files": [
-    "announcer/tts_am_onyx_attila_wins.ogg"
+    "announcer_tts/am_onyx_attila_wins.ogg"
    ],
    "vol": 1.0,
    "bus": "voice",
@@ -749,7 +1435,7 @@
   },
   "ann_dzich_wins": {
    "files": [
-    "announcer/tts_am_onyx_dzich_wins.ogg"
+    "announcer_tts/am_onyx_dzich_wins.ogg"
    ],
    "vol": 1.0,
    "bus": "voice",
@@ -760,7 +1446,7 @@
   },
   "ann_sarka_wins": {
    "files": [
-    "announcer/tts_am_onyx_sarka_wins.ogg"
+    "announcer_tts/am_onyx_sarka_wins.ogg"
    ],
    "vol": 1.0,
    "bus": "voice",
@@ -771,7 +1457,7 @@
   },
   "ann_name_behemoth": {
    "files": [
-    "announcer/tts_am_onyx_name_behemoth.ogg"
+    "announcer_tts/am_onyx_name_behemoth.ogg"
    ],
    "vol": 1.0,
    "bus": "voice",
@@ -782,7 +1468,7 @@
   },
   "ann_behemoth_wins": {
    "files": [
-    "announcer/tts_am_onyx_behemoth_wins.ogg"
+    "announcer_tts/am_onyx_behemoth_wins.ogg"
    ],
    "vol": 1.0,
    "bus": "voice",
@@ -793,7 +1479,7 @@
   },
   "ann_realms": {
    "files": [
-    "announcer/tts_am_onyx_realms.ogg"
+    "announcer_tts/am_onyx_realms.ogg"
    ],
    "vol": 1.0,
    "bus": "voice",
@@ -804,7 +1490,7 @@
   },
   "ann_p1_wins": {
    "files": [
-    "announcer/tts_am_onyx_p1_wins.ogg"
+    "announcer_tts/am_onyx_p1_wins.ogg"
    ],
    "vol": 1.0,
    "bus": "voice",
@@ -815,7 +1501,7 @@
   },
   "ann_p2_wins": {
    "files": [
-    "announcer/tts_am_onyx_p2_wins.ogg"
+    "announcer_tts/am_onyx_p2_wins.ogg"
    ],
    "vol": 1.0,
    "bus": "voice",
@@ -826,7 +1512,7 @@
   },
   "ann_excellent": {
    "files": [
-    "announcer/tts_am_onyx_excellent.ogg"
+    "announcer_tts/am_onyx_excellent.ogg"
    ],
    "vol": 1.0,
    "bus": "voice",
@@ -837,7 +1523,7 @@
   },
   "ann_outstanding": {
    "files": [
-    "announcer/tts_am_onyx_outstanding.ogg"
+    "announcer_tts/am_onyx_outstanding.ogg"
    ],
    "vol": 1.0,
    "bus": "voice",
@@ -848,7 +1534,7 @@
   },
   "ann_superb": {
    "files": [
-    "announcer/tts_am_onyx_superb.ogg"
+    "announcer_tts/am_onyx_superb.ogg"
    ],
    "vol": 1.0,
    "bus": "voice",
@@ -859,7 +1545,7 @@
   },
   "ann_brutal": {
    "files": [
-    "announcer/tts_am_onyx_brutal.ogg"
+    "announcer_tts/am_onyx_brutal.ogg"
    ],
    "vol": 1.0,
    "bus": "voice",
@@ -870,7 +1556,7 @@
   },
   "ann_choose": {
    "files": [
-    "announcer/tts_am_onyx_choose.ogg"
+    "announcer_tts/am_onyx_choose.ogg"
    ],
    "vol": 1.0,
    "bus": "voice",
@@ -881,7 +1567,7 @@
   },
   "ann_tournament": {
    "files": [
-    "announcer/tts_am_onyx_tournament.ogg"
+    "announcer_tts/am_onyx_tournament.ogg"
    ],
    "vol": 1.0,
    "bus": "voice",
@@ -892,7 +1578,7 @@
   },
   "ann_ready": {
    "files": [
-    "announcer/tts_am_onyx_ready.ogg"
+    "announcer_tts/am_onyx_ready.ogg"
    ],
    "vol": 1.0,
    "bus": "voice",
@@ -903,7 +1589,7 @@
   },
   "ann_begin": {
    "files": [
-    "announcer/tts_am_onyx_begin.ogg"
+    "announcer_tts/am_onyx_begin.ogg"
    ],
    "vol": 1.0,
    "bus": "voice",
@@ -914,7 +1600,7 @@
   },
   "ann_game_over": {
    "files": [
-    "announcer/tts_am_onyx_game_over.ogg"
+    "announcer_tts/am_onyx_game_over.ogg"
    ],
    "vol": 1.0,
    "bus": "voice",
@@ -925,7 +1611,7 @@
   },
   "ann_continue": {
    "files": [
-    "announcer/tts_am_onyx_continue.ogg"
+    "announcer_tts/am_onyx_continue.ogg"
    ],
    "vol": 1.0,
    "bus": "voice",
@@ -936,7 +1622,7 @@
   },
   "ann_mortal": {
    "files": [
-    "announcer/tts_am_onyx_mortal.ogg"
+    "announcer_tts/am_onyx_mortal.ogg"
    ],
    "vol": 1.0,
    "bus": "voice",
@@ -947,7 +1633,7 @@
   },
   "ann_time": {
    "files": [
-    "announcer/tts_am_onyx_time.ogg"
+    "announcer_tts/am_onyx_time.ogg"
    ],
    "vol": 1.0,
    "bus": "voice",
@@ -958,7 +1644,7 @@
   },
   "ann_victory": {
    "files": [
-    "announcer/tts_am_onyx_victory.ogg"
+    "announcer_tts/am_onyx_victory.ogg"
    ],
    "vol": 1.0,
    "bus": "voice",
@@ -969,7 +1655,315 @@
   },
   "ann_defeat": {
    "files": [
-    "announcer/tts_am_onyx_defeat.ogg"
+    "announcer_tts/am_onyx_defeat.ogg"
+   ],
+   "vol": 1.0,
+   "bus": "voice",
+   "pitch": [
+    1,
+    1
+   ]
+  },
+  "ann_overkill": {
+   "files": [
+    "announcer_tts/am_onyx_overkill.ogg"
+   ],
+   "vol": 1.0,
+   "bus": "voice",
+   "pitch": [
+    1,
+    1
+   ]
+  },
+  "ann_infantality": {
+   "files": [
+    "announcer_tts/am_onyx_infantality.ogg"
+   ],
+   "vol": 1.0,
+   "bus": "voice",
+   "pitch": [
+    1,
+    1
+   ]
+  },
+  "ann_truce": {
+   "files": [
+    "announcer_tts/am_onyx_truce.ogg"
+   ],
+   "vol": 1.0,
+   "bus": "voice",
+   "pitch": [
+    1,
+    1
+   ]
+  },
+  "ann_mercy": {
+   "files": [
+    "announcer_tts/am_onyx_mercy.ogg"
+   ],
+   "vol": 1.0,
+   "bus": "voice",
+   "pitch": [
+    1,
+    1
+   ]
+  },
+  "ann_counter": {
+   "files": [
+    "announcer_tts/am_onyx_counter.ogg"
+   ],
+   "vol": 1.0,
+   "bus": "voice",
+   "pitch": [
+    1,
+    1
+   ]
+  },
+  "ann_punish": {
+   "files": [
+    "announcer_tts/am_onyx_punish.ogg"
+   ],
+   "vol": 1.0,
+   "bus": "voice",
+   "pitch": [
+    1,
+    1
+   ]
+  },
+  "ann_first_blood": {
+   "files": [
+    "announcer_tts/am_onyx_first_blood.ogg"
+   ],
+   "vol": 1.0,
+   "bus": "voice",
+   "pitch": [
+    1,
+    1
+   ]
+  },
+  "ann_reversal": {
+   "files": [
+    "announcer_tts/am_onyx_reversal.ogg"
+   ],
+   "vol": 1.0,
+   "bus": "voice",
+   "pitch": [
+    1,
+    1
+   ]
+  },
+  "ann_deflect": {
+   "files": [
+    "announcer_tts/am_onyx_deflect.ogg"
+   ],
+   "vol": 1.0,
+   "bus": "voice",
+   "pitch": [
+    1,
+    1
+   ]
+  },
+  "ann_escape": {
+   "files": [
+    "announcer_tts/am_onyx_escape.ogg"
+   ],
+   "vol": 1.0,
+   "bus": "voice",
+   "pitch": [
+    1,
+    1
+   ]
+  },
+  "ann_guard_crush": {
+   "files": [
+    "announcer_tts/am_onyx_guard_crush.ogg"
+   ],
+   "vol": 1.0,
+   "bus": "voice",
+   "pitch": [
+    1,
+    1
+   ]
+  },
+  "ann_bone_breaker": {
+   "files": [
+    "announcer_tts/am_onyx_bone_breaker.ogg"
+   ],
+   "vol": 1.0,
+   "bus": "voice",
+   "pitch": [
+    1,
+    1
+   ]
+  },
+  "ann_death_blow": {
+   "files": [
+    "announcer_tts/am_onyx_death_blow.ogg"
+   ],
+   "vol": 1.0,
+   "bus": "voice",
+   "pitch": [
+    1,
+    1
+   ]
+  },
+  "ann_bloodlust": {
+   "files": [
+    "announcer_tts/am_onyx_bloodlust.ogg"
+   ],
+   "vol": 1.0,
+   "bus": "voice",
+   "pitch": [
+    1,
+    1
+   ]
+  },
+  "ann_sizzle": {
+   "files": [
+    "announcer_tts/am_onyx_sizzle.ogg"
+   ],
+   "vol": 1.0,
+   "bus": "voice",
+   "pitch": [
+    1,
+    1
+   ]
+  },
+  "ann_prove": {
+   "files": [
+    "announcer_tts/am_onyx_prove.ogg"
+   ],
+   "vol": 1.0,
+   "bus": "voice",
+   "pitch": [
+    1,
+    1
+   ]
+  },
+  "ann_dizzy": {
+   "files": [
+    "announcer_tts/am_onyx_dizzy.ogg"
+   ],
+   "vol": 1.0,
+   "bus": "voice",
+   "pitch": [
+    1,
+    1
+   ]
+  },
+  "ann_challenger": {
+   "files": [
+    "announcer_tts/am_onyx_challenger.ogg"
+   ],
+   "vol": 1.0,
+   "bus": "voice",
+   "pitch": [
+    1,
+    1
+   ]
+  },
+  "ann_kombo": {
+   "files": [
+    "announcer_tts/am_onyx_kombo.ogg"
+   ],
+   "vol": 1.0,
+   "bus": "voice",
+   "pitch": [
+    1,
+    1
+   ]
+  },
+  "ann_breaker": {
+   "files": [
+    "announcer_tts/am_onyx_breaker.ogg"
+   ],
+   "vol": 1.0,
+   "bus": "voice",
+   "pitch": [
+    1,
+    1
+   ]
+  },
+  "ann_arena_kill": {
+   "files": [
+    "announcer_tts/am_onyx_arena_kill.ogg"
+   ],
+   "vol": 1.0,
+   "bus": "voice",
+   "pitch": [
+    1,
+    1
+   ]
+  },
+  "ann_wood": {
+   "files": [
+    "announcer_tts/am_onyx_wood.ogg"
+   ],
+   "vol": 1.0,
+   "bus": "voice",
+   "pitch": [
+    1,
+    1
+   ]
+  },
+  "ann_stone": {
+   "files": [
+    "announcer_tts/am_onyx_stone.ogg"
+   ],
+   "vol": 1.0,
+   "bus": "voice",
+   "pitch": [
+    1,
+    1
+   ]
+  },
+  "ann_iron": {
+   "files": [
+    "announcer_tts/am_onyx_iron.ogg"
+   ],
+   "vol": 1.0,
+   "bus": "voice",
+   "pitch": [
+    1,
+    1
+   ]
+  },
+  "ann_obsidian": {
+   "files": [
+    "announcer_tts/am_onyx_obsidian.ogg"
+   ],
+   "vol": 1.0,
+   "bus": "voice",
+   "pitch": [
+    1,
+    1
+   ]
+  },
+  "ann_crystal": {
+   "files": [
+    "announcer_tts/am_onyx_crystal.ogg"
+   ],
+   "vol": 1.0,
+   "bus": "voice",
+   "pitch": [
+    1,
+    1
+   ]
+  },
+  "ann_congratulations": {
+   "files": [
+    "announcer_tts/am_onyx_congratulations.ogg"
+   ],
+   "vol": 1.0,
+   "bus": "voice",
+   "pitch": [
+    1,
+    1
+   ]
+  },
+  "ann_endurance": {
+   "files": [
+    "announcer_tts/am_onyx_endurance.ogg"
    ],
    "vol": 1.0,
    "bus": "voice",

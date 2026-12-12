@@ -13,10 +13,12 @@ from mathutils import Vector
 import mh
 import rig
 
-GROUP_ID = {"skin": (1, 0, 0), "hair": (0, 1, 0), "clothA": (0, 0, 1), "clothB": (1, 1, 0), "leather": (1, 0, 1)}
+GROUP_ID = {"skin": (1, 0, 0), "hair": (0, 1, 0), "clothA": (0, 0, 1), "clothB": (1, 1, 0), "leather": (1, 0, 1),
+            "metal": (0, 1, 1), "accent": (1, 1, 1)}  # ID průchod: čisté kanály (barevná správa je nezmění)
 
 
-def material(name, color, rough=0.6, group="skin", sss=0.0, sheen=0.0, noise=0.0, coat=0.0, emit=0.0, metal=0.0):
+def material(name, color, rough=0.6, group="skin", sss=0.0, sheen=0.0, noise=0.0, coat=0.0, emit=0.0, metal=0.0,
+             bump=0.0, scale=40.0, rough_var=0.0):
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     nt = m.node_tree
@@ -33,17 +35,31 @@ def material(name, color, rough=0.6, group="skin", sss=0.0, sheen=0.0, noise=0.0
     if emit:  # žhnoucí oči
         bsdf.inputs["Emission Color"].default_value = (*color, 1)
         bsdf.inputs["Emission Strength"].default_value = emit
-    if noise:  # jemná nepravidelnost barvy (látka, kůže)
+    tex = None
+    if noise or bump or rough_var:
         tex = nt.nodes.new("ShaderNodeTexNoise")
-        tex.inputs["Scale"].default_value = 40.0
-        tex.inputs["Detail"].default_value = 6.0
+        tex.inputs["Scale"].default_value = scale
+        tex.inputs["Detail"].default_value = 8.0
+        tex.inputs["Roughness"].default_value = 0.6
+    if noise:  # nepravidelnost barvy (látka, kůže, kožešina): světlejší a tmavší skvrny kolem základní barvy
         mix = nt.nodes.new("ShaderNodeMix")
         mix.data_type = "RGBA"
-        mix.inputs["Factor"].default_value = noise
-        mix.inputs["A"].default_value = (*color, 1)
-        mix.inputs["B"].default_value = (*(c * 0.75 for c in color), 1)
+        mix.inputs["A"].default_value = (*(c * (1 - noise) for c in color), 1)
+        mix.inputs["B"].default_value = (*(min(1.0, c * (1 + 0.6 * noise)) for c in color), 1)
         nt.links.new(tex.outputs["Fac"], mix.inputs["Factor"])
         nt.links.new(mix.outputs["Result"], bsdf.inputs["Base Color"])
+    if bump:  # povrch: vazba látky, zrno kůže, chomáče kožešiny, oděrky kovu
+        bp = nt.nodes.new("ShaderNodeBump")
+        bp.inputs["Strength"].default_value = bump
+        bp.inputs["Distance"].default_value = 0.004
+        nt.links.new(tex.outputs["Fac"], bp.inputs["Height"])
+        nt.links.new(bp.outputs["Normal"], bsdf.inputs["Normal"])
+    if rough_var:  # kov: matná a lesklá místa
+        mr = nt.nodes.new("ShaderNodeMapRange")
+        mr.inputs["To Min"].default_value = max(0.05, rough - rough_var)
+        mr.inputs["To Max"].default_value = min(1.0, rough + rough_var)
+        nt.links.new(tex.outputs["Fac"], mr.inputs["Value"])
+        nt.links.new(mr.outputs["Result"], bsdf.inputs["Roughness"])
     m.diffuse_color = (*GROUP_ID[group], 1)  # barva pro ID průchod (Workbench, MATERIAL)
     m["group"] = group
     return m
@@ -82,7 +98,10 @@ def build_fighter(spec):
     arm.location.z = ground
 
     # materiály
-    mats = {k: material(k, **m) for k, m in spec["materials"].items()}
+    # 2026-12-11: barvy nových specifikací v sRGB (jak je vidí oko), převod na lineární hodnoty shaderu
+    lin = (lambda col: tuple(c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in col)) if spec.get("srgb") \
+        else (lambda col: col)
+    mats = {k: material(k, **dict(m, color=lin(m["color"]))) for k, m in spec["materials"].items()}
     names = list(mats)
     for k in names:
         obj.data.materials.append(mats[k])
@@ -92,7 +111,7 @@ def build_fighter(spec):
     inv = {li: gi for gi, li in remap.items()}
     co = np.array([vb[inv[i]] for i in range(len(me.vertices))])
     co[:, 2] += ground  # výška nad zemí
-    info = {"ground": ground, "joints": {k: (h + [0, 0, ground], t + [0, 0, ground]) for k, (h, t) in joints.items()}}
+    info = {"srgb": bool(spec.get("srgb")), "ground": ground, "joints": {k: (h + [0, 0, ground], t + [0, 0, ground]) for k, (h, t) in joints.items()}}
     region = np.array(["skin"] * len(me.vertices), dtype=object)
     gname = np.array([groups_of(inv[i], vg) for i in range(len(me.vertices))], dtype=object)
     dname = np.array([dom[inv[i]] for i in range(len(me.vertices))], dtype=object)
@@ -139,6 +158,7 @@ def build_fighter(spec):
     sub.levels = sub.render_levels = 1
     obj.modifiers.move(len(obj.modifiers) - 1, 0)  # dělení před kostrou
 
+    info["ctx"] = ctx  # oblasti pro stavebnici kostýmu (costume.Kit)
     for extra in spec.get("extras", []):
         extra(arm, info, mats)
 

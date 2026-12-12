@@ -31,7 +31,8 @@ export function bindingsFor(mode) {
   }
   b['ui.back'] = { keys: ['Escape', 'Backspace'], label: 'Back / pause', context: 'global' };
   for (const [k, code, label] of [['dev.boxes', 'F2', 'Hitboxes'], ['dev.slow', 'F3', 'Slow motion'], ['dev.step', 'F4', 'Frame step'],
-    ['dev.inspect', 'F6', 'Inspector'], ['dev.dummy', 'F7', 'P2 dummy'], ['dev.sprites', 'F8', 'Sprite editor'], ['dev.sounds', 'F9', 'Sound browser']]) {
+    ['dev.inspect', 'F6', 'Inspector'], ['dev.dummy', 'F7', 'P2 dummy'], ['dev.sprites', 'F8', 'Sprite editor'], ['dev.sounds', 'F9', 'Sound browser'],
+    ['dev.forge', 'F1', 'Forge (asset workshop)']]) {
     b[k] = { keys: [code], label: `Developer: ${label}`, context: 'global' };
   }
   return b;

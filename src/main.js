@@ -85,8 +85,30 @@ async function boot() {
 
   status('Loading arenas…');
   const arenaIds = (await fetchJSON(`${BASE}/arenas/index.json`)).arenas;
+  // arény se načítají až pro zápas (VS obrazovka), v paměti GPU nejvýš KEEP_STAGES; první slouží i jako pozadí menu
   const stages = {};
-  for (const id of arenaIds) stages[id] = await loadStage(renderer, BASE, id, fetchJSON, loadImage);
+  const pending = {};
+  stages[arenaIds[0]] = await loadStage(renderer, BASE, arenaIds[0], fetchJSON, loadImage);
+  const KEEP_STAGES = 3;
+  const useOrder = [arenaIds[0]];
+  function getStage(id) {
+    if (!arenaIds.includes(id)) id = arenaIds[0];
+    useOrder.splice(useOrder.indexOf(id) >>> 0, useOrder.includes(id) ? 1 : 0);
+    useOrder.push(id);
+    if (stages[id]) return Promise.resolve(stages[id]);
+    pending[id] ??= loadStage(renderer, BASE, id, fetchJSON, loadImage).then((st) => {
+      stages[id] = st;
+      delete pending[id];
+      for (const old of useOrder.filter((k) => k !== arenaIds[0] && stages[k]).slice(0, -(KEEP_STAGES - 1))) {
+        if (old === id || old === app.stage?.id) continue;
+        stages[old].dispose();
+        delete stages[old];
+        useOrder.splice(useOrder.indexOf(old), 1);
+      }
+      return st;
+    });
+    return pending[id];
+  }
   const beasts = {}; // šelmy Animality (3D rendry, tools/beasts)
   const bdoc = await fetchJSON(`${BASE}/beasts/beasts.json`).catch(() => ({ beasts: {} }));
   for (const [kind, b] of Object.entries(bdoc.beasts)) {
@@ -102,7 +124,7 @@ async function boot() {
   const fx = createFx(renderer);
 
   const app = {
-    version: BUILD.version, settings, renderer, fonts, audio, input, fx, roster, bosses, fighters, stages, arenaIds,
+    version: BUILD.version, settings, renderer, fonts, audio, input, fx, roster, bosses, fighters, stages, arenaIds, getStage,
     hud: createHud(renderer, fonts),
     fightView: createFightView(renderer, fx, beasts),
     paletteTex, paletteRow: (id, p = 0) => palBase[id] + Math.min(p, fighters[id].palettes.length - 1),
@@ -127,7 +149,9 @@ async function boot() {
       const lad = [];
       for (const o of others) lad.push({ id: o, palette: 0, level: settings.get('game.difficulty') });
       lad.push({ id: p1, palette: 1, level: settings.get('game.difficulty'), label: 'MIRROR' });
-      for (const o of others) lad.push({ id: o, palette: 2, level: Math.min(4, settings.get('game.difficulty') + 1), label: 'SHADOW' });
+      // vytrvalostní kolo (parafráze MK1 Endurance): dva soupeři za sebou v jednom kole
+      if (others.length >= 2) lad.push({ id: others[0], palette: 2, endurance: others.slice(1), level: Math.min(4, settings.get('game.difficulty') + 1), label: 'ENDURANCE' });
+      else for (const o of others) lad.push({ id: o, palette: 2, level: Math.min(4, settings.get('game.difficulty') + 1), label: 'SHADOW' });
       for (const b of bosses) { // boss bojuje ve svém doupěti (fighter.json → lair), když aréna existuje
         const lair = arenaIds.includes(fighters[b].def.lair) ? fighters[b].def.lair : undefined;
         lad.push({ id: b, palette: 0, level: Math.min(4, settings.get('game.difficulty') + 1), boss: true, arena: lair });

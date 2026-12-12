@@ -153,7 +153,81 @@ function* animality(g, att, def, beast) {
   yield* wait(150);
 }
 
+/** Overkill (parafráze Brutality): poslední zásah dlouhého komba roztrhá poraženého bez FINISH. */
+function* overkill(g, att, def) {
+  g.darken(0.35);
+  enter(def, g, 'frozen');
+  g.flash(1, [1, 0.2, 0.1]);
+  g.shake(14);
+  def.hidden = true;
+  g.fxApi.gibs(def.x, 60, att.facing, 22);
+  g.fxApi.blood(def.x, 110, att.facing, 40);
+  g.sfx('gore_big');
+  yield* wait(40);
+  att.play('victory', { restart: true });
+  g.say('overkill');
+  yield* wait(140);
+}
+
+/** Infantality (parafráze Babality): poražený se zmenší na batole a pláče. */
+function* infantality(g, att, def) {
+  g.darken(0.3);
+  g.flash(0.9, [1, 0.9, 1]);
+  g.sfx('magic_pop');
+  for (let i = 0; i <= 24; i++) { def.scale = 1 - 0.55 * (i / 24); def.play('dizzy'); def.stepAnim(); yield; }
+  g.events.push({ type: 'mech', kind: 'baby', side: def.side });
+  for (let i = 0; i < 70; i++) { def.stepAnim(); if (i % 30 === 0) g.sfx('baby_cry'); yield; }
+  g.say('infantality');
+  yield* wait(140);
+}
+
+/** Příměří (parafráze Friendship): vítěz se ukloní, konfety, žádná krev. */
+function* truce(g, att, def) {
+  g.darken(0.15);
+  yield* playTo(att, 'bow');
+  g.fxApi.confetti?.(att.x, 150, 60);
+  g.sfx('jingle_truce');
+  yield* wait(40);
+  g.say('truce');
+  yield* wait(140);
+}
+
+/** Smrt v aréně (The Chasm, Acid Vat): hák pošle poraženého přes okraj do propasti / kyseliny. */
+function* stageKill(g, att, def) {
+  const kind = g.arenaKill || 'chasm';
+  g.darken(0.45);
+  att.play('uppercut', { restart: true });
+  for (let i = 0; i < 40 && !att.animDone; i++) {
+    att.stepAnim();
+    if (att.fi === att.anim.peak && !def.st.flying) {
+      def.st.flying = true;
+      enter(def, g, 'frozen');
+      def.play('launched', { restart: true });
+      def.vy = 13;
+      def.vx = att.facing * 3.5;
+      g.sfx('uppercut');
+      g.fxApi.blood(def.x, 130, att.facing, 14);
+    }
+    if (def.st.flying) { def.x += def.vx; def.y += def.vy; def.vy -= 0.5; }
+    yield;
+  }
+  // pád pod úroveň podlahy: v propasti na hroty, v kyselině do bublin
+  while (def.y > -260) { def.x += def.vx * 0.4; def.y += def.vy; def.vy -= 0.5; if (def.y < 0) def.belowFloor = true; yield; }
+  def.hidden = true;
+  g.events.push({ type: 'mech', kind: kind === 'acid' ? 'acidSplash' : 'chasmImpact', side: att.side, x: def.x });
+  g.sfx(kind === 'acid' ? 'acid_splash' : 'gore_big');
+  g.shake(8);
+  yield* wait(60);
+  att.play('victory', { restart: true });
+  g.say('fatality');
+  yield* wait(140);
+}
+
 export const FINISHERS = {
+  overkill,
+  infantality,
+  truce,
+  stageKill,
   thunderUppercut,
   spearStorm,
   skullCrusher,
