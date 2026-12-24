@@ -15,7 +15,7 @@
 - **Licence balíčku ověřit na stránce OGA** (VoiceBosch = CC-BY-SA → ne); kenney.nl ze sandboxu 403, zrcadla na OGA.
 - **Electron bez GPU (Xvfb, CI)**: WebGL je na černé listině → `--use-angle=swiftshader
   --enable-unsafe-swiftshader`; pro hráče `ignore-gpu-blocklist`. Důkaz: CI windows 785e956 (42 fps SwiftShader).
-- **gh v sandboxu nemá platný token**; výsledky CI číst přes `git fetch origin ci-results`.
+- **gh v sandboxu nemá token**; CI číst přes `git fetch origin +refs/heads/ci-results:refs/remotes/origin/ci-results` (samotné `git fetch origin ci-results` dá v klonu s jednou větví jen FETCH_HEAD; 2026-12-24).
 - **Smyčka dlaždic s krokem `šířka − překryv`** musí končit při malém zbytku (zbytek ≤ překryv = nekonečná smyčka).
 - **Prohlížečové skripty spouštět z kořene repa** (harness servíruje relativní `dist/`), jinak TimeoutError.
 - **Časovače patří do kroku simulace, ne do draw()** (nápisy, dozvuk zdraví): na 60 Hz chyba není vidět, na 144 Hz
