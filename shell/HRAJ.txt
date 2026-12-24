@@ -1,0 +1,28 @@
+MORTAL – Blood of the Realms (verze 0.1.0, 2026-12-12; commit v O aplikaci, F10)
+
+Spuštění: rozbal celou složku MORTAL kamkoli (třeba na plochu) a spusť MORTAL.exe.
+Hra naběhne přes celou obrazovku. Konec: Alt+F4 nebo v menu Quit.
+Windows může u neznámého programu ukázat „Systém Windows ochránil váš počítač“:
+klikni na „Další informace“ → „Přesto spustit“ (exe není podepsané).
+
+Nové v této verzi
+  - Postavy v novém: kostýmy s kožešinou, pásy, cvočky, třásněmi, nárameníky, okovy; 124 barev.
+  - Nové pohyby: zásahy (hlava, tělo, podřep), blok, vyhození a pád, hod, vítězství, úvod, posměch,
+    omráčení, úklona. Otočka s kopem (zpět + HK) je teď otočka na zemi jako v MK2.
+  - 12 nových arén (15 celkem): The Chasm a Acid Vat (smrt v aréně: ve FINISH dolů, vpřed, dolů + LP),
+    Ash Cathedral, Silent Temple, Emerald Jungle, Red Plains (Mars), Sunward Rim (Merkur), Venus Furnace,
+    Scrapyard, Old Harbor, Frozen Taiga, Dune Sea.
+  - 52 mechanik z MK a SF, např.: běh (RUN), úskok (vpřed vpřed / vzad vzad), odraz (ťukni BL těsně
+    před zásahem), únik z hodu (LP), zesílený speciál (drž BL), breaker v kombu (vpřed + BL, 2 díly fury),
+    smrtící rána pod 30 % zdraví (vzad, vpřed, vzad + HP), posměch (dolů, nahoru + RUN).
+    Ve FINISH: Mercy (dolů ×3 + RUN), Truce (dolů, dolů, nahoru + RUN), Infantality (dolů ×3 + LK).
+    Runové kódy na VS obrazovce: LP, HP, LK točí runy (např. 100-100 vypne krev).
+    Celý seznam: pauza → Move list, podrobně docs/MECHANIKY.md v repu.
+  - Prostředí tišší a pestřejší (vítr, vlny, ptáci, zvony, vlci, kapky… občas, ne pořád).
+
+Ovládání (výchozí, přemapovatelné ve F10 → Controls)
+  Jeden hráč: pohyb W A S D, údery J U (LP HP), kopy L O (LK HK), blok I nebo K, běh mezerník,
+              Enter = start/pauza; stejně funguje šipky + numerická klávesnice
+  Dva hráči na jedné klávesnici (režim Versus): hráč 1 jen W A S D + J U L O I K mezerník Enter,
+              hráč 2 šipky, Num4 Num7 (LP HP), Num6 Num9 (LK HK), blok Num5/Num8, běh Num0, start NumEnter
+  Speciály, Fatality a Animality: pauza → Move list. F10 = nastavení.

@@ -142,3 +142,20 @@ Behemothovy údery LP2, HP, HP2 přelétly 15–45 px nad Dzichovou hlavou → I
 
 **Slepé uličky:** předklon trupu jako jediná oprava úderů obra (pěst níž jen o 10–25 px); modely stromů Poly Haven
 914 a 465 MB (pád Blenderu); řetězy přes Skin; skály `rock_face` (visely); sudá tloušťka Solidify (jehly).
+
+## 2026-12-24 – uzavření sešny (Kristína)
+
+**Ondřej (12:38):** „Proveď shrnutí: session-handoff“, dodržovat SW STANDARDS, zapsat do logu, doporučit, co učesat,
+další kroky a co prověřit, aktualizace skillů, paměť v repu, startovní prompt; „Tuto sešnu uzavřeme.“
+
+**Stav:** repo beze změny od 8e96d3c (12 dní), CI Windows bez chyb. Audit std S1: průměr plnění 1,00 po doplnění
+podmínek ke dvěma neúspěchům (J2) a čerstvé statistice (H4); bez regrese. Do repa přibyl `shell/HRAJ.txt`
+(dřív jen v zipu; opravený popis režimu Versus).
+
+**Doporučení (TODO.md → Další):** 1. prověřit hraním a na T460, 2. učesat bez nových funkcí (balení zipu jedním
+příkazem, ai.js 105 ř., testy továren místo odkazů na zdroj, profily kvality, klávesy z jedné tabulky),
+3. obsah (8 arén ze seznamu, mimino, Forge s boxy).
+
+**Ze STANDARDS od minula (lekce jiných projektů, týkají se MORTALu):** otisk partií před přestavbou deterministické
+simulace (Dinferno); klávesy a nápověda z jedné tabulky (Dinferno); stejné jméno souboru + jiný obsah → stará
+verze z paměti prohlížeče (Dinferno); očekávané hodnoty v testech brát z dat (Soustava 200).
